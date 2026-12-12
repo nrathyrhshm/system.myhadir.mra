@@ -1711,92 +1711,77 @@
     }
 
     function verifyStaffLogin() {
-      const selectedId = document.getElementById('login-staff-select').value;
-      const enteredPass = document.getElementById('login-staff-password').value;
-      const emp = state.employees.find(e => e.id === selectedId);
-      if (!emp) {
-        alert('No staff account found. Ask Boss to add staff first.');
-        return;
-      }
-      const expectedPass = emp.password || INITIAL_STAFF_PASS;
-      if (enteredPass === expectedPass) {
-        state.activeStaffId = emp.id;
-        isStaffAuthenticated = true;
-        isAdminUnlocked = false;
-        currentTab = 'attendance';
-        document.getElementById('login-staff-password').value = '';
-        document.getElementById('staff-login-error').classList.add('hidden');
-        saveState();
-        renderAll();
+  const selectedId = document.getElementById('login-staff-select').value;
+  const enteredPass = document.getElementById('login-staff-password').value;
+  const errEl = document.getElementById('staff-login-error');
 
-        if (expectedPass === INITIAL_STAFF_PASS) {
-          openSetOwnPasswordModal();
-        }
-      } else {
-        document.getElementById('staff-login-error').classList.remove('hidden');
-      }
-    }
+  if (!selectedId) {
+    errEl.textContent = 'Please select your staff name first.';
+    errEl.classList.remove('hidden');
+    return;
+  }
 
-    function openSetOwnPasswordModal() {
-      if (!isStaffAuthenticated || !state.activeStaffId) return;
-      document.getElementById('staff-custom-password-input').value = '';
-      document.getElementById('set-own-pass-modal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('staff-custom-password-input').focus(), 100);
-    }
+  const emp = state.employees.find(e => e.id === selectedId);
+  if (!emp) {
+    errEl.textContent = 'No staff account found. Ask Boss to add staff first.';
+    errEl.classList.remove('hidden');
+    return;
+  }
 
-    function closeSetOwnPasswordModal() {
-      document.getElementById('set-own-pass-modal').classList.add('hidden');
-    }
+  const expectedPass = emp.password || INITIAL_STAFF_PASS;
+  if (enteredPass === expectedPass) {
+    state.activeStaffId = emp.id;
+    isStaffAuthenticated = true;
+    isAdminUnlocked = false;
+    currentTab = 'attendance';
+    document.getElementById('login-staff-password').value = '';
+    errEl.textContent = 'Wrong password. Please try again or ask Boss/Admin to reset.';
+    errEl.classList.add('hidden');
+    saveState();
+    renderAll();
 
-    function saveOwnPassword() {
-      if (!isStaffAuthenticated || !state.activeStaffId) return;
-      const newPass = document.getElementById('staff-custom-password-input').value.trim();
-      if (newPass.length < 4) {
-        alert('Please enter at least 4 characters for your password.');
-        return;
-      }
-      const emp = state.employees.find(e => e.id === state.activeStaffId);
-      if (!emp) return;
-      emp.password = newPass;
-      saveState();
-      closeSetOwnPasswordModal();
-      renderAll();
-      alert('Your password has been saved! Only Boss can view it.');
+    if (expectedPass === INITIAL_STAFF_PASS) {
+      openSetOwnPasswordModal();
     }
+  } else {
+    errEl.textContent = 'Wrong password. Please try again or ask Boss/Admin to reset.';
+    errEl.classList.remove('hidden');
+  }
+}
 
-    function toggleRevealStaffPass(empId) {
-      if (!isCurrentUserBoss()) return;
-      revealedPassIds[empId] = !revealedPassIds[empId];
-      renderAll();
-    }
+function verifyLoginAdminPin() {
+  const selectedAdminId = document.getElementById('login-admin-select').value;
+  const entered = document.getElementById('login-admin-pin').value.trim();
+  const errEl = document.getElementById('login-admin-error');
 
-    function resetStaffPasswordDefault(empId) {
-      if (!isCurrentUserBoss()) return;
-      const emp = state.employees.find(e => e.id === empId);
-      if (!emp) return;
-      emp.password = INITIAL_STAFF_PASS;
-      saveState();
-      renderAll();
-      alert(`Password for ${emp.name} reset to initial password: ${INITIAL_STAFF_PASS}`);
-    }
+  if (!selectedAdminId) {
+    errEl.textContent = 'Please select an Admin / Boss account first.';
+    errEl.classList.remove('hidden');
+    return;
+  }
 
-    function verifyLoginAdminPin() {
-      const selectedAdminId = document.getElementById('login-admin-select').value;
-      const entered = document.getElementById('login-admin-pin').value.trim();
-      const adm = state.admins.find(a => a.id === selectedAdminId) || getActiveAdmin();
-      if (entered === String(adm.pin || '1234')) {
-        state.activeAdminId = adm.id;
-        isAdminUnlocked = true;
-        isStaffAuthenticated = false;
-        currentTab = 'dashboard';
-        document.getElementById('login-admin-pin').value = '';
-        document.getElementById('login-admin-error').classList.add('hidden');
-        saveState();
-        renderAll();
-      } else {
-        document.getElementById('login-admin-error').classList.remove('hidden');
-      }
-    }
+  const adm = state.admins.find(a => a.id === selectedAdminId);
+  if (!adm) {
+    errEl.textContent = 'Selected Admin / Boss account not found.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+
+  if (entered === String(adm.pin || '1234')) {
+    state.activeAdminId = adm.id;
+    isAdminUnlocked = true;
+    isStaffAuthenticated = false;
+    currentTab = 'dashboard';
+    document.getElementById('login-admin-pin').value = '';
+    errEl.textContent = 'Incorrect PIN for selected account.';
+    errEl.classList.add('hidden');
+    saveState();
+    renderAll();
+  } else {
+    errEl.textContent = 'Incorrect PIN for selected account.';
+    errEl.classList.remove('hidden');
+  }
+}
 
     function logoutCurrentSession() {
       if (cameraStream) {
@@ -2653,16 +2638,17 @@
         document.getElementById('page-title').textContent = 'My Hadir Login';
 
         const loginSel = document.getElementById('login-staff-select');
-        loginSel.innerHTML = state.employees.length > 0
-          ? state.employees.map(e => `<option value="${e.id}">${e.name}</option>`).join('')
-          : `<option value="">No staff registered yet (Login as Boss)</option>`;
-        if (state.activeStaffId) loginSel.value = state.activeStaffId;
+loginSel.innerHTML = state.employees.length > 0
+  ? `<option value="" disabled selected>-- Select Staff Name --</option>` +
+    state.employees.map(e => `<option value="${e.id}">${e.name}</option>`).join('')
+  : `<option value="" disabled selected>No staff registered yet (Login as Boss)</option>`;
+loginSel.value = '';
 
-        const adminSel = document.getElementById('login-admin-select');
-        adminSel.innerHTML = state.admins
-          .map(a => `<option value="${a.id}">${a.name}</option>`)
-          .join('');
-        if (state.activeAdminId) adminSel.value = state.activeAdminId;
+const adminSel = document.getElementById('login-admin-select');
+adminSel.innerHTML =
+  `<option value="" disabled selected>-- Select Admin / Boss --</option>` +
+  state.admins.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+adminSel.value = '';
 
         selectLoginRole(loginRoleChoice);
         return;
