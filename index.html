@@ -641,41 +641,76 @@
             <div id="claim-form-col" class="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
               <div>
                 <h2 class="text-base font-bold text-white">Submit Expense Claim</h2>
-                <p class="text-xs text-slate-400 mt-0.5">Enter item name & price — approved claims add to payslip</p>
+                <p class="text-xs text-slate-400 mt-0.5">Snap receipt & add multiple items — approved claims add to payslip</p>
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1">Staff Name</label>
                 <select id="claim-employee" disabled class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm opacity-90"></select>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1">Claim Item</label>
-                <input type="text" id="claim-item" placeholder="e.g. Petrol, Toll, Welding Rod, Parking" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Receipt Date</label>
+                <input type="date" id="claim-date" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm" />
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1">Price / Amount (RM)</label>
-                <input type="number" id="claim-amount" step="0.01" min="0.01" placeholder="0.00" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+
+              <!-- Multi-Item Receipt Entry -->
+              <div class="space-y-2 rounded-2xl bg-slate-950/65 border border-slate-800/90 p-3.5">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-bold text-slate-200">Claim Items (Add 1 or Many Items)</label>
+                  <button type="button" onclick="addClaimItemRow()" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold transition">
+                    <i class="fa-solid fa-plus mr-1"></i> Add Item
+                  </button>
+                </div>
+                <div id="claim-items-container" class="space-y-2"></div>
+                <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                  <span class="font-semibold text-slate-400">Receipt Total (Auto-Calculated):</span>
+                  <span id="claim-form-total-preview" class="text-sm font-extrabold text-emerald-400">RM 0.00</span>
+                </div>
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1">Notes / Receipt Details (Optional)</label>
-                <input type="text" id="claim-desc" placeholder="e.g. Kemaman site trip receipt" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+
+              <!-- Snap / Upload Receipt Photo -->
+              <div class="space-y-2">
+                <label class="block text-xs font-semibold text-slate-300">Snap / Attach Receipt Photo</label>
+                <input type="file" id="claim-receipt-input" accept="image/*" capture="environment" onchange="handleClaimReceiptChange(event)" class="hidden" />
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="document.getElementById('claim-receipt-input').click()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-bold transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-camera text-emerald-400"></i> Snap / Choose Receipt
+                  </button>
+                  <button type="button" id="clear-claim-receipt-btn" onclick="clearClaimReceiptPhoto()" class="hidden px-3 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold transition" title="Remove photo">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+                <div id="claim-receipt-preview-wrap" class="hidden relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 p-2">
+                  <img id="claim-receipt-preview" alt="Receipt Preview" class="max-h-40 w-auto mx-auto rounded-lg object-contain" />
+                </div>
               </div>
+
               <button type="button" onclick="submitClaim()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 text-xs font-extrabold transition">
                 Submit Claim
               </button>
             </div>
 
             <div id="claim-table-col" class="lg:col-span-7 glass-panel rounded-2xl overflow-hidden">
-              <div class="px-6 py-4 border-b border-slate-800/80">
-                <h3 id="claim-list-title" class="font-bold text-white text-base">Claims List</h3>
-                <p id="claim-list-sub" class="text-xs text-slate-400">Review expense items and amounts</p>
+              <div class="px-6 py-4 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 id="claim-list-title" class="font-bold text-white text-base">Claims List</h3>
+                  <p id="claim-list-sub" class="text-xs text-slate-400">Review receipt photos, itemized breakdown & monthly totals</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <input type="month" id="claim-month-filter" onchange="renderAll()" class="dark-input rounded-xl px-3 py-1.5 text-xs font-bold" />
+                  <div class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs">
+                    <span class="text-slate-300">Monthly Total:</span>
+                    <strong id="claim-monthly-total-badge" class="text-emerald-300 ml-1">RM 0.00</strong>
+                  </div>
+                </div>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                   <thead>
                     <tr class="bg-slate-900/80 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800/80">
-                      <th class="py-3 px-4">Staff</th>
-                      <th class="py-3 px-4">Item & Notes</th>
-                      <th class="py-3 px-4">Price (RM)</th>
+                      <th class="py-3 px-4">Staff & Date</th>
+                      <th class="py-3 px-4">Receipt</th>
+                      <th class="py-3 px-4">Items</th>
+                      <th class="py-3 px-4">Total (RM)</th>
                       <th class="py-3 px-4">Status</th>
                       <th class="py-3 px-4 text-right">Action</th>
                     </tr>
@@ -686,16 +721,19 @@
             </div>
           </div>
         </section>
-
         <!-- ==================== 5. PAYROLL & PAYSLIPS ==================== -->
         <section id="tab-payroll" class="tab-content hidden space-y-6">
           <div class="glass-panel rounded-2xl overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+            <div class="px-6 py-4 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 id="payroll-title" class="text-base font-bold text-white">Monthly Payroll Summary</h2>
-                <p id="payroll-subtitle" class="text-xs text-slate-400">Basic + Fuel/Tel/Site Allowances + Approved OT & Claims − KWSP & Deductions</p>
+                <p id="payroll-subtitle" class="text-xs text-slate-400">Select month to view & print payslip (e.g. 3 months history for bank loan)</p>
               </div>
-              <span id="payroll-period-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Current Month</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <label for="payroll-month-picker" class="text-xs font-semibold text-slate-300">Month:</label>
+                <input type="month" id="payroll-month-picker" onchange="renderAll()" class="dark-input rounded-xl px-3 py-1.5 text-xs font-bold" />
+                <span id="payroll-period-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Current Month</span>
+              </div>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
@@ -1033,6 +1071,20 @@
       </div>
     </div>
   </div>
+
+  <!-- Receipt Image Lightbox Modal -->
+  <div id="receipt-lightbox-modal" onclick="closeReceiptModal()" class="no-print hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="glass-panel rounded-3xl max-w-lg w-full p-5 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <h3 id="receipt-lightbox-title" class="text-sm font-extrabold text-white">Receipt Preview</h3>
+        <button onclick="closeReceiptModal()" class="text-slate-400 hover:text-white text-sm"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 p-2 flex items-center justify-center">
+        <img id="receipt-lightbox-img" alt="Receipt Full View" class="max-h-[70vh] w-auto object-contain rounded-xl" />
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'my_hadir_mra_pro_team_v26';
     const SUPABASE_URL = 'https://prkewcscswkidokaorsy.supabase.co';
@@ -1107,6 +1159,7 @@
     let loginRoleChoice = 'staff';
     let currentTab = 'attendance';
     let capturedSelfieDataUrl = null;
+    let claimReceiptDataUrl = null;
     let cameraStream = null;
     let revealedPassIds = {};
 
@@ -1522,6 +1575,42 @@
       return hourlyRate * 1.5 * Number(hours || 0);
     }
 
+    function getCurrentMonthKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function getRecordMonthKey(rec, dateField = 'date') {
+      const ym = extractYearMonth(rec, dateField);
+      if (!ym.year || !ym.month) return '';
+      return `${ym.year}-${String(ym.month).padStart(2, '0')}`;
+    }
+
+    function formatMonthKeyLabel(monthKey) {
+      if (!monthKey || !/^\d{4}-\d{2}$/.test(monthKey)) {
+        return new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+      }
+      const [y, m] = monthKey.split('-').map(Number);
+      const d = new Date(y, (m || 1) - 1, 1);
+      return d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    }
+
+    function getSelectedPayrollMonth() {
+      const picker = document.getElementById('payroll-month-picker');
+      const fallback = getCurrentMonthKey();
+      if (!picker) return fallback;
+      if (!picker.value) picker.value = fallback;
+      return picker.value;
+    }
+
+    function getSelectedClaimMonth() {
+      const picker = document.getElementById('claim-month-filter');
+      const fallback = getCurrentMonthKey();
+      if (!picker) return fallback;
+      if (!picker.value) picker.value = fallback;
+      return picker.value;
+    }
+
     function extractYearMonth(rec, dateField = 'date') {
       if (rec && rec.year && rec.month) {
         return { year: Number(rec.year), month: Number(rec.month) };
@@ -1646,7 +1735,7 @@
       }).join('') || `<tr><td colspan="7" class="py-6 text-center text-slate-500 text-xs">No annual records for ${selectedYear} yet.</td></tr>`;
     }
 
-    function computePayroll(rawEmp) {
+    function computePayroll(rawEmp, targetMonthKey = null) {
       const emp = normalizeEmployeeRecord(rawEmp);
       const basic = Number(emp.basic || 0);
       const fuelAllowance = Number(emp.fuelAllowance || 0);
@@ -1654,12 +1743,14 @@
       const siteAllowance = Number(emp.siteAllowance || 0);
       const totalAllowances = fuelAllowance + telephoneAllowance + siteAllowance;
 
+      const monthFilter = targetMonthKey || getSelectedPayrollMonth();
+
       const approvedOT = state.ots
-        .filter(o => o.empId === emp.id && o.status === 'Approved')
+        .filter(o => o.empId === emp.id && o.status === 'Approved' && (!monthFilter || getRecordMonthKey(o, 'date') === monthFilter))
         .reduce((sum, o) => sum + calculateOTPay(emp, o.hours), 0);
 
       const approvedClaims = state.claims
-        .filter(c => c.empId === emp.id && c.status === 'Approved')
+        .filter(c => c.empId === emp.id && c.status === 'Approved' && (!monthFilter || getRecordMonthKey(c, 'date') === monthFilter))
         .reduce((sum, c) => sum + Number(c.amount || 0), 0);
 
       const kwspDeduction = Number(emp.kwspDeduction || 0);
@@ -1671,6 +1762,7 @@
       const netPay = Math.max(0, totalEarnings - totalDeductions);
 
       return {
+        monthKey: monthFilter,
         basic, fuelAllowance, telephoneAllowance, siteAllowance, totalAllowances,
         approvedOT, approvedClaims, kwspDeduction, pcb, otherDeduction,
         totalDeductions, totalEarnings, netPay
@@ -1711,77 +1803,77 @@
     }
 
     function verifyStaffLogin() {
-  const selectedId = document.getElementById('login-staff-select').value;
-  const enteredPass = document.getElementById('login-staff-password').value;
-  const errEl = document.getElementById('staff-login-error');
+      const selectedId = document.getElementById('login-staff-select').value;
+      const enteredPass = document.getElementById('login-staff-password').value;
+      const errEl = document.getElementById('staff-login-error');
 
-  if (!selectedId) {
-    errEl.textContent = 'Please select your staff name first.';
-    errEl.classList.remove('hidden');
-    return;
-  }
+      if (!selectedId) {
+        errEl.textContent = 'Please select your staff name first.';
+        errEl.classList.remove('hidden');
+        return;
+      }
 
-  const emp = state.employees.find(e => e.id === selectedId);
-  if (!emp) {
-    errEl.textContent = 'No staff account found. Ask Boss to add staff first.';
-    errEl.classList.remove('hidden');
-    return;
-  }
+      const emp = state.employees.find(e => e.id === selectedId);
+      if (!emp) {
+        errEl.textContent = 'No staff account found. Ask Boss to add staff first.';
+        errEl.classList.remove('hidden');
+        return;
+      }
 
-  const expectedPass = emp.password || INITIAL_STAFF_PASS;
-  if (enteredPass === expectedPass) {
-    state.activeStaffId = emp.id;
-    isStaffAuthenticated = true;
-    isAdminUnlocked = false;
-    currentTab = 'attendance';
-    document.getElementById('login-staff-password').value = '';
-    errEl.textContent = 'Wrong password. Please try again or ask Boss/Admin to reset.';
-    errEl.classList.add('hidden');
-    saveState();
-    renderAll();
+      const expectedPass = emp.password || INITIAL_STAFF_PASS;
+      if (enteredPass === expectedPass) {
+        state.activeStaffId = emp.id;
+        isStaffAuthenticated = true;
+        isAdminUnlocked = false;
+        currentTab = 'attendance';
+        document.getElementById('login-staff-password').value = '';
+        errEl.textContent = 'Wrong password. Please try again or ask Boss/Admin to reset.';
+        errEl.classList.add('hidden');
+        saveState();
+        renderAll();
 
-    if (expectedPass === INITIAL_STAFF_PASS) {
-      openSetOwnPasswordModal();
+        if (expectedPass === INITIAL_STAFF_PASS) {
+          openSetOwnPasswordModal();
+        }
+      } else {
+        errEl.textContent = 'Wrong password. Please try again or ask Boss/Admin to reset.';
+        errEl.classList.remove('hidden');
+      }
     }
-  } else {
-    errEl.textContent = 'Wrong password. Please try again or ask Boss/Admin to reset.';
-    errEl.classList.remove('hidden');
-  }
-}
 
-function verifyLoginAdminPin() {
-  const selectedAdminId = document.getElementById('login-admin-select').value;
-  const entered = document.getElementById('login-admin-pin').value.trim();
-  const errEl = document.getElementById('login-admin-error');
+    function verifyLoginAdminPin() {
+      const selectedAdminId = document.getElementById('login-admin-select').value;
+      const entered = document.getElementById('login-admin-pin').value.trim();
+      const errEl = document.getElementById('login-admin-error');
 
-  if (!selectedAdminId) {
-    errEl.textContent = 'Please select an Admin / Boss account first.';
-    errEl.classList.remove('hidden');
-    return;
-  }
+      if (!selectedAdminId) {
+        errEl.textContent = 'Please select an Admin / Boss account first.';
+        errEl.classList.remove('hidden');
+        return;
+      }
 
-  const adm = state.admins.find(a => a.id === selectedAdminId);
-  if (!adm) {
-    errEl.textContent = 'Selected Admin / Boss account not found.';
-    errEl.classList.remove('hidden');
-    return;
-  }
+      const adm = state.admins.find(a => a.id === selectedAdminId);
+      if (!adm) {
+        errEl.textContent = 'Selected Admin / Boss account not found.';
+        errEl.classList.remove('hidden');
+        return;
+      }
 
-  if (entered === String(adm.pin || '1234')) {
-    state.activeAdminId = adm.id;
-    isAdminUnlocked = true;
-    isStaffAuthenticated = false;
-    currentTab = 'dashboard';
-    document.getElementById('login-admin-pin').value = '';
-    errEl.textContent = 'Incorrect PIN for selected account.';
-    errEl.classList.add('hidden');
-    saveState();
-    renderAll();
-  } else {
-    errEl.textContent = 'Incorrect PIN for selected account.';
-    errEl.classList.remove('hidden');
-  }
-}
+      if (entered === String(adm.pin || '1234')) {
+        state.activeAdminId = adm.id;
+        isAdminUnlocked = true;
+        isStaffAuthenticated = false;
+        currentTab = 'dashboard';
+        document.getElementById('login-admin-pin').value = '';
+        errEl.textContent = 'Incorrect PIN for selected account.';
+        errEl.classList.add('hidden');
+        saveState();
+        renderAll();
+      } else {
+        errEl.textContent = 'Incorrect PIN for selected account.';
+        errEl.classList.remove('hidden');
+      }
+    }
 
     function logoutCurrentSession() {
       if (cameraStream) {
@@ -1952,7 +2044,7 @@ function verifyLoginAdminPin() {
         document.getElementById('ot-list-title').textContent = 'Staff Overtime Records';
         document.getElementById('ot-list-sub').textContent = 'Review and approve or reject staff overtime hours';
         document.getElementById('claim-list-title').textContent = 'Staff Expense Claims';
-        document.getElementById('claim-list-sub').textContent = 'Review and approve or reject staff item claims';
+        document.getElementById('claim-list-sub').textContent = 'Review receipt photos, itemized claims & monthly totals';
       } else {
         leaveFormCol.classList.remove('hidden');
         leaveTableCol.className = 'lg:col-span-7 glass-panel rounded-2xl overflow-hidden';
@@ -1970,7 +2062,7 @@ function verifyLoginAdminPin() {
         document.getElementById('ot-list-title').textContent = 'Overtime Records';
         document.getElementById('ot-list-sub').textContent = 'Track OT hours and estimated pay';
         document.getElementById('claim-list-title').textContent = 'Claims List';
-        document.getElementById('claim-list-sub').textContent = 'Review expense items and amounts';
+        document.getElementById('claim-list-sub').textContent = 'Review receipt photos, itemized breakdown & monthly totals';
       }
     }
 
@@ -2266,37 +2358,185 @@ function verifyLoginAdminPin() {
       renderAll();
     }
 
+    function addClaimItemRow(initialName = '', initialPrice = '') {
+      const container = document.getElementById('claim-items-container');
+      if (!container) return;
+      const row = document.createElement('div');
+      row.className = 'claim-item-row flex items-center gap-2';
+      row.innerHTML = `
+        <input type="text" value="${initialName}" placeholder="Item (e.g. Petrol, Toll)" oninput="recalcClaimFormTotal()" class="claim-item-name dark-input flex-1 min-w-0 rounded-xl px-3 py-2 text-xs" />
+        <input type="number" value="${initialPrice}" step="0.01" min="0.01" placeholder="0.00" oninput="recalcClaimFormTotal()" class="claim-item-price dark-input w-24 rounded-xl px-2.5 py-2 text-xs text-right" />
+        <button type="button" onclick="removeClaimItemRow(this)" title="Remove item" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-950/60 text-slate-400 hover:text-rose-300 border border-slate-700 text-xs transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      `;
+      container.appendChild(row);
+      recalcClaimFormTotal();
+    }
+
+    function removeClaimItemRow(btnEl) {
+      const container = document.getElementById('claim-items-container');
+      if (!container) return;
+      if (container.querySelectorAll('.claim-item-row').length <= 1) {
+        const row = btnEl.closest('.claim-item-row');
+        if (row) {
+          row.querySelector('.claim-item-name').value = '';
+          row.querySelector('.claim-item-price').value = '';
+        }
+        recalcClaimFormTotal();
+        return;
+      }
+      const row = btnEl.closest('.claim-item-row');
+      if (row) row.remove();
+      recalcClaimFormTotal();
+    }
+
+    function collectClaimItemsFromForm() {
+      const rows = Array.from(document.querySelectorAll('#claim-items-container .claim-item-row'));
+      const items = [];
+      rows.forEach(r => {
+        const name = (r.querySelector('.claim-item-name')?.value || '').trim();
+        const rawPrice = parseFloat(r.querySelector('.claim-item-price')?.value);
+        const hasPrice = !isNaN(rawPrice) && rawPrice > 0;
+        if (name || hasPrice) {
+          items.push({
+            name: name || 'Expense Item',
+            price: hasPrice ? Number(rawPrice.toFixed(2)) : 0
+          });
+        }
+      });
+      return items;
+    }
+
+    function recalcClaimFormTotal() {
+      const previewEl = document.getElementById('claim-form-total-preview');
+      if (!previewEl) return;
+      const items = collectClaimItemsFromForm();
+      const total = items.reduce((sum, it) => sum + Number(it.price || 0), 0);
+      previewEl.textContent = formatRM(total);
+    }
+
+    function resetClaimFormInputs() {
+      const dateInput = document.getElementById('claim-date');
+      if (dateInput) dateInput.value = new Date().toISOString().slice(0, 10);
+      const container = document.getElementById('claim-items-container');
+      if (container) {
+        container.innerHTML = '';
+        addClaimItemRow('', '');
+      }
+      clearClaimReceiptPhoto();
+      recalcClaimFormTotal();
+    }
+
+    function compressReceiptImage(file, maxWidth = 800, quality = 0.68) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Failed to read image'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Invalid image file'));
+          img.onload = () => {
+            const w = img.width || maxWidth;
+            const h = img.height || maxWidth;
+            const scale = w > maxWidth ? (maxWidth / w) : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(w * scale));
+            canvas.height = Math.max(1, Math.round(h * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleClaimReceiptChange(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        claimReceiptDataUrl = await compressReceiptImage(file, 800, 0.68);
+        const imgEl = document.getElementById('claim-receipt-preview');
+        const wrapEl = document.getElementById('claim-receipt-preview-wrap');
+        const clearBtn = document.getElementById('clear-claim-receipt-btn');
+        if (imgEl && wrapEl) {
+          imgEl.src = claimReceiptDataUrl;
+          wrapEl.classList.remove('hidden');
+        }
+        if (clearBtn) clearBtn.classList.remove('hidden');
+      } catch (err) {
+        alert('Could not load receipt photo. Please try another image.');
+      }
+    }
+
+    function clearClaimReceiptPhoto() {
+      claimReceiptDataUrl = null;
+      const fileInput = document.getElementById('claim-receipt-input');
+      if (fileInput) fileInput.value = '';
+      const imgEl = document.getElementById('claim-receipt-preview');
+      if (imgEl) imgEl.removeAttribute('src');
+      const wrapEl = document.getElementById('claim-receipt-preview-wrap');
+      if (wrapEl) wrapEl.classList.add('hidden');
+      const clearBtn = document.getElementById('clear-claim-receipt-btn');
+      if (clearBtn) clearBtn.classList.add('hidden');
+    }
+
+    function openReceiptModal(src, titleText = 'Receipt Preview') {
+      if (!src) return;
+      document.getElementById('receipt-lightbox-title').textContent = titleText;
+      document.getElementById('receipt-lightbox-img').src = src;
+      document.getElementById('receipt-lightbox-modal').classList.remove('hidden');
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receipt-lightbox-modal').classList.add('hidden');
+      document.getElementById('receipt-lightbox-img').removeAttribute('src');
+    }
+
     function submitClaim() {
       const empId = document.getElementById('claim-employee').value;
       if (!empId) return alert('No staff member selected.');
-      const itemName = document.getElementById('claim-item').value.trim();
-      const amount = parseFloat(document.getElementById('claim-amount').value);
-      const desc = document.getElementById('claim-desc').value.trim() || '-';
 
-      if (!itemName) {
-        alert('Please enter what item or expense you are claiming.');
+      const rawDate = (document.getElementById('claim-date')?.value || '').trim();
+      const claimDate = rawDate || new Date().toISOString().slice(0, 10);
+      const parsedDate = new Date(claimDate + 'T00:00:00');
+      const safeDate = isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
+
+      const items = collectClaimItemsFromForm();
+      if (items.length === 0) {
+        alert('Please enter at least one claim item and price.');
         return;
       }
-      if (isNaN(amount) || amount <= 0) {
-        alert('Please enter a valid price in RM.');
+
+      const totalAmount = items.reduce((sum, it) => sum + Number(it.price || 0), 0);
+      if (isNaN(totalAmount) || totalAmount <= 0) {
+        alert('Total claim amount must be greater than RM 0.00.');
         return;
       }
 
-      const now = new Date();
+      const summaryItemText = items.length === 1
+        ? items[0].name
+        : items.map(it => `${it.name} (${formatRM(it.price)})`).join(', ');
+
       state.claims.unshift({
         id: 'CL' + Date.now(),
         empId,
-        date: now.toISOString().slice(0, 10),
-        year: now.getFullYear(),
-        month: now.getMonth() + 1,
-        item: itemName,
-        amount: Number(amount.toFixed(2)),
-        desc,
+        date: claimDate,
+        year: safeDate.getFullYear(),
+        month: safeDate.getMonth() + 1,
+        item: summaryItemText,
+        items,
+        amount: Number(totalAmount.toFixed(2)),
+        receiptPhoto: claimReceiptDataUrl || null,
         status: 'Pending'
       });
-      document.getElementById('claim-item').value = '';
-      document.getElementById('claim-amount').value = '';
-      document.getElementById('claim-desc').value = '';
+
+      const claimMonthInput = document.getElementById('claim-month-filter');
+      const newMonthKey = `${safeDate.getFullYear()}-${String(safeDate.getMonth() + 1).padStart(2, '0')}`;
+      if (claimMonthInput) claimMonthInput.value = newMonthKey;
+
+      resetClaimFormInputs();
       saveState();
       renderAll();
     }
@@ -2439,15 +2679,17 @@ function verifyLoginAdminPin() {
       renderAll();
     }
 
-    function openPayslip(empId) {
+    function openPayslip(empId, targetMonthKey = null) {
       const emp = getEmployee(empId);
-      const p = computePayroll(emp);
+      const selectedMonth = targetMonthKey || getSelectedPayrollMonth();
+      const p = computePayroll(emp, selectedMonth);
       const bossAdm = state.admins.find(a => a.id === BOSS_ID) || DEFAULT_ADMINS[0];
       const now = new Date();
-      const payPeriod = now.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+      const payPeriod = formatMonthKeyLabel(selectedMonth);
       const issuedDate = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
       const slipCode = emp.id.toUpperCase().slice(0, 8);
-      const slipNo = `SLIP-${slipCode}-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const compactMonth = (selectedMonth || getCurrentMonthKey()).replace('-', '');
+      const slipNo = `SLIP-${slipCode}-${compactMonth}`;
 
       document.getElementById('payslip-company-heading').textContent = bossAdm.company || 'MRA Pro Team';
 
@@ -2515,16 +2757,18 @@ function verifyLoginAdminPin() {
       document.getElementById('payslip-modal').classList.remove('hidden');
     }
 
-    function openAdminPayslip(adminId) {
+    function openAdminPayslip(adminId, targetMonthKey = null) {
       if (!isCurrentUserBoss()) return;
       const adm = state.admins.find(a => a.id === adminId);
       if (!adm) return;
       const p = computeAdminPay(adm);
       const bossAdm = state.admins.find(a => a.id === BOSS_ID) || DEFAULT_ADMINS[0];
+      const selectedMonth = targetMonthKey || getSelectedPayrollMonth();
       const now = new Date();
-      const payPeriod = now.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+      const payPeriod = formatMonthKeyLabel(selectedMonth);
       const issuedDate = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-      const slipNo = `SLIP-${adm.id.toUpperCase()}-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const compactMonth = (selectedMonth || getCurrentMonthKey()).replace('-', '');
+      const slipNo = `SLIP-${adm.id.toUpperCase()}-${compactMonth}`;
 
       document.getElementById('payslip-company-heading').textContent = bossAdm.company || 'MRA Pro Team';
 
@@ -2638,17 +2882,17 @@ function verifyLoginAdminPin() {
         document.getElementById('page-title').textContent = 'My Hadir Login';
 
         const loginSel = document.getElementById('login-staff-select');
-loginSel.innerHTML = state.employees.length > 0
-  ? `<option value="" disabled selected>-- Select Staff Name --</option>` +
-    state.employees.map(e => `<option value="${e.id}">${e.name}</option>`).join('')
-  : `<option value="" disabled selected>No staff registered yet (Login as Boss)</option>`;
-loginSel.value = '';
+        loginSel.innerHTML = state.employees.length > 0
+          ? `<option value="" disabled selected>-- Select Staff Name --</option>` +
+            state.employees.map(e => `<option value="${e.id}">${e.name}</option>`).join('')
+          : `<option value="" disabled selected>No staff registered yet (Login as Boss)</option>`;
+        loginSel.value = '';
 
-const adminSel = document.getElementById('login-admin-select');
-adminSel.innerHTML =
-  `<option value="" disabled selected>-- Select Admin / Boss --</option>` +
-  state.admins.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
-adminSel.value = '';
+        const adminSel = document.getElementById('login-admin-select');
+        adminSel.innerHTML =
+          `<option value="" disabled selected>-- Select Admin / Boss --</option>` +
+          state.admins.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+        adminSel.value = '';
 
         selectLoginRole(loginRoleChoice);
         return;
@@ -2668,8 +2912,20 @@ adminSel.value = '';
       if (mobileNav) mobileNav.classList.add('active');
 
       document.getElementById('page-title').textContent = TAB_TITLES[currentTab] || 'My Hadir';
-      document.getElementById('payroll-period-badge').textContent =
-        new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+
+      const selectedPayrollMonth = getSelectedPayrollMonth();
+      document.getElementById('payroll-period-badge').textContent = formatMonthKeyLabel(selectedPayrollMonth);
+
+      const selectedClaimMonth = getSelectedClaimMonth();
+
+      const claimDateEl = document.getElementById('claim-date');
+      if (claimDateEl && !claimDateEl.value) {
+        claimDateEl.value = new Date().toISOString().slice(0, 10);
+      }
+      const claimItemsContainer = document.getElementById('claim-items-container');
+      if (claimItemsContainer && claimItemsContainer.querySelectorAll('.claim-item-row').length === 0) {
+        addClaimItemRow('', '');
+      }
 
       const selectIds = ['att-employee', 'leave-employee', 'ot-employee', 'claim-employee'];
       selectIds.forEach(id => {
@@ -2696,7 +2952,15 @@ adminSel.value = '';
       const visibleAttendance = isAdminUnlocked ? state.attendance : state.attendance.filter(a => a.empId === state.activeStaffId);
       const visibleLeaves = isAdminUnlocked ? state.leaves : state.leaves.filter(l => l.empId === state.activeStaffId);
       const visibleOTs = isAdminUnlocked ? state.ots : state.ots.filter(o => o.empId === state.activeStaffId);
-      const visibleClaims = isAdminUnlocked ? state.claims : state.claims.filter(c => c.empId === state.activeStaffId);
+      const allRoleClaims = isAdminUnlocked ? state.claims : state.claims.filter(c => c.empId === state.activeStaffId);
+      const visibleClaims = selectedClaimMonth
+        ? allRoleClaims.filter(c => getRecordMonthKey(c, 'date') === selectedClaimMonth)
+        : allRoleClaims;
+
+      const monthlyClaimTotal = visibleClaims.reduce((sum, c) => sum + Number(c.amount || 0), 0);
+      const monthlyClaimBadge = document.getElementById('claim-monthly-total-badge');
+      if (monthlyClaimBadge) monthlyClaimBadge.textContent = formatRM(monthlyClaimTotal);
+
       const visibleEmployees = isAdminUnlocked ? state.employees : state.employees.filter(e => e.id === state.activeStaffId);
 
       document.getElementById('att-log-title').textContent = 'My Attendance Log';
@@ -2705,11 +2969,11 @@ adminSel.value = '';
           ? 'Payroll — Staff & Other Admins'
           : 'Staff Payslips (View Only)';
         document.getElementById('payroll-subtitle').textContent = boss
-          ? 'Manage & view payslips for staff and the other 2 admins'
-          : 'View monthly payslips for staff members';
+          ? `Monthly payslips for ${formatMonthKeyLabel(selectedPayrollMonth)} • Manage & view payslips for staff and the other 2 admins`
+          : `Monthly payslips for ${formatMonthKeyLabel(selectedPayrollMonth)} • View monthly payslips for staff members`;
       } else {
         document.getElementById('payroll-title').textContent = 'My Monthly Payslip';
-        document.getElementById('payroll-subtitle').textContent = 'Basic + Fuel/Tel/Site Allowances + Approved OT & Claims − KWSP & Deductions';
+        document.getElementById('payroll-subtitle').textContent = `Pay period: ${formatMonthKeyLabel(selectedPayrollMonth)} • Basic + Fuel/Tel/Site Allowances + Approved OT & Claims − KWSP & Deductions`;
       }
 
       const pendingLeaves = state.leaves.filter(l => l.status === 'Pending').length;
@@ -2718,7 +2982,7 @@ adminSel.value = '';
 
       let totalNetPayroll = 0;
       state.employees.forEach(emp => {
-        totalNetPayroll += computePayroll(emp).netPay;
+        totalNetPayroll += computePayroll(emp, selectedPayrollMonth).netPay;
       });
       if (boss) {
         state.admins.filter(a => a.id !== BOSS_ID).forEach(adm => {
@@ -2801,25 +3065,32 @@ adminSel.value = '';
 
       document.getElementById('claim-table-body').innerHTML = visibleClaims.map(c => {
         const emp = getEmployee(c.empId);
-        const itemLabel = c.item || c.category || 'Expense Item';
+        const itemLabel = Array.isArray(c.items) && c.items.length > 1
+          ? c.items.map(it => `<span class="inline-block">${it.name} (${formatRM(it.price)})</span>`).join(', ')
+          : (c.item || c.category || 'Expense Item');
+        const safeTitle = String(emp.name + ' — ' + (c.date || '')).replace(/'/g, '&#39;');
+        const receiptThumb = c.receiptPhoto
+          ? `<img src="${c.receiptPhoto}" alt="Receipt" onclick="openReceiptModal('${c.receiptPhoto}', '${safeTitle}')" title="Click to view full receipt" class="w-10 h-10 rounded-xl object-cover border border-slate-700 cursor-pointer hover:scale-105 transition" />`
+          : `<div class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 text-slate-500 flex items-center justify-center text-[10px] font-bold">No Img</div>`;
         const actions = (isAdminUnlocked && c.status === 'Pending')
           ? `<button onclick="decideClaim('${c.id}','Approved')" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold mr-1">Approve</button>
              <button onclick="decideClaim('${c.id}','Rejected')" class="px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold">Reject</button>`
           : `<span class="text-xs text-slate-500">-</span>`;
         return `
           <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-3 px-4 font-semibold text-white">${emp.name}</td>
-            <td class="py-3 px-4 text-slate-200 font-medium">${itemLabel} <span class="block text-[11px] font-normal text-slate-400">${c.desc}</span></td>
+            <td class="py-3 px-4 font-semibold text-white">${emp.name} <span class="block text-[11px] font-normal text-slate-400">${c.date || ''}</span></td>
+            <td class="py-3 px-4">${receiptThumb}</td>
+            <td class="py-3 px-4 text-slate-200 font-medium">${itemLabel}</td>
             <td class="py-3 px-4 font-bold text-emerald-400">${formatRM(c.amount)}</td>
             <td class="py-3 px-4">${statusBadge(c.status)}</td>
             <td class="py-3 px-4 text-right">${actions}</td>
           </tr>
         `;
-      }).join('') || `<tr><td colspan="5" class="py-6 text-center text-slate-500 text-xs">No claims submitted.</td></tr>`;
+      }).join('') || `<tr><td colspan="6" class="py-6 text-center text-slate-500 text-xs">No claims for ${formatMonthKeyLabel(selectedClaimMonth)}.</td></tr>`;
 
       const staffPayrollRows = visibleEmployees.map(rawEmp => {
         const emp = normalizeEmployeeRecord(rawEmp);
-        const p = computePayroll(emp);
+        const p = computePayroll(emp, selectedPayrollMonth);
         return `
           <tr class="hover:bg-slate-800/40 transition">
             <td class="py-3 px-4 font-semibold text-white">${emp.name} <span class="block text-[11px] text-slate-400">${emp.role} • ${emp.dept} (Staff)</span></td>
@@ -2829,7 +3100,7 @@ adminSel.value = '';
             <td class="py-3 px-4 text-rose-400 font-semibold">-${formatRM(p.totalDeductions)} <span class="block text-[11px] font-normal text-slate-400">KWSP: ${formatRM(p.kwspDeduction)}</span></td>
             <td class="py-3 px-4 font-extrabold text-emerald-300">${formatRM(p.netPay)}</td>
             <td class="py-3 px-4 text-right">
-              <button onclick="openPayslip('${emp.id}')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-bold transition">
+              <button onclick="openPayslip('${emp.id}', '${selectedPayrollMonth}')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-bold transition">
                 View Payslip
               </button>
             </td>
@@ -2849,7 +3120,7 @@ adminSel.value = '';
                 <td class="py-3 px-4 text-rose-400 font-semibold">-${formatRM(p.kwspDeduction)} <span class="block text-[11px] font-normal text-slate-400">KWSP: ${formatRM(p.kwspDeduction)}</span></td>
                 <td class="py-3 px-4 font-extrabold text-amber-300">${formatRM(p.netPay)}</td>
                 <td class="py-3 px-4 text-right">
-                  <button onclick="openAdminPayslip('${adm.id}')" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/30 text-xs font-bold transition">
+                  <button onclick="openAdminPayslip('${adm.id}', '${selectedPayrollMonth}')" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/30 text-xs font-bold transition">
                     Admin Payslip
                   </button>
                 </td>
@@ -2864,10 +3135,10 @@ adminSel.value = '';
 
       document.getElementById('employee-table-body').innerHTML = state.employees.map(rawEmp => {
         const emp = normalizeEmployeeRecord(rawEmp);
-        const p = computePayroll(emp);
+        const p = computePayroll(emp, selectedPayrollMonth);
         const passVal = emp.password || INITIAL_STAFF_PASS;
         const isShown = !!revealedPassIds[emp.id];
-        const leaveBal = getLeaveSummary(emp.id, currentYear);
+        const leaveBal = getLeaveSummary(emp.id, extractYearMonth(rawEmp, 'date').year || currentYear);
         return `
           <tr class="hover:bg-slate-800/40 transition">
             <td class="py-3 px-4 font-semibold text-white">${emp.name} <span class="block text-[11px] text-slate-400">${emp.role} • ${emp.dept}</span></td>
@@ -2910,7 +3181,7 @@ adminSel.value = '';
                 <button onclick="openBossEditAdmin('${adm.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold mr-1">
                   Edit Pay
                 </button>
-                <button onclick="openAdminPayslip('${adm.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold">
+                <button onclick="openAdminPayslip('${adm.id}', '${selectedPayrollMonth}')" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold">
                   Payslip
                 </button>
               </td>
@@ -2918,6 +3189,20 @@ adminSel.value = '';
           `;
         }).join('');
     }
+
+    (function initMonthPickers() {
+      const currentMonth = getCurrentMonthKey();
+      const payrollPicker = document.getElementById('payroll-month-picker');
+      const claimPicker = document.getElementById('claim-month-filter');
+      const claimDatePicker = document.getElementById('claim-date');
+      if (payrollPicker && !payrollPicker.value) payrollPicker.value = currentMonth;
+      if (claimPicker && !claimPicker.value) claimPicker.value = currentMonth;
+      if (claimDatePicker && !claimDatePicker.value) claimDatePicker.value = new Date().toISOString().slice(0, 10);
+      const itemsContainer = document.getElementById('claim-items-container');
+      if (itemsContainer && itemsContainer.querySelectorAll('.claim-item-row').length === 0) {
+        addClaimItemRow('', '');
+      }
+    })();
 
     renderAll();
     syncFromCloud(false);
