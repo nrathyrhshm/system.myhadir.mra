@@ -318,7 +318,7 @@
 
         <!-- ==================== 1. ADMIN / BOSS OVERVIEW ==================== -->
         <section id="tab-dashboard" class="tab-content hidden space-y-6">
-          <div class="grid grid-cols-2 xl:grid-cols-4 gap-4">
+          <div id="dashboard-kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <div class="glass-panel rounded-2xl p-4 sm:p-5">
               <div class="flex items-center justify-between">
                 <span id="kpi-staff-label" class="text-xs font-semibold text-slate-400">Total Staff</span>
@@ -346,7 +346,7 @@
               <p class="text-[11px] text-slate-400 mt-1">Scoped pending requests</p>
             </div>
 
-            <div class="glass-panel rounded-2xl p-4 sm:p-5">
+            <div id="kpi-payroll-card" class="glass-panel rounded-2xl p-4 sm:p-5">
               <div class="flex items-center justify-between">
                 <span id="kpi-payroll-label" class="text-xs font-semibold text-slate-400">Est. Monthly Payroll</span>
                 <span class="w-8 h-8 rounded-xl bg-teal-500/15 text-teal-400 flex items-center justify-center text-xs"><i class="fa-solid fa-coins"></i></span>
@@ -1114,6 +1114,7 @@
 
   <script>
     const STORAGE_KEY = 'my_hadir_mra_pro_team_v26';
+    const SESSION_KEY = 'my_hadir_mra_session_v26';
     const SUPABASE_URL = 'https://prkewcscswkidokaorsy.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBya2V3Y3Njc3draWRva2FvcnN5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4ODA5MzYsImV4cCI6MjExMjQ1NjkzNn0.VLVKVtLFOYvaOe9I5IIm1GUwA65RDi3gsHTimEwMcQM';
     const SUPABASE_STATE_ROW_ID = 'mra_pro_team_main_state';
@@ -1195,6 +1196,16 @@
       claims: []
     };
 
+    const TAB_TITLES = {
+      dashboard: 'Admin Overview',
+      attendance: 'Selfie Attendance',
+      leave: 'Leave & Overtime',
+      claims: 'Expense Claims',
+      payroll: 'Payroll & Payslips',
+      employees: 'Manage Employees',
+      'admin-profile': 'My Profile'
+    };
+
     let state = loadState();
     let isAdminUnlocked = false;
     let isStaffAuthenticated = false;
@@ -1204,6 +1215,53 @@
     let claimReceiptDataUrl = null;
     let cameraStream = null;
     let revealedPassIds = {};
+
+    function persistSessionState() {
+      try {
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+          isAdminUnlocked,
+          isStaffAuthenticated,
+          currentTab,
+          activeAdminId: state.activeAdminId,
+          activeStaffId: state.activeStaffId
+        }));
+      } catch (e) {}
+    }
+
+    function restoreSessionState() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (!saved || typeof saved !== 'object') return;
+
+        if (saved.activeAdminId && state.admins.some(a => a.id === saved.activeAdminId)) {
+          state.activeAdminId = saved.activeAdminId;
+        }
+        if (saved.activeStaffId && state.employees.some(e => e.id === saved.activeStaffId)) {
+          state.activeStaffId = saved.activeStaffId;
+        }
+
+        if (saved.isAdminUnlocked) {
+          isAdminUnlocked = true;
+          isStaffAuthenticated = false;
+        } else if (saved.isStaffAuthenticated && saved.activeStaffId) {
+          state.activeStaffId = saved.activeStaffId;
+          isStaffAuthenticated = true;
+          isAdminUnlocked = false;
+        }
+
+        if (saved.currentTab && TAB_TITLES[saved.currentTab]) {
+          currentTab = saved.currentTab;
+        }
+      } catch (e) {}
+    }
+
+    function clearSessionState() {
+      try {
+        sessionStorage.removeItem(SESSION_KEY);
+      } catch (e) {}
+    }
 
     function normalizeAdminsList(rawAdmins, legacyPin, legacyProfile) {
       return DEFAULT_ADMINS.map((def, index) => {
@@ -1399,6 +1457,7 @@
             state.activeStaffId = prevActiveStaff;
           } else if (isStaffAuthenticated) {
             isStaffAuthenticated = false;
+            clearSessionState();
           }
 
           if (prevActiveAdmin && state.admins.some(a => a.id === prevActiveAdmin)) {
@@ -1437,11 +1496,16 @@
               if (!nextPayload || typeof nextPayload !== 'object') return;
               isApplyingCloudState = true;
               const prevStaff = state.activeStaffId;
+              const prevAdmin = state.activeAdminId;
               state = hydrateState(nextPayload);
               if (prevStaff && state.employees.some(e => e.id === prevStaff)) {
                 state.activeStaffId = prevStaff;
               } else if (isStaffAuthenticated) {
                 isStaffAuthenticated = false;
+                clearSessionState();
+              }
+              if (prevAdmin && state.admins.some(a => a.id === prevAdmin)) {
+                state.activeAdminId = prevAdmin;
               }
               writeLocalCache();
               renderAll();
@@ -1505,6 +1569,7 @@
           }
           state = hydrateState(candidate);
           isStaffAuthenticated = false;
+          persistSessionState();
           writeLocalCache();
           await pushStateToCloud(true);
           renderAll();
@@ -1618,6 +1683,7 @@
       state.activeAdminId = keepActiveAdminId;
       isStaffAuthenticated = false;
       isAdminUnlocked = false;
+      clearSessionState();
       writeLocalCache();
       await pushStateToCloud(false);
       renderAll();
@@ -1927,6 +1993,7 @@
         document.getElementById('login-staff-password').value = '';
         errEl.textContent = 'Wrong password. Please try again or ask Boss/Admin to reset.';
         errEl.classList.add('hidden');
+        persistSessionState();
         saveState();
         renderAll();
 
@@ -1968,6 +2035,7 @@
         document.getElementById('login-admin-pin').value = '';
         errEl.textContent = 'Incorrect PIN for selected account.';
         errEl.classList.add('hidden');
+        persistSessionState();
         saveState();
         renderAll();
       } else {
@@ -1983,6 +2051,7 @@
       isAdminUnlocked = false;
       isStaffAuthenticated = false;
       currentTab = 'attendance';
+      clearSessionState();
       closeBossEditAdmin();
       renderAll();
     }
@@ -2108,16 +2177,6 @@
       alert('Admin permissions, compensation & PIN updated.');
     }
 
-    const TAB_TITLES = {
-      dashboard: 'Admin Overview',
-      attendance: 'Selfie Attendance',
-      leave: 'Leave & Overtime',
-      claims: 'Expense Claims',
-      payroll: 'Payroll & Payslips',
-      employees: 'Manage Employees',
-      'admin-profile': 'My Profile'
-    };
-
     function switchTab(tabName) {
       if (!isAdminUnlocked && (tabName === 'dashboard' || tabName === 'employees' || tabName === 'admin-profile')) {
         return;
@@ -2132,6 +2191,7 @@
         if (tabName === 'payroll' && !perms.canViewPayslip) tabName = 'dashboard';
       }
       currentTab = tabName;
+      persistSessionState();
       document.getElementById('page-title').textContent = TAB_TITLES[tabName] || 'My Hadir';
       renderAll();
     }
@@ -2928,6 +2988,7 @@
       if (state.activeStaffId === empId) {
         state.activeStaffId = state.employees.length > 0 ? state.employees[0].id : '';
         isStaffAuthenticated = false;
+        clearSessionState();
       }
 
       if (document.getElementById('emp-editing-id').value === empId) {
@@ -3265,6 +3326,19 @@
         ? 'Staff + 2 admins net pay payable'
         : ((isAdminUnlocked && !perms.viewAllStaff) ? 'Assigned team net pay total' : 'Staff net pay total');
 
+      const payrollCard = document.getElementById('kpi-payroll-card');
+      const kpiGrid = document.getElementById('dashboard-kpi-grid');
+      const canShowPayrollKpi = !isAdminUnlocked || boss || (perms && perms.canViewPayslip);
+      if (payrollCard) {
+        if (canShowPayrollKpi) payrollCard.classList.remove('hidden');
+        else payrollCard.classList.add('hidden');
+      }
+      if (kpiGrid) {
+        kpiGrid.className = canShowPayrollKpi
+          ? 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4'
+          : 'grid grid-cols-1 sm:grid-cols-3 gap-4';
+      }
+
       renderAnnualSummary();
 
       document.getElementById('dash-attendance-body').innerHTML = visibleAttendance.map(a => {
@@ -3499,6 +3573,7 @@
       }
     })();
 
+    restoreSessionState();
     renderAll();
     syncFromCloud(false);
     subscribeRealtimeCloud();
