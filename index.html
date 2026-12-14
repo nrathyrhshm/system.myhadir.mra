@@ -59,7 +59,6 @@
       font-weight: 700;
     }
 
-    /* Pastikan layout phone tidak terhimpit */
     @media (max-width: 1023px) {
       #app-sidebar {
         display: none !important;
@@ -255,7 +254,7 @@
       <!-- Main Workspace -->
       <main class="flex-1 px-4 lg:px-8 py-5 max-w-7xl w-full mx-auto space-y-6">
 
-        <!-- ==================== UNIFIED LOGIN GATE (CHOOSE STAFF OR ADMIN / BOSS) ==================== -->
+        <!-- ==================== UNIFIED LOGIN GATE ==================== -->
         <section id="portal-login-gate" class="max-w-md mx-auto py-4 sm:py-8">
           <div class="glass-panel rounded-3xl p-6 sm:p-7 space-y-5">
             <div class="flex items-center gap-3.5">
@@ -268,7 +267,6 @@
               </div>
             </div>
 
-            <!-- Role Selector Tabs -->
             <div class="grid grid-cols-2 gap-2 bg-slate-950/90 p-1.5 rounded-2xl border border-slate-800">
               <button type="button" id="login-tab-staff" onclick="selectLoginRole('staff')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 shadow transition flex items-center justify-center gap-2">
                 <i class="fa-solid fa-user"></i> Staff Login
@@ -278,7 +276,6 @@
               </button>
             </div>
 
-            <!-- Staff Login Form -->
             <div id="login-form-staff" class="space-y-3.5">
               <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1">Select Staff Name</label>
@@ -300,7 +297,6 @@
               </p>
             </div>
 
-            <!-- Admin / Boss Login Form -->
             <div id="login-form-admin" class="hidden space-y-3.5">
               <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1">Select Admin / Boss</label>
@@ -325,11 +321,11 @@
           <div class="grid grid-cols-2 xl:grid-cols-4 gap-4">
             <div class="glass-panel rounded-2xl p-4 sm:p-5">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-400">Total Staff</span>
+                <span id="kpi-staff-label" class="text-xs font-semibold text-slate-400">Total Staff</span>
                 <span class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xs"><i class="fa-solid fa-users"></i></span>
               </div>
               <p id="kpi-staff-count" class="text-2xl font-extrabold text-white mt-2">0</p>
-              <p class="text-[11px] text-slate-400 mt-1">Active team members</p>
+              <p id="kpi-staff-sub" class="text-[11px] text-slate-400 mt-1">Active team members</p>
             </div>
 
             <div class="glass-panel rounded-2xl p-4 sm:p-5">
@@ -347,7 +343,7 @@
                 <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-xs"><i class="fa-solid fa-hourglass-half"></i></span>
               </div>
               <p id="kpi-pending-count" class="text-2xl font-extrabold text-white mt-2">0</p>
-              <p class="text-[11px] text-slate-400 mt-1">Leave, OT & claims waiting</p>
+              <p class="text-[11px] text-slate-400 mt-1">Scoped pending requests</p>
             </div>
 
             <div class="glass-panel rounded-2xl p-4 sm:p-5">
@@ -360,7 +356,6 @@
             </div>
           </div>
 
-          <!-- Annual Attendance & Yearly Summary (Auto Year from 2027) -->
           <div class="glass-panel rounded-2xl p-6 space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
               <div>
@@ -385,7 +380,7 @@
                   <option value="12">December</option>
                 </select>
                 <select id="annual-staff-select" onchange="renderAnnualSummary()" class="dark-input rounded-xl px-3 py-1.5 text-xs font-semibold">
-                  <option value="all">All Staff</option>
+                  <option value="all">All Assigned Staff</option>
                 </select>
                 <button onclick="exportAnnualCSV()" class="boss-only-nav hidden px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition" title="Export filtered annual summary to CSV">
                   <i class="fa-solid fa-file-csv mr-1"></i> Export CSV
@@ -393,7 +388,6 @@
               </div>
             </div>
 
-            <!-- Annual KPI Strip -->
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
               <div class="rounded-xl bg-slate-950/65 border border-slate-800/90 p-3.5">
                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Attendance Logs</p>
@@ -417,7 +411,6 @@
               </div>
             </div>
 
-            <!-- Annual Per-Staff Table -->
             <div class="overflow-x-auto rounded-xl border border-slate-800/80">
               <table class="w-full text-left border-collapse">
                 <thead>
@@ -435,7 +428,7 @@
               </table>
             </div>
           </div>
-          <!-- Recent Attendance Snapshot -->
+
           <div class="glass-panel rounded-2xl overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-800/80 flex items-center justify-between">
               <div>
@@ -583,7 +576,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div id="ot-section-row" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div id="ot-form-col" class="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
               <div>
                 <h2 class="text-base font-bold text-white">Log Overtime (OT)</h2>
@@ -652,7 +645,6 @@
                 <input type="date" id="claim-date" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm" />
               </div>
 
-              <!-- Multi-Item Receipt Entry -->
               <div class="space-y-2 rounded-2xl bg-slate-950/65 border border-slate-800/90 p-3.5">
                 <div class="flex items-center justify-between">
                   <label class="text-xs font-bold text-slate-200">Claim Items (Add 1 or Many Items)</label>
@@ -667,7 +659,6 @@
                 </div>
               </div>
 
-              <!-- Snap / Upload Receipt Photo -->
               <div class="space-y-2">
                 <label class="block text-xs font-semibold text-slate-300">Snap / Attach Receipt Photo</label>
                 <input type="file" id="claim-receipt-input" accept="image/*" capture="environment" onchange="handleClaimReceiptChange(event)" class="hidden" />
@@ -767,7 +758,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-300 mb-1">Full Name</label>
-                  <input type="text" id="emp-name" placeholder="e.g. NUR ATHIRAH BINTI MOHD HISHAM" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm" />
+                  <input type="text" id="emp-name" placeholder="e.g. Enter Name" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm" />
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-300 mb-1">Initial / Set Password</label>
@@ -778,12 +769,20 @@
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-300 mb-1">Role / Position</label>
-                  <input type="text" id="emp-role" placeholder="e.g. Intern, Technician" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm" />
+                  <input type="text" id="emp-role" placeholder="e.g. Enter Role" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm" />
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-300 mb-1">Department</label>
-                  <input type="text" id="emp-dept" placeholder="e.g. IT, Fabrication" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm" />
+                  <input type="text" id="emp-dept" placeholder="e.g. Enter Department" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm" />
                 </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Assigned Admin / Supervisor</label>
+                <select id="emp-supervisor" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm">
+                  <option value="">Boss / General (Visible to Full-Access Admins)</option>
+                </select>
+                <p class="text-[11px] text-slate-400 mt-1">Select an admin so that admin only sees and manages assigned staff.</p>
               </div>
 
               <div class="grid grid-cols-2 gap-3">
@@ -834,14 +833,14 @@
 
             <div class="lg:col-span-7 glass-panel rounded-2xl overflow-hidden">
               <div class="px-6 py-4 border-b border-slate-800/80">
-                <h3 class="font-bold text-white text-base">Employee Directory & Passwords</h3>
-                <p class="text-xs text-slate-400">Boss can view/reset staff passwords, leave quota & salary details</p>
+                <h3 class="font-bold text-white text-base">Employee Directory, Supervisor & Passwords</h3>
+                <p class="text-xs text-slate-400">Assign staff to specific admins & manage passwords/salaries</p>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                   <thead>
                     <tr class="bg-slate-900/80 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800/80">
-                      <th class="py-3 px-4">Employee</th>
+                      <th class="py-3 px-4">Employee & Supervisor</th>
                       <th class="py-3 px-4">Password</th>
                       <th class="py-3 px-4">Leave Bal.</th>
                       <th class="py-3 px-4">Basic & Allow.</th>
@@ -854,11 +853,11 @@
             </div>
           </div>
 
-          <!-- Boss Section: Manage Other 2 Admins' Salary, Allowances, KWSP & PIN -->
+          <!-- Boss Section: Manage Other 2 Admins' Compensation, Scope & Permissions -->
           <div class="glass-panel rounded-2xl p-6 space-y-5">
             <div class="border-b border-slate-800/80 pb-3">
-              <h3 class="font-bold text-white text-base">Admin Team Compensation & PIN (Boss Control)</h3>
-              <p class="text-xs text-slate-400 mt-0.5">Set and view salary, fuel/telephone allowances, KWSP deduction & PIN for the other 2 admins</p>
+              <h3 class="font-bold text-white text-base">Admin Team Access Scope, Compensation & PIN (Boss Control)</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Configure each admin's permissions (e.g. Leave & OT for assigned staff) & salary</p>
             </div>
 
             <div class="overflow-x-auto rounded-xl border border-slate-800/80">
@@ -866,8 +865,8 @@
                 <thead>
                   <tr class="bg-slate-900/90 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800/80">
                     <th class="py-3 px-4">Admin</th>
+                    <th class="py-3 px-4">Access Scope & Modules</th>
                     <th class="py-3 px-4">Basic & Allow.</th>
-                    <th class="py-3 px-4">KWSP Ded.</th>
                     <th class="py-3 px-4">Net Pay</th>
                     <th class="py-3 px-4 text-right">Actions</th>
                   </tr>
@@ -878,7 +877,7 @@
 
             <div id="boss-edit-admin-panel" class="hidden rounded-2xl bg-slate-950/85 border border-amber-500/35 p-5 space-y-4">
               <div class="flex items-center justify-between">
-                <h4 id="boss-edit-admin-title" class="text-sm font-extrabold text-amber-300">Edit Admin Compensation</h4>
+                <h4 id="boss-edit-admin-title" class="text-sm font-extrabold text-amber-300">Edit Admin Settings</h4>
                 <button type="button" onclick="closeBossEditAdmin()" class="text-xs text-slate-400 hover:text-white underline">Close</button>
               </div>
               <input type="hidden" id="boss-edit-admin-id" />
@@ -896,6 +895,34 @@
                   <input type="text" id="boss-adm-pin" maxlength="8" class="dark-input w-full rounded-xl px-3 py-2 text-sm font-mono" />
                 </div>
               </div>
+
+              <!-- Role & Staff Scope Checkboxes -->
+              <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
+                <p class="text-xs font-bold text-emerald-300 uppercase tracking-wider">Module & Staff Visibility Permissions</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+                  <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 cursor-pointer">
+                    <input type="checkbox" id="boss-adm-view-all" class="w-4 h-4 accent-emerald-500" />
+                    <span class="text-slate-200 font-semibold">View All Staff <span class="block text-[10px] text-slate-400 font-normal">Uncheck = Only own assigned staff</span></span>
+                  </label>
+                  <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 cursor-pointer">
+                    <input type="checkbox" id="boss-adm-perm-leave" class="w-4 h-4 accent-emerald-500" />
+                    <span class="text-slate-200 font-semibold">Approve / Reject Leave <span class="block text-[10px] text-slate-400 font-normal">Manage leave requests</span></span>
+                  </label>
+                  <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 cursor-pointer">
+                    <input type="checkbox" id="boss-adm-perm-ot" class="w-4 h-4 accent-emerald-500" />
+                    <span class="text-slate-200 font-semibold">Approve / Reject OT <span class="block text-[10px] text-slate-400 font-normal">Manage overtime hours</span></span>
+                  </label>
+                  <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 cursor-pointer">
+                    <input type="checkbox" id="boss-adm-perm-claims" class="w-4 h-4 accent-emerald-500" />
+                    <span class="text-slate-200 font-semibold">Approve / Reject Claims <span class="block text-[10px] text-slate-400 font-normal">Review expense claims</span></span>
+                  </label>
+                  <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 cursor-pointer">
+                    <input type="checkbox" id="boss-adm-perm-payslip" class="w-4 h-4 accent-emerald-500" />
+                    <span class="text-slate-200 font-semibold">View Staff Payslips <span class="block text-[10px] text-slate-400 font-normal">Access payroll tab</span></span>
+                  </label>
+                </div>
+              </div>
+
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-300 mb-1">Basic Salary (RM)</label>
@@ -916,7 +943,7 @@
               </div>
               <div class="flex justify-end gap-2">
                 <button type="button" onclick="closeBossEditAdmin()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">Cancel</button>
-                <button type="button" onclick="saveBossEditedAdmin()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold">Save Admin Details</button>
+                <button type="button" onclick="saveBossEditedAdmin()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold">Save Admin Settings</button>
               </div>
             </div>
           </div>
@@ -1014,7 +1041,7 @@
     </button>
     <button onclick="switchTab('leave')" id="mnav-leave" class="mobile-nav flex flex-col items-center gap-1 px-2 py-1 text-slate-400">
       <i class="fa-solid fa-calendar-check text-sm"></i>
-      <span>Leave/OT</span>
+      <span id="mnav-leave-label">Leave/OT</span>
     </button>
     <button onclick="switchTab('claims')" id="mnav-claims" class="mobile-nav flex flex-col items-center gap-1 px-2 py-1 text-slate-400">
       <i class="fa-solid fa-receipt text-sm"></i>
@@ -1137,9 +1164,24 @@
     }
 
     const DEFAULT_ADMINS = [
-      { id: 'admin-1', isBoss: true, name: 'Boss / Managing Director', role: 'Boss', company: 'MRA Pro Team', phone: '', location: 'Kemaman, Terengganu', basic: 0, fuelAllowance: 0, telephoneAllowance: 0, kwspDeduction: 0, pin: '1234' },
-      { id: 'admin-2', isBoss: false, name: 'Admin 1', role: 'Admin', company: 'MRA Pro Team', phone: '', location: 'Kemaman, Terengganu', basic: 0, fuelAllowance: 0, telephoneAllowance: 0, kwspDeduction: 0, pin: '1234' },
-      { id: 'admin-3', isBoss: false, name: 'Admin 2', role: 'Admin', company: 'MRA Pro Team', phone: '', location: 'Kemaman, Terengganu', basic: 0, fuelAllowance: 0, telephoneAllowance: 0, kwspDeduction: 0, pin: '1234' }
+      {
+        id: 'admin-1', isBoss: true, name: 'Boss / Managing Director', role: 'Boss',
+        company: 'MRA Pro Team', phone: '', location: 'Kemaman, Terengganu',
+        basic: 0, fuelAllowance: 0, telephoneAllowance: 0, kwspDeduction: 0, pin: '1234',
+        viewAllStaff: true, canManageLeaves: true, canManageOT: true, canManageClaims: true, canViewPayslip: true
+      },
+      {
+        id: 'admin-2', isBoss: false, name: 'Admin 1', role: 'Supervisor',
+        company: 'MRA Pro Team', phone: '', location: 'Kemaman, Terengganu',
+        basic: 0, fuelAllowance: 0, telephoneAllowance: 0, kwspDeduction: 0, pin: '1234',
+        viewAllStaff: false, canManageLeaves: true, canManageOT: true, canManageClaims: false, canViewPayslip: false
+      },
+      {
+        id: 'admin-3', isBoss: false, name: 'Admin 2', role: 'Admin',
+        company: 'MRA Pro Team', phone: '', location: 'Kemaman, Terengganu',
+        basic: 0, fuelAllowance: 0, telephoneAllowance: 0, kwspDeduction: 0, pin: '1234',
+        viewAllStaff: true, canManageLeaves: true, canManageOT: true, canManageClaims: true, canViewPayslip: true
+      }
     ];
 
     const DEFAULT_DATA = {
@@ -1170,9 +1212,10 @@
           : null;
         const fallbackPin = (index === 0 && legacyPin) ? String(legacyPin) : def.pin;
         const fallbackProfile = (index === 0 && legacyProfile && typeof legacyProfile === 'object') ? legacyProfile : {};
+        const isBoss = def.id === BOSS_ID;
         return {
           id: def.id,
-          isBoss: def.id === BOSS_ID,
+          isBoss,
           name: (found && found.name) || fallbackProfile.name || def.name,
           role: (found && found.role) || fallbackProfile.role || def.role,
           company: (found && found.company) || fallbackProfile.company || def.company,
@@ -1182,7 +1225,12 @@
           fuelAllowance: Number((found && found.fuelAllowance) ?? 0),
           telephoneAllowance: Number((found && found.telephoneAllowance) ?? 0),
           kwspDeduction: Number((found && found.kwspDeduction) ?? 0),
-          pin: String((found && found.pin) || fallbackPin || '1234')
+          pin: String((found && found.pin) || fallbackPin || '1234'),
+          viewAllStaff: isBoss ? true : ((found && typeof found.viewAllStaff === 'boolean') ? found.viewAllStaff : def.viewAllStaff),
+          canManageLeaves: isBoss ? true : ((found && typeof found.canManageLeaves === 'boolean') ? found.canManageLeaves : def.canManageLeaves),
+          canManageOT: isBoss ? true : ((found && typeof found.canManageOT === 'boolean') ? found.canManageOT : def.canManageOT),
+          canManageClaims: isBoss ? true : ((found && typeof found.canManageClaims === 'boolean') ? found.canManageClaims : def.canManageClaims),
+          canViewPayslip: isBoss ? true : ((found && typeof found.canViewPayslip === 'boolean') ? found.canViewPayslip : def.canViewPayslip)
         };
       });
     }
@@ -1198,6 +1246,48 @@
       return adm.id === BOSS_ID;
     }
 
+    function getAdminPermissions(adm) {
+      if (!adm) {
+        return { viewAllStaff: false, canManageLeaves: false, canManageOT: false, canManageClaims: false, canViewPayslip: false };
+      }
+      if (adm.id === BOSS_ID) {
+        return { viewAllStaff: true, canManageLeaves: true, canManageOT: true, canManageClaims: true, canViewPayslip: true };
+      }
+      return {
+        viewAllStaff: adm.viewAllStaff === true,
+        canManageLeaves: adm.canManageLeaves !== false,
+        canManageOT: adm.canManageOT !== false,
+        canManageClaims: adm.canManageClaims === true,
+        canViewPayslip: adm.canViewPayslip === true
+      };
+    }
+
+    function getScopedEmployeesForActiveUser() {
+      if (!isAdminUnlocked) {
+        return state.employees.filter(e => e.id === state.activeStaffId);
+      }
+      const adm = getActiveAdmin();
+      const perms = getAdminPermissions(adm);
+      if (perms.viewAllStaff) {
+        return state.employees;
+      }
+      return state.employees.filter(e => (e.supervisorId || '') === adm.id);
+    }
+
+    function isEmployeeUnderActiveAdmin(empId) {
+      if (!isAdminUnlocked) return false;
+      const adm = getActiveAdmin();
+      const perms = getAdminPermissions(adm);
+      if (perms.viewAllStaff) return true;
+      return state.employees.some(e => e.id === empId && (e.supervisorId || '') === adm.id);
+    }
+
+    function getSupervisorLabel(supervisorId) {
+      if (!supervisorId) return 'Boss / General';
+      const adm = state.admins.find(a => a.id === supervisorId);
+      return adm ? adm.name : 'Boss / General';
+    }
+
     function normalizeEmployeeRecord(e) {
       const parsedQuota = Number(e.annualLeaveQuota);
       const legacyAllowance = Number(e.allowance || 0);
@@ -1205,6 +1295,7 @@
         e.fuelAllowance !== undefined || e.telephoneAllowance !== undefined || e.siteAllowance !== undefined;
       return {
         ...e,
+        supervisorId: e.supervisorId || '',
         password: e.password || INITIAL_STAFF_PASS,
         annualLeaveQuota: (!isNaN(parsedQuota) && parsedQuota >= 0) ? parsedQuota : DEFAULT_LEAVE_QUOTA,
         fuelAllowance: Number(e.fuelAllowance ?? (hasExplicitAllowances ? 0 : legacyAllowance) ?? 0),
@@ -1536,7 +1627,7 @@
       const found = state.employees.find(e => e.id === empId);
       if (found) return normalizeEmployeeRecord(found);
       return {
-        id: empId || '', name: 'No Staff Selected', role: '-', dept: '-',
+        id: empId || '', name: 'No Staff Selected', role: '-', dept: '-', supervisorId: '',
         password: INITIAL_STAFF_PASS, annualLeaveQuota: DEFAULT_LEAVE_QUOTA,
         basic: 0, fuelAllowance: 0, telephoneAllowance: 0, siteAllowance: 0,
         kwspDeduction: 0, pcb: 0, otherDeduction: 0
@@ -1644,9 +1735,12 @@
         }
       }
 
-      state.attendance.forEach(a => yearsSet.add(extractYearMonth(a, 'date').year));
-      state.leaves.forEach(l => yearsSet.add(extractYearMonth(l, 'date').year));
-      state.ots.forEach(o => yearsSet.add(extractYearMonth(o, 'date').year));
+      const scopedEmps = getScopedEmployeesForActiveUser();
+      const scopedIds = new Set(scopedEmps.map(e => e.id));
+
+      state.attendance.filter(a => scopedIds.has(a.empId)).forEach(a => yearsSet.add(extractYearMonth(a, 'date').year));
+      state.leaves.filter(l => scopedIds.has(l.empId)).forEach(l => yearsSet.add(extractYearMonth(l, 'date').year));
+      state.ots.filter(o => scopedIds.has(o.empId)).forEach(o => yearsSet.add(extractYearMonth(o, 'date').year));
 
       const sortedYears = Array.from(yearsSet)
         .filter(y => y >= ANNUAL_START_YEAR)
@@ -1666,9 +1760,9 @@
 
       const prevStaff = staffSelect.value || 'all';
       staffSelect.innerHTML =
-        `<option value="all">All Staff</option>` +
-        state.employees.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
-      const validStaffVals = ['all', ...state.employees.map(e => e.id)];
+        `<option value="all">All Assigned Staff</option>` +
+        scopedEmps.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
+      const validStaffVals = ['all', ...scopedEmps.map(e => e.id)];
       staffSelect.value = validStaffVals.includes(prevStaff) ? prevStaff : 'all';
     }
 
@@ -1684,7 +1778,11 @@
       const selectedMonth = monthSelect.value === 'all' ? null : Number(monthSelect.value);
       const selectedStaff = staffSelect.value || 'all';
 
+      const scopedEmps = getScopedEmployeesForActiveUser();
+      const scopedIds = new Set(scopedEmps.map(e => e.id));
+
       const matchesFilter = (rec, dateField = 'date') => {
+        if (!scopedIds.has(rec.empId)) return false;
         const ym = extractYearMonth(rec, dateField);
         if (ym.year !== selectedYear) return false;
         if (selectedMonth !== null && ym.month !== selectedMonth) return false;
@@ -1707,8 +1805,8 @@
       document.getElementById('annual-kpi-ot').textContent = `${totalOtHours}h`;
 
       const targetEmps = selectedStaff === 'all'
-        ? state.employees
-        : state.employees.filter(e => e.id === selectedStaff);
+        ? scopedEmps
+        : scopedEmps.filter(e => e.id === selectedStaff);
 
       tbody.innerHTML = targetEmps.map(emp => {
         const empAtt = filteredAtt.filter(a => a.empId === emp.id);
@@ -1863,7 +1961,10 @@
         state.activeAdminId = adm.id;
         isAdminUnlocked = true;
         isStaffAuthenticated = false;
-        currentTab = 'dashboard';
+        const perms = getAdminPermissions(adm);
+        currentTab = (!perms.viewAllStaff && !perms.canManageClaims && !perms.canViewPayslip)
+          ? 'leave'
+          : 'dashboard';
         document.getElementById('login-admin-pin').value = '';
         errEl.textContent = 'Incorrect PIN for selected account.';
         errEl.classList.add('hidden');
@@ -1944,12 +2045,20 @@
       if (!isCurrentUserBoss() || adminId === BOSS_ID) return;
       const adm = state.admins.find(a => a.id === adminId);
       if (!adm) return;
+      const perms = getAdminPermissions(adm);
 
       document.getElementById('boss-edit-admin-id').value = adm.id;
-      document.getElementById('boss-edit-admin-title').textContent = `Edit Compensation — ${adm.name}`;
+      document.getElementById('boss-edit-admin-title').textContent = `Edit Access & Compensation — ${adm.name}`;
       document.getElementById('boss-adm-name').value = adm.name || '';
       document.getElementById('boss-adm-role').value = adm.role || 'Admin';
       document.getElementById('boss-adm-pin').value = String(adm.pin || '1234');
+
+      document.getElementById('boss-adm-view-all').checked = perms.viewAllStaff;
+      document.getElementById('boss-adm-perm-leave').checked = perms.canManageLeaves;
+      document.getElementById('boss-adm-perm-ot').checked = perms.canManageOT;
+      document.getElementById('boss-adm-perm-claims').checked = perms.canManageClaims;
+      document.getElementById('boss-adm-perm-payslip').checked = perms.canViewPayslip;
+
       document.getElementById('boss-adm-basic').value = Number(adm.basic || 0).toFixed(2);
       document.getElementById('boss-adm-fuel').value = Number(adm.fuelAllowance || 0).toFixed(2);
       document.getElementById('boss-adm-tel').value = Number(adm.telephoneAllowance || 0).toFixed(2);
@@ -1982,6 +2091,11 @@
         name: document.getElementById('boss-adm-name').value.trim() || current.name,
         role: document.getElementById('boss-adm-role').value.trim() || 'Admin',
         pin: pinVal,
+        viewAllStaff: document.getElementById('boss-adm-view-all').checked,
+        canManageLeaves: document.getElementById('boss-adm-perm-leave').checked,
+        canManageOT: document.getElementById('boss-adm-perm-ot').checked,
+        canManageClaims: document.getElementById('boss-adm-perm-claims').checked,
+        canViewPayslip: document.getElementById('boss-adm-perm-payslip').checked,
         basic: parseFloat(document.getElementById('boss-adm-basic').value) || 0,
         fuelAllowance: parseFloat(document.getElementById('boss-adm-fuel').value) || 0,
         telephoneAllowance: parseFloat(document.getElementById('boss-adm-tel').value) || 0,
@@ -1991,7 +2105,7 @@
       closeBossEditAdmin();
       saveState();
       renderAll();
-      alert('Admin compensation & PIN updated.');
+      alert('Admin permissions, compensation & PIN updated.');
     }
 
     const TAB_TITLES = {
@@ -2011,8 +2125,11 @@
       if (tabName === 'employees' && !isCurrentUserBoss()) {
         tabName = 'dashboard';
       }
-      if (isAdminUnlocked && tabName === 'attendance') {
-        tabName = 'dashboard';
+      if (isAdminUnlocked) {
+        const perms = getAdminPermissions(getActiveAdmin());
+        if (tabName === 'attendance') tabName = 'dashboard';
+        if (tabName === 'claims' && !perms.canManageClaims) tabName = 'dashboard';
+        if (tabName === 'payroll' && !perms.canViewPayslip) tabName = 'dashboard';
       }
       currentTab = tabName;
       document.getElementById('page-title').textContent = TAB_TITLES[tabName] || 'My Hadir';
@@ -2022,33 +2139,46 @@
     function applyBossApproverLayout() {
       const leaveFormCol = document.getElementById('leave-form-col');
       const leaveTableCol = document.getElementById('leave-table-col');
+      const otSectionRow = document.getElementById('ot-section-row');
       const otFormCol = document.getElementById('ot-form-col');
       const otTableCol = document.getElementById('ot-table-col');
       const claimFormCol = document.getElementById('claim-form-col');
       const claimTableCol = document.getElementById('claim-table-col');
 
       if (isAdminUnlocked) {
+        const perms = getAdminPermissions(getActiveAdmin());
+        const scopeTag = perms.viewAllStaff ? 'all staff' : 'your assigned staff';
+
         leaveFormCol.classList.add('hidden');
         leaveTableCol.className = 'lg:col-span-12 glass-panel rounded-2xl overflow-hidden';
 
-        otFormCol.classList.add('hidden');
-        otTableCol.className = 'lg:col-span-12 glass-panel rounded-2xl overflow-hidden';
+        if (perms.canManageOT) {
+          otSectionRow.classList.remove('hidden');
+          otFormCol.classList.add('hidden');
+          otTableCol.className = 'lg:col-span-12 glass-panel rounded-2xl overflow-hidden';
+        } else {
+          otSectionRow.classList.add('hidden');
+        }
 
         claimFormCol.classList.add('hidden');
         claimTableCol.className = 'lg:col-span-12 glass-panel rounded-2xl overflow-hidden';
 
-        document.getElementById('nav-leave-label').textContent = 'Approve Leave & OT';
+        const leaveNavText = perms.canManageOT ? 'Approve Leave & OT' : 'Approve Leave';
+        document.getElementById('nav-leave-label').textContent = leaveNavText;
+        document.getElementById('mnav-leave-label').textContent = perms.canManageOT ? 'Leave/OT' : 'Leave';
         document.getElementById('nav-claims-label').textContent = 'Approve Claims';
-        document.getElementById('leave-list-title').textContent = 'Staff Leave Requests';
-        document.getElementById('leave-list-sub').textContent = 'Review and approve or reject staff leave applications';
+
+        document.getElementById('leave-list-title').textContent = perms.viewAllStaff ? 'Staff Leave Requests' : 'Assigned Staff Leave Requests';
+        document.getElementById('leave-list-sub').textContent = `Review and approve or reject leave requests for ${scopeTag}`;
         document.getElementById('ot-list-title').textContent = 'Staff Overtime Records';
-        document.getElementById('ot-list-sub').textContent = 'Review and approve or reject staff overtime hours';
+        document.getElementById('ot-list-sub').textContent = `Review and approve or reject overtime hours for ${scopeTag}`;
         document.getElementById('claim-list-title').textContent = 'Staff Expense Claims';
-        document.getElementById('claim-list-sub').textContent = 'Review receipt photos, itemized claims & monthly totals';
+        document.getElementById('claim-list-sub').textContent = `Review receipt photos, itemized claims & monthly totals for ${scopeTag}`;
       } else {
         leaveFormCol.classList.remove('hidden');
         leaveTableCol.className = 'lg:col-span-7 glass-panel rounded-2xl overflow-hidden';
 
+        otSectionRow.classList.remove('hidden');
         otFormCol.classList.remove('hidden');
         otTableCol.className = 'lg:col-span-7 glass-panel rounded-2xl overflow-hidden';
 
@@ -2056,6 +2186,7 @@
         claimTableCol.className = 'lg:col-span-7 glass-panel rounded-2xl overflow-hidden';
 
         document.getElementById('nav-leave-label').textContent = 'Leave & OT';
+        document.getElementById('mnav-leave-label').textContent = 'Leave/OT';
         document.getElementById('nav-claims-label').textContent = 'Claims';
         document.getElementById('leave-list-title').textContent = 'Leave Requests';
         document.getElementById('leave-list-sub').textContent = 'Track leave status & annual entitlement';
@@ -2102,6 +2233,8 @@
       sessionPill.classList.remove('hidden');
 
       const boss = isCurrentUserBoss();
+      const activeAdm = isAdminUnlocked ? getActiveAdmin() : null;
+      const perms = isAdminUnlocked ? getAdminPermissions(activeAdm) : null;
 
       document.querySelectorAll('.admin-only-nav').forEach(el => {
         if (isAdminUnlocked) el.classList.remove('hidden');
@@ -2118,30 +2251,64 @@
         else el.classList.remove('hidden');
       });
 
+      const navClaims = document.getElementById('nav-claims');
+      const mnavClaims = document.getElementById('mnav-claims');
+      const navPayroll = document.getElementById('nav-payroll');
+      const mnavPayroll = document.getElementById('mnav-payroll');
+
       if (isAdminUnlocked) {
-        const prof = getActiveAdmin();
+        if (perms.canManageClaims) {
+          navClaims.classList.remove('hidden');
+          mnavClaims.classList.remove('hidden');
+        } else {
+          navClaims.classList.add('hidden');
+          mnavClaims.classList.add('hidden');
+        }
+
+        if (perms.canViewPayslip) {
+          navPayroll.classList.remove('hidden');
+          mnavPayroll.classList.remove('hidden');
+        } else {
+          navPayroll.classList.add('hidden');
+          mnavPayroll.classList.add('hidden');
+        }
+
         if (boss) {
           bannerCard.className = 'max-w-7xl mx-auto rounded-2xl bg-emerald-950/50 border border-emerald-500/35 px-4 py-2.5 flex items-center justify-between gap-3 text-xs';
           bannerIcon.className = 'w-6 h-6 rounded-lg bg-emerald-400 text-slate-950 flex items-center justify-center text-[11px] flex-shrink-0 font-bold';
           bannerIcon.innerHTML = '<i class="fa-solid fa-crown"></i>';
-          bannerText.innerHTML = `<strong>Boss Mode</strong> — ${prof.name} • Full access to staff, admins & payroll`;
-          sessionLabel.textContent = `${prof.name} (Boss)`;
-          document.getElementById('sidebar-subtitle').textContent = `${prof.company} • Boss`;
+          bannerText.innerHTML = `<strong>Boss Mode</strong> — ${activeAdm.name} • Full access to all staff, admins & payroll`;
+          sessionLabel.textContent = `${activeAdm.name} (Boss)`;
+          document.getElementById('sidebar-subtitle').textContent = `${activeAdm.company} • Boss`;
           document.getElementById('nav-payroll-label').textContent = 'Payroll (Staff & Admins)';
           document.getElementById('dash-att-subtitle').textContent = 'Flexible Clock-In & Clock-Out • Full monitoring for Boss';
         } else {
+          const scopeLabel = perms.viewAllStaff ? 'All Staff' : 'Assigned Staff Only';
+          const modList = [
+            perms.canManageLeaves ? 'Leave' : null,
+            perms.canManageOT ? 'OT' : null,
+            perms.canManageClaims ? 'Claims' : null
+          ].filter(Boolean).join(', ') || 'View Only';
+
           bannerCard.className = 'max-w-7xl mx-auto rounded-2xl bg-slate-900/85 border border-amber-500/30 px-4 py-2.5 flex items-center justify-between gap-3 text-xs';
           bannerIcon.className = 'w-6 h-6 rounded-lg bg-amber-400 text-slate-950 flex items-center justify-center text-[11px] flex-shrink-0 font-bold';
           bannerIcon.innerHTML = '<i class="fa-solid fa-user-shield"></i>';
-          bannerText.innerHTML = `<strong>Admin Mode</strong> — ${prof.name} • View staff data & approve/reject leave, OT & claims`;
-          sessionLabel.textContent = `${prof.name} (Admin)`;
-          document.getElementById('sidebar-subtitle').textContent = `${prof.company} • Admin`;
+          bannerText.innerHTML = `<strong>Admin Mode</strong> — ${activeAdm.name} • Scope: <strong>${scopeLabel}</strong> • Approve: <strong>${modList}</strong>`;
+          sessionLabel.textContent = `${activeAdm.name}`;
+          document.getElementById('sidebar-subtitle').textContent = `${activeAdm.company} • ${activeAdm.role}`;
           document.getElementById('nav-payroll-label').textContent = 'Staff Payslips';
-          document.getElementById('dash-att-subtitle').textContent = 'Flexible Clock-In & Clock-Out • Staff monitoring for Admin';
+          document.getElementById('dash-att-subtitle').textContent = perms.viewAllStaff
+            ? 'Flexible Clock-In & Clock-Out • Staff monitoring'
+            : 'Flexible Clock-In & Clock-Out • Monitoring assigned staff only';
         }
         staffSetPassBtn.classList.add('hidden');
         adminDir.classList.remove('hidden');
       } else {
+        navClaims.classList.remove('hidden');
+        mnavClaims.classList.remove('hidden');
+        navPayroll.classList.remove('hidden');
+        mnavPayroll.classList.remove('hidden');
+
         const activeEmp = getEmployee(state.activeStaffId);
         bannerCard.className = 'max-w-7xl mx-auto rounded-2xl bg-slate-900/80 border border-sky-500/30 px-4 py-2.5 flex items-center justify-between gap-3 text-xs';
         bannerIcon.className = 'w-6 h-6 rounded-lg bg-sky-400 text-slate-950 flex items-center justify-center text-[11px] flex-shrink-0 font-bold';
@@ -2318,8 +2485,11 @@
 
     function decideLeave(id, decision) {
       if (!isAdminUnlocked) return alert('Only Boss or Admin can approve or reject requests.');
+      const perms = getAdminPermissions(getActiveAdmin());
+      if (!perms.canManageLeaves) return alert('Your admin role does not have permission to approve/reject leave.');
       const item = state.leaves.find(l => l.id === id);
       if (!item || item.status !== 'Pending') return;
+      if (!isEmployeeUnderActiveAdmin(item.empId)) return alert('This staff member is not assigned under your supervision.');
       item.status = decision;
       saveState();
       renderAll();
@@ -2351,8 +2521,11 @@
 
     function decideOT(id, decision) {
       if (!isAdminUnlocked) return alert('Only Boss or Admin can approve or reject overtime.');
+      const perms = getAdminPermissions(getActiveAdmin());
+      if (!perms.canManageOT) return alert('Your admin role does not have permission to approve/reject overtime.');
       const item = state.ots.find(o => o.id === id);
       if (!item) return;
+      if (!isEmployeeUnderActiveAdmin(item.empId)) return alert('This staff member is not assigned under your supervision.');
       item.status = decision;
       saveState();
       renderAll();
@@ -2543,11 +2716,74 @@
 
     function decideClaim(id, decision) {
       if (!isAdminUnlocked) return alert('Only Boss or Admin can approve or reject claims.');
+      const perms = getAdminPermissions(getActiveAdmin());
+      if (!perms.canManageClaims) return alert('Your admin role does not have permission to approve/reject claims.');
       const item = state.claims.find(c => c.id === id);
       if (!item) return;
+      if (!isEmployeeUnderActiveAdmin(item.empId)) return alert('This staff member is not assigned under your supervision.');
       item.status = decision;
       saveState();
       renderAll();
+    }
+
+    function deleteClaim(id) {
+      if (!isAdminUnlocked) return alert('Only Boss or Admin can delete claim records.');
+      const perms = getAdminPermissions(getActiveAdmin());
+      if (!perms.canManageClaims) return alert('Your admin role does not have permission to delete claims.');
+      const item = state.claims.find(c => c.id === id);
+      if (!item) return;
+      if (!isEmployeeUnderActiveAdmin(item.empId)) return alert('This staff member is not assigned under your supervision.');
+      if (!confirm('Delete this claim record?')) return;
+      state.claims = state.claims.filter(c => c.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function openSetOwnPasswordModal() {
+      if (!isStaffAuthenticated || !state.activeStaffId) return;
+      const emp = getEmployee(state.activeStaffId);
+      const input = document.getElementById('staff-custom-password-input');
+      input.value = (emp.password && emp.password !== INITIAL_STAFF_PASS) ? emp.password : '';
+      document.getElementById('set-own-pass-modal').classList.remove('hidden');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeSetOwnPasswordModal() {
+      document.getElementById('set-own-pass-modal').classList.add('hidden');
+    }
+
+    function saveOwnPassword() {
+      if (!isStaffAuthenticated || !state.activeStaffId) return;
+      const newPass = document.getElementById('staff-custom-password-input').value.trim();
+      if (newPass.length < 4) {
+        alert('Password must be at least 4 characters long.');
+        return;
+      }
+      const idx = state.employees.findIndex(e => e.id === state.activeStaffId);
+      if (idx !== -1) {
+        state.employees[idx].password = newPass;
+        saveState();
+        closeSetOwnPasswordModal();
+        renderAll();
+        alert('Your password has been saved!');
+      }
+    }
+
+    function toggleRevealStaffPass(empId) {
+      if (!isCurrentUserBoss()) return;
+      revealedPassIds[empId] = !revealedPassIds[empId];
+      renderAll();
+    }
+
+    function resetStaffPasswordDefault(empId) {
+      if (!isCurrentUserBoss()) return;
+      const idx = state.employees.findIndex(e => e.id === empId);
+      if (idx === -1) return;
+      state.employees[idx].password = INITIAL_STAFF_PASS;
+      revealedPassIds[empId] = true;
+      saveState();
+      renderAll();
+      alert(`Password for ${state.employees[idx].name} reset to "${INITIAL_STAFF_PASS}".`);
     }
 
     function slugifyName(name) {
@@ -2560,6 +2796,18 @@
       return candidate;
     }
 
+    function populateSupervisorDropdown() {
+      const sel = document.getElementById('emp-supervisor');
+      if (!sel) return;
+      const prevVal = sel.value || '';
+      const otherAdmins = state.admins.filter(a => a.id !== BOSS_ID);
+      sel.innerHTML =
+        `<option value="">Boss / General (Visible to Full-Access Admins)</option>` +
+        otherAdmins.map(a => `<option value="${a.id}">${a.name} (${a.role})</option>`).join('');
+      const validIds = ['', ...otherAdmins.map(a => a.id)];
+      sel.value = validIds.includes(prevVal) ? prevVal : '';
+    }
+
     function saveEmployee() {
       if (!isCurrentUserBoss()) return alert('Only Boss can manage employees.');
 
@@ -2568,6 +2816,7 @@
       const password = document.getElementById('emp-password').value.trim() || INITIAL_STAFF_PASS;
       const role = document.getElementById('emp-role').value.trim() || 'Staff';
       const dept = document.getElementById('emp-dept').value.trim() || 'General';
+      const supervisorId = document.getElementById('emp-supervisor').value || '';
       const basic = parseFloat(document.getElementById('emp-basic').value) || 0;
       const rawQuota = parseInt(document.getElementById('emp-leave-quota').value, 10);
       const annualLeaveQuota = (!isNaN(rawQuota) && rawQuota >= 0) ? rawQuota : DEFAULT_LEAVE_QUOTA;
@@ -2584,7 +2833,7 @@
       }
 
       const fields = {
-        name, password, role, dept, basic, annualLeaveQuota,
+        name, password, role, dept, supervisorId, basic, annualLeaveQuota,
         fuelAllowance, telephoneAllowance, siteAllowance,
         kwspDeduction, pcb, otherDeduction
       };
@@ -2613,11 +2862,13 @@
       const emp = getEmployee(empId);
       if (!state.employees.some(e => e.id === empId)) return;
 
+      populateSupervisorDropdown();
       document.getElementById('emp-editing-id').value = emp.id;
       document.getElementById('emp-password').value = emp.password || INITIAL_STAFF_PASS;
       document.getElementById('emp-name').value = emp.name;
       document.getElementById('emp-role').value = emp.role;
       document.getElementById('emp-dept').value = emp.dept;
+      document.getElementById('emp-supervisor').value = emp.supervisorId || '';
       document.getElementById('emp-basic').value = emp.basic;
       document.getElementById('emp-leave-quota').value = emp.annualLeaveQuota ?? DEFAULT_LEAVE_QUOTA;
       document.getElementById('emp-fuel-allow').value = emp.fuelAllowance || 0;
@@ -2641,10 +2892,12 @@
     }
 
     function clearEmployeeForm() {
+      populateSupervisorDropdown();
       document.getElementById('emp-password').value = INITIAL_STAFF_PASS;
       document.getElementById('emp-name').value = '';
       document.getElementById('emp-role').value = '';
       document.getElementById('emp-dept').value = '';
+      document.getElementById('emp-supervisor').value = '';
       document.getElementById('emp-basic').value = '2500.00';
       document.getElementById('emp-leave-quota').value = String(DEFAULT_LEAVE_QUOTA);
       document.getElementById('emp-fuel-allow').value = '0.00';
@@ -2864,11 +3117,12 @@
         isStaffAuthenticated = false;
       }
 
-      if (isAdminUnlocked && currentTab === 'attendance') {
-        currentTab = 'dashboard';
-      }
-      if (currentTab === 'employees' && !isCurrentUserBoss()) {
-        currentTab = 'dashboard';
+      if (isAdminUnlocked) {
+        const perms = getAdminPermissions(getActiveAdmin());
+        if (currentTab === 'attendance') currentTab = 'dashboard';
+        if (currentTab === 'employees' && !isCurrentUserBoss()) currentTab = 'dashboard';
+        if (currentTab === 'claims' && !perms.canManageClaims) currentTab = 'dashboard';
+        if (currentTab === 'payroll' && !perms.canViewPayslip) currentTab = 'dashboard';
       }
 
       updateRoleUI();
@@ -2939,6 +3193,7 @@
       });
 
       updateLeaveBalanceUI();
+      populateSupervisorDropdown();
 
       if (isAdminUnlocked && currentTab === 'admin-profile') {
         populateAdminProfileForm();
@@ -2949,10 +3204,16 @@
       }
 
       const boss = isCurrentUserBoss();
-      const visibleAttendance = isAdminUnlocked ? state.attendance : state.attendance.filter(a => a.empId === state.activeStaffId);
-      const visibleLeaves = isAdminUnlocked ? state.leaves : state.leaves.filter(l => l.empId === state.activeStaffId);
-      const visibleOTs = isAdminUnlocked ? state.ots : state.ots.filter(o => o.empId === state.activeStaffId);
-      const allRoleClaims = isAdminUnlocked ? state.claims : state.claims.filter(c => c.empId === state.activeStaffId);
+      const activeAdm = isAdminUnlocked ? getActiveAdmin() : null;
+      const perms = isAdminUnlocked ? getAdminPermissions(activeAdm) : null;
+
+      const visibleEmployees = getScopedEmployeesForActiveUser();
+      const scopedEmpIds = new Set(visibleEmployees.map(e => e.id));
+
+      const visibleAttendance = state.attendance.filter(a => scopedEmpIds.has(a.empId));
+      const visibleLeaves = state.leaves.filter(l => scopedEmpIds.has(l.empId));
+      const visibleOTs = state.ots.filter(o => scopedEmpIds.has(o.empId));
+      const allRoleClaims = state.claims.filter(c => scopedEmpIds.has(c.empId));
       const visibleClaims = selectedClaimMonth
         ? allRoleClaims.filter(c => getRecordMonthKey(c, 'date') === selectedClaimMonth)
         : allRoleClaims;
@@ -2961,8 +3222,6 @@
       const monthlyClaimBadge = document.getElementById('claim-monthly-total-badge');
       if (monthlyClaimBadge) monthlyClaimBadge.textContent = formatRM(monthlyClaimTotal);
 
-      const visibleEmployees = isAdminUnlocked ? state.employees : state.employees.filter(e => e.id === state.activeStaffId);
-
       document.getElementById('att-log-title').textContent = 'My Attendance Log';
       if (isAdminUnlocked) {
         document.getElementById('payroll-title').textContent = boss
@@ -2970,18 +3229,18 @@
           : 'Staff Payslips (View Only)';
         document.getElementById('payroll-subtitle').textContent = boss
           ? `Monthly payslips for ${formatMonthKeyLabel(selectedPayrollMonth)} • Manage & view payslips for staff and the other 2 admins`
-          : `Monthly payslips for ${formatMonthKeyLabel(selectedPayrollMonth)} • View monthly payslips for staff members`;
+          : `Monthly payslips for ${formatMonthKeyLabel(selectedPayrollMonth)} • View monthly payslips for your assigned team`;
       } else {
         document.getElementById('payroll-title').textContent = 'My Monthly Payslip';
         document.getElementById('payroll-subtitle').textContent = `Pay period: ${formatMonthKeyLabel(selectedPayrollMonth)} • Basic + Fuel/Tel/Site Allowances + Approved OT & Claims − KWSP & Deductions`;
       }
 
-      const pendingLeaves = state.leaves.filter(l => l.status === 'Pending').length;
-      const pendingOTs = state.ots.filter(o => o.status === 'Pending').length;
-      const pendingClaims = state.claims.filter(c => c.status === 'Pending').length;
+      const pendingLeaves = visibleLeaves.filter(l => l.status === 'Pending').length;
+      const pendingOTs = (isAdminUnlocked && perms.canManageOT) ? visibleOTs.filter(o => o.status === 'Pending').length : 0;
+      const pendingClaims = (isAdminUnlocked && perms.canManageClaims) ? allRoleClaims.filter(c => c.status === 'Pending').length : 0;
 
       let totalNetPayroll = 0;
-      state.employees.forEach(emp => {
+      visibleEmployees.forEach(emp => {
         totalNetPayroll += computePayroll(emp, selectedPayrollMonth).netPay;
       });
       if (boss) {
@@ -2990,17 +3249,19 @@
         });
       }
 
-      document.getElementById('kpi-staff-count').textContent = state.employees.length;
-      document.getElementById('kpi-present-count').textContent = state.attendance.length;
+      document.getElementById('kpi-staff-label').textContent = (isAdminUnlocked && !perms.viewAllStaff) ? 'Assigned Team' : 'Total Staff';
+      document.getElementById('kpi-staff-sub').textContent = (isAdminUnlocked && !perms.viewAllStaff) ? 'Staff assigned under you' : 'Active team members';
+      document.getElementById('kpi-staff-count').textContent = visibleEmployees.length;
+      document.getElementById('kpi-present-count').textContent = visibleAttendance.length;
       document.getElementById('kpi-pending-count').textContent = pendingLeaves + pendingOTs + pendingClaims;
       document.getElementById('kpi-payroll-total').textContent = formatRM(totalNetPayroll);
       document.getElementById('kpi-payroll-sub').textContent = boss
         ? 'Staff + 2 admins net pay payable'
-        : 'Staff net pay total';
+        : ((isAdminUnlocked && !perms.viewAllStaff) ? 'Assigned team net pay total' : 'Staff net pay total');
 
       renderAnnualSummary();
 
-      document.getElementById('dash-attendance-body').innerHTML = state.attendance.map(a => {
+      document.getElementById('dash-attendance-body').innerHTML = visibleAttendance.map(a => {
         const emp = getEmployee(a.empId);
         return `
           <tr class="hover:bg-slate-800/40 transition">
@@ -3030,7 +3291,8 @@
       document.getElementById('leave-table-body').innerHTML = visibleLeaves.map(l => {
         const emp = getEmployee(l.empId);
         const bal = getLeaveSummary(l.empId, extractYearMonth(l, 'date').year || currentYear);
-        const actions = (isAdminUnlocked && l.status === 'Pending')
+        const canApproveLeave = isAdminUnlocked && perms.canManageLeaves && l.status === 'Pending';
+        const actions = canApproveLeave
           ? `<button onclick="decideLeave('${l.id}','Approved')" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold mr-1">Approve</button>
              <button onclick="decideLeave('${l.id}','Rejected')" class="px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold">Reject</button>`
           : `<span class="text-[11px] text-slate-400 font-semibold">${bal.remaining}/${bal.quota}d left</span>`;
@@ -3048,7 +3310,8 @@
       document.getElementById('ot-table-body').innerHTML = visibleOTs.map(o => {
         const emp = getEmployee(o.empId);
         const estPay = calculateOTPay(emp, o.hours);
-        const actions = (isAdminUnlocked && o.status === 'Pending')
+        const canApproveOT = isAdminUnlocked && perms.canManageOT && o.status === 'Pending';
+        const actions = canApproveOT
           ? `<button onclick="decideOT('${o.id}','Approved')" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold mr-1">Approve</button>
              <button onclick="decideOT('${o.id}','Rejected')" class="px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold">Reject</button>`
           : `<span class="text-xs text-slate-500">-</span>`;
@@ -3072,10 +3335,16 @@
         const receiptThumb = c.receiptPhoto
           ? `<img src="${c.receiptPhoto}" alt="Receipt" onclick="openReceiptModal('${c.receiptPhoto}', '${safeTitle}')" title="Click to view full receipt" class="w-10 h-10 rounded-xl object-cover border border-slate-700 cursor-pointer hover:scale-105 transition" />`
           : `<div class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 text-slate-500 flex items-center justify-center text-[10px] font-bold">No Img</div>`;
-        const actions = (isAdminUnlocked && c.status === 'Pending')
+        const canManageClaim = isAdminUnlocked && perms.canManageClaims;
+        const canApproveClaim = canManageClaim && c.status === 'Pending';
+        const approveBtns = canApproveClaim
           ? `<button onclick="decideClaim('${c.id}','Approved')" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold mr-1">Approve</button>
-             <button onclick="decideClaim('${c.id}','Rejected')" class="px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold">Reject</button>`
+             <button onclick="decideClaim('${c.id}','Rejected')" class="px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold mr-1">Reject</button>`
+          : '';
+        const deleteBtn = canManageClaim
+          ? `<button onclick="deleteClaim('${c.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-950/70 text-rose-300 border border-slate-700 text-xs font-bold">Delete</button>`
           : `<span class="text-xs text-slate-500">-</span>`;
+        const actions = `${approveBtns}${deleteBtn}`;
         return `
           <tr class="hover:bg-slate-800/40 transition">
             <td class="py-3 px-4 font-semibold text-white">${emp.name} <span class="block text-[11px] font-normal text-slate-400">${c.date || ''}</span></td>
@@ -3083,7 +3352,7 @@
             <td class="py-3 px-4 text-slate-200 font-medium">${itemLabel}</td>
             <td class="py-3 px-4 font-bold text-emerald-400">${formatRM(c.amount)}</td>
             <td class="py-3 px-4">${statusBadge(c.status)}</td>
-            <td class="py-3 px-4 text-right">${actions}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">${actions}</td>
           </tr>
         `;
       }).join('') || `<tr><td colspan="6" class="py-6 text-center text-slate-500 text-xs">No claims for ${formatMonthKeyLabel(selectedClaimMonth)}.</td></tr>`;
@@ -3139,9 +3408,14 @@
         const passVal = emp.password || INITIAL_STAFF_PASS;
         const isShown = !!revealedPassIds[emp.id];
         const leaveBal = getLeaveSummary(emp.id, extractYearMonth(rawEmp, 'date').year || currentYear);
+        const supName = getSupervisorLabel(emp.supervisorId);
         return `
           <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-3 px-4 font-semibold text-white">${emp.name} <span class="block text-[11px] text-slate-400">${emp.role} • ${emp.dept}</span></td>
+            <td class="py-3 px-4 font-semibold text-white">
+              ${emp.name}
+              <span class="block text-[11px] text-slate-400">${emp.role} • ${emp.dept}</span>
+              <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/25 text-[10px] font-bold">Supervisor: ${supName}</span>
+            </td>
             <td class="py-3 px-4">
               <div class="flex items-center gap-1.5">
                 <code class="px-2 py-0.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-emerald-300 font-mono">${isShown ? passVal : '••••••'}</code>
@@ -3171,15 +3445,30 @@
         .filter(a => a.id !== BOSS_ID)
         .map(adm => {
           const p = computeAdminPay(adm);
+          const perms = getAdminPermissions(adm);
+          const teamCount = state.employees.filter(e => (e.supervisorId || '') === adm.id).length;
+          const scopeBadge = perms.viewAllStaff
+            ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">All Staff</span>`
+            : `<span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[10px] font-bold">Assigned Staff (${teamCount})</span>`;
+          const mods = [
+            perms.canManageLeaves ? 'Leave' : null,
+            perms.canManageOT ? 'OT' : null,
+            perms.canManageClaims ? 'Claims' : null,
+            perms.canViewPayslip ? 'Payslip' : null
+          ].filter(Boolean).join(', ') || 'View Only';
+
           return `
             <tr class="hover:bg-slate-800/40 transition">
               <td class="py-3 px-4 font-semibold text-white">${adm.name} <span class="block text-[11px] text-slate-400">${adm.role} • PIN: ${adm.pin}</span></td>
+              <td class="py-3 px-4">
+                ${scopeBadge}
+                <span class="block text-[11px] text-slate-300 mt-1">Modules: <strong>${mods}</strong></span>
+              </td>
               <td class="py-3 px-4 text-slate-200">${formatRM(p.basic + p.totalAllowances)} <span class="block text-[11px] text-slate-400">B:${formatRM(p.basic)} F:${formatRM(p.fuelAllowance)} T:${formatRM(p.telephoneAllowance)}</span></td>
-              <td class="py-3 px-4 text-rose-400 font-semibold">${formatRM(p.kwspDeduction)}</td>
               <td class="py-3 px-4 font-extrabold text-emerald-300">${formatRM(p.netPay)}</td>
               <td class="py-3 px-4 text-right whitespace-nowrap">
                 <button onclick="openBossEditAdmin('${adm.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold mr-1">
-                  Edit Pay
+                  Edit Access & Pay
                 </button>
                 <button onclick="openAdminPayslip('${adm.id}', '${selectedPayrollMonth}')" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold">
                   Payslip
