@@ -167,6 +167,7 @@
           <i class="fa-solid fa-calendar-check w-4 text-center"></i>
           <span id="nav-leave-label">Leave & OT</span>
         </button>
+        </button>
 
         <button onclick="switchTab('claims')" id="nav-claims" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-900/70 transition">
           <i class="fa-solid fa-receipt w-4 text-center"></i>
@@ -227,13 +228,13 @@
             <span id="cloud-sync-text" class="hidden sm:inline">Connecting...</span>
           </div>
 
-          <div id="session-user-pill" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs max-w-[115px] sm:max-w-[170px] min-w-0">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0"></span>
+          <div id="session-user-pill" class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-800 text-xs max-w-[155px] sm:max-w-[220px] min-w-0">
+            <span id="session-user-avatar" class="flex-shrink-0"></span>
             <span id="session-user-label" class="font-bold text-slate-200 truncate">Guest</span>
           </div>
 
-          <button id="staff-set-pass-btn" onclick="openSetOwnPasswordModal()" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 text-[11px] sm:text-xs font-bold transition flex-shrink-0" title="Change or set your password">
-            <i class="fa-solid fa-key sm:mr-1"></i><span class="hidden md:inline">Set Password</span>
+          <button id="staff-set-pass-btn" onclick="openSetOwnPasswordModal()" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 text-[11px] sm:text-xs font-bold transition flex-shrink-0" title="Profile photo & password settings">
+            <i class="fa-solid fa-user-pen sm:mr-1"></i><span class="hidden md:inline">Profile & Pass</span>
           </button>
 
           <button id="logout-session-btn" onclick="logoutCurrentSession()" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] sm:text-xs font-bold transition flex-shrink-0" title="Log out and choose role">
@@ -246,6 +247,7 @@
       <div id="role-banner-wrapper" class="no-print hidden px-4 lg:px-8 pt-4">
         <div id="role-banner-card" class="max-w-7xl mx-auto rounded-2xl bg-slate-900/80 border border-sky-500/30 px-4 py-2.5 flex items-center justify-between gap-3 text-xs">
           <div class="flex items-center gap-2.5 min-w-0">
+            <span id="role-banner-avatar" class="flex-shrink-0"></span>
             <span id="role-banner-icon" class="w-6 h-6 rounded-lg bg-sky-400 text-slate-950 flex items-center justify-center text-[11px] flex-shrink-0 font-bold">
               <i class="fa-solid fa-user"></i>
             </span>
@@ -716,6 +718,7 @@
             </div>
           </div>
         </section>
+
         <!-- ==================== 5. PAYROLL & PAYSLIPS ==================== -->
         <section id="tab-payroll" class="tab-content hidden space-y-6">
           <div class="glass-panel rounded-2xl overflow-hidden">
@@ -758,6 +761,22 @@
                 <button type="button" id="cancel-edit-btn" onclick="cancelEditEmployee()" class="hidden text-xs font-semibold text-slate-400 hover:text-white underline">Cancel Edit</button>
               </div>
               <input type="hidden" id="emp-editing-id" />
+
+              <div class="space-y-2 rounded-2xl bg-slate-950/65 border border-slate-800/90 p-3.5">
+                <label class="block text-xs font-semibold text-slate-300">Staff Profile Picture</label>
+                <div class="flex items-center gap-3">
+                  <div id="emp-photo-preview-wrap" class="flex-shrink-0"></div>
+                  <div class="flex-1 flex flex-wrap items-center gap-2">
+                    <input type="file" id="emp-photo-input" accept="image/*" onchange="handleEmpPhotoChange(event)" class="hidden" />
+                    <button type="button" onclick="document.getElementById('emp-photo-input').click()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-bold transition">
+                      <i class="fa-solid fa-camera mr-1 text-emerald-400"></i> Choose Photo
+                    </button>
+                    <button type="button" id="clear-emp-photo-btn" onclick="clearEmpPhoto()" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold transition">
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -838,7 +857,7 @@
             <div class="lg:col-span-7 glass-panel rounded-2xl overflow-hidden">
               <div class="px-6 py-4 border-b border-slate-800/80">
                 <h3 class="font-bold text-white text-base">Employee Directory, Supervisor & Passwords</h3>
-                <p class="text-xs text-slate-400">Assign staff to specific admins & manage passwords/salaries</p>
+                <p class="text-xs text-slate-400">Assign staff to specific admins & manage photos, passwords/salaries</p>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
@@ -861,7 +880,7 @@
           <div class="glass-panel rounded-2xl p-6 space-y-5">
             <div class="border-b border-slate-800/80 pb-3">
               <h3 class="font-bold text-white text-base">Admin Team Access Scope, Compensation & PIN (Boss Control)</h3>
-              <p class="text-xs text-slate-400 mt-0.5">Configure each admin's permissions (e.g. Leave & OT for assigned staff) & salary</p>
+              <p class="text-xs text-slate-400 mt-0.5">Configure each admin's profile picture, permissions & salary</p>
             </div>
 
             <div class="overflow-x-auto rounded-xl border border-slate-800/80">
@@ -885,6 +904,23 @@
                 <button type="button" onclick="closeBossEditAdmin()" class="text-xs text-slate-400 hover:text-white underline">Close</button>
               </div>
               <input type="hidden" id="boss-edit-admin-id" />
+
+              <div class="space-y-2 rounded-xl bg-slate-900/90 border border-slate-800 p-3.5">
+                <label class="block text-xs font-semibold text-slate-300">Admin Profile Picture</label>
+                <div class="flex items-center gap-3">
+                  <div id="boss-adm-photo-preview-wrap" class="flex-shrink-0"></div>
+                  <div class="flex-1 flex flex-wrap items-center gap-2">
+                    <input type="file" id="boss-adm-photo-input" accept="image/*" onchange="handleBossAdmPhotoChange(event)" class="hidden" />
+                    <button type="button" onclick="document.getElementById('boss-adm-photo-input').click()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-bold transition">
+                      <i class="fa-solid fa-camera mr-1 text-amber-400"></i> Choose Photo
+                    </button>
+                    <button type="button" id="clear-boss-adm-photo-btn" onclick="clearBossAdmPhoto()" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold transition">
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              </div>
+
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-300 mb-1">Admin Name</label>
@@ -958,7 +994,23 @@
             <div class="lg:col-span-7 glass-panel rounded-2xl p-6 space-y-4">
               <div>
                 <h2 class="text-base font-bold text-white">My Profile & Compensation</h2>
-                <p class="text-xs text-slate-400 mt-0.5">Update your personal details, salary, allowances & KWSP deduction</p>
+                <p class="text-xs text-slate-400 mt-0.5">Update your profile picture, personal details, salary, allowances & KWSP deduction</p>
+              </div>
+
+              <div class="space-y-2 rounded-2xl bg-slate-950/65 border border-slate-800/90 p-3.5">
+                <label class="block text-xs font-semibold text-slate-300">Profile Picture</label>
+                <div class="flex items-center gap-3">
+                  <div id="admin-prof-photo-preview-wrap" class="flex-shrink-0"></div>
+                  <div class="flex-1 flex flex-wrap items-center gap-2">
+                    <input type="file" id="admin-prof-photo-input" accept="image/*" onchange="handleAdminProfPhotoChange(event)" class="hidden" />
+                    <button type="button" onclick="document.getElementById('admin-prof-photo-input').click()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-bold transition">
+                      <i class="fa-solid fa-camera mr-1 text-emerald-400"></i> Choose Photo
+                    </button>
+                    <button type="button" id="clear-admin-prof-photo-btn" onclick="clearAdminProfPhoto()" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold transition">
+                      Remove
+                    </button>
+                  </div>
+                </div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1060,26 +1112,42 @@
     </button>
   </nav>
 
-  <!-- Staff Set Own Password Modal -->
+  <!-- Staff Profile Picture & Password Modal -->
   <div id="set-own-pass-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-panel rounded-3xl max-w-sm w-full p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-white">Set Your Password</h3>
+        <h3 class="text-base font-extrabold text-white">Profile & Password</h3>
         <button onclick="closeSetOwnPasswordModal()" class="text-slate-400 hover:text-white text-sm"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <p class="text-xs text-slate-400">Create your personal password for future logins. Only Boss can view it if you forget.</p>
+      <p class="text-xs text-slate-400">Update your profile picture and personal password for future logins.</p>
+
+      <div class="space-y-2 rounded-2xl bg-slate-950/65 border border-slate-800/90 p-3.5">
+        <label class="block text-xs font-semibold text-slate-300">My Profile Picture</label>
+        <div class="flex items-center gap-3">
+          <div id="staff-own-photo-preview-wrap" class="flex-shrink-0"></div>
+          <div class="flex-1 flex flex-wrap items-center gap-2">
+            <input type="file" id="staff-own-photo-input" accept="image/*" onchange="handleStaffOwnPhotoChange(event)" class="hidden" />
+            <button type="button" onclick="document.getElementById('staff-own-photo-input').click()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-bold transition">
+              <i class="fa-solid fa-camera mr-1 text-emerald-400"></i> Choose Photo
+            </button>
+            <button type="button" id="clear-staff-own-photo-btn" onclick="clearStaffOwnPhoto()" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold transition">
+              Remove
+            </button>
+          </div>
+        </div>
+      </div>
+
       <div>
-        <label class="block text-xs font-semibold text-slate-300 mb-1">New Password (min 4 characters)</label>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Password (min 4 characters)</label>
         <input type="text" id="staff-custom-password-input" placeholder="Enter your password" onkeydown="if(event.key==='Enter') saveOwnPassword()" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm font-mono" />
       </div>
       <div class="flex justify-end gap-2">
-        <button onclick="closeSetOwnPasswordModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">Later</button>
-        <button onclick="saveOwnPassword()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">Save Password</button>
+        <button onclick="closeSetOwnPasswordModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">Cancel</button>
+        <button onclick="saveOwnPassword()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">Save Changes</button>
       </div>
     </div>
   </div>
-
-  <!-- Payslip Modal -->
+<!-- Payslip Modal -->
   <div id="payslip-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div id="payslip-card" class="glass-panel rounded-3xl max-w-lg w-full p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -1168,22 +1236,192 @@
       imgEl.replaceWith(badge);
     }
 
+    function getInitials(name) {
+      const parts = String(name || 'U').trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return 'U';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function renderAvatarHTML(photo, name, sizeClass = 'w-8 h-8', tone = 'emerald') {
+      const initials = getInitials(name);
+      const safeName = String(name || '').replace(/"/g, '&quot;');
+      if (photo) {
+        return `<img src="${photo}" alt="${safeName}" title="${safeName}" class="${sizeClass} rounded-full object-cover border border-slate-700 flex-shrink-0" />`;
+      }
+      const tones = {
+        emerald: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+        amber: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+        sky: 'bg-sky-500/20 text-sky-300 border-sky-500/30'
+      };
+      const cls = tones[tone] || tones.emerald;
+      return `<span title="${safeName}" class="${sizeClass} rounded-full border ${cls} inline-flex items-center justify-center text-[11px] font-extrabold flex-shrink-0 select-none">${initials}</span>`;
+    }
+
+    function compressAvatarImage(file, maxSize = 320, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Failed to read image'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Invalid image file'));
+          img.onload = () => {
+            const w = img.width || maxSize;
+            const h = img.height || maxSize;
+            const scale = Math.min(1, maxSize / Math.max(w, h));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(w * scale));
+            canvas.height = Math.max(1, Math.round(h * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    let formEmpPhotoDataUrl = null;
+    let formStaffOwnPhotoDataUrl = null;
+    let formAdminProfPhotoDataUrl = null;
+    let formBossAdmPhotoDataUrl = null;
+
+    function syncEmpPhotoPreview() {
+      const wrap = document.getElementById('emp-photo-preview-wrap');
+      const clearBtn = document.getElementById('clear-emp-photo-btn');
+      const nameVal = document.getElementById('emp-name')?.value || 'Staff';
+      if (wrap) wrap.innerHTML = renderAvatarHTML(formEmpPhotoDataUrl, nameVal, 'w-12 h-12', 'sky');
+      if (clearBtn) {
+        if (formEmpPhotoDataUrl) clearBtn.classList.remove('hidden');
+        else clearBtn.classList.add('hidden');
+      }
+    }
+
+    async function handleEmpPhotoChange(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        formEmpPhotoDataUrl = await compressAvatarImage(file, 320, 0.72);
+        syncEmpPhotoPreview();
+      } catch (e) {
+        alert('Could not process staff photo. Please try another image.');
+      }
+    }
+
+    function clearEmpPhoto() {
+      formEmpPhotoDataUrl = null;
+      const inp = document.getElementById('emp-photo-input');
+      if (inp) inp.value = '';
+      syncEmpPhotoPreview();
+    }
+
+    function syncStaffOwnPhotoPreview() {
+      const wrap = document.getElementById('staff-own-photo-preview-wrap');
+      const clearBtn = document.getElementById('clear-staff-own-photo-btn');
+      const emp = getEmployee(state.activeStaffId);
+      const nameVal = emp.name || 'Staff';
+      if (wrap) wrap.innerHTML = renderAvatarHTML(formStaffOwnPhotoDataUrl, nameVal, 'w-12 h-12', 'sky');
+      if (clearBtn) {
+        if (formStaffOwnPhotoDataUrl) clearBtn.classList.remove('hidden');
+        else clearBtn.classList.add('hidden');
+      }
+    }
+
+    async function handleStaffOwnPhotoChange(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        formStaffOwnPhotoDataUrl = await compressAvatarImage(file, 320, 0.72);
+        syncStaffOwnPhotoPreview();
+      } catch (e) {
+        alert('Could not process profile photo. Please try another image.');
+      }
+    }
+
+    function clearStaffOwnPhoto() {
+      formStaffOwnPhotoDataUrl = null;
+      const inp = document.getElementById('staff-own-photo-input');
+      if (inp) inp.value = '';
+      syncStaffOwnPhotoPreview();
+    }
+
+    function syncAdminProfPhotoPreview() {
+      const wrap = document.getElementById('admin-prof-photo-preview-wrap');
+      const clearBtn = document.getElementById('clear-admin-prof-photo-btn');
+      const adm = getActiveAdmin();
+      const nameVal = document.getElementById('admin-prof-name')?.value || adm.name || 'Admin';
+      const tone = adm.id === BOSS_ID ? 'emerald' : 'amber';
+      if (wrap) wrap.innerHTML = renderAvatarHTML(formAdminProfPhotoDataUrl, nameVal, 'w-14 h-14', tone);
+      if (clearBtn) {
+        if (formAdminProfPhotoDataUrl) clearBtn.classList.remove('hidden');
+        else clearBtn.classList.add('hidden');
+      }
+    }
+
+    async function handleAdminProfPhotoChange(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        formAdminProfPhotoDataUrl = await compressAvatarImage(file, 320, 0.72);
+        syncAdminProfPhotoPreview();
+      } catch (e) {
+        alert('Could not process profile photo. Please try another image.');
+      }
+    }
+
+    function clearAdminProfPhoto() {
+      formAdminProfPhotoDataUrl = null;
+      const inp = document.getElementById('admin-prof-photo-input');
+      if (inp) inp.value = '';
+      syncAdminProfPhotoPreview();
+    }
+
+    function syncBossAdmPhotoPreview() {
+      const wrap = document.getElementById('boss-adm-photo-preview-wrap');
+      const clearBtn = document.getElementById('clear-boss-adm-photo-btn');
+      const nameVal = document.getElementById('boss-adm-name')?.value || 'Admin';
+      if (wrap) wrap.innerHTML = renderAvatarHTML(formBossAdmPhotoDataUrl, nameVal, 'w-12 h-12', 'amber');
+      if (clearBtn) {
+        if (formBossAdmPhotoDataUrl) clearBtn.classList.remove('hidden');
+        else clearBtn.classList.add('hidden');
+      }
+    }
+
+    async function handleBossAdmPhotoChange(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        formBossAdmPhotoDataUrl = await compressAvatarImage(file, 320, 0.72);
+        syncBossAdmPhotoPreview();
+      } catch (e) {
+        alert('Could not process admin photo. Please try another image.');
+      }
+    }
+
+    function clearBossAdmPhoto() {
+      formBossAdmPhotoDataUrl = null;
+      const inp = document.getElementById('boss-adm-photo-input');
+      if (inp) inp.value = '';
+      syncBossAdmPhotoPreview();
+    }
+
     const DEFAULT_ADMINS = [
       {
         id: 'admin-1', isBoss: true, name: 'Boss / Managing Director', role: 'Boss',
-        company: 'MRA Pro Team', phone: '', location: 'Kemaman, Terengganu',
+        company: 'MRA Pro Team', phone: '', location: 'Kemaman, Terengganu', photo: '',
         basic: 0, fuelAllowance: 0, telephoneAllowance: 0, kwspDeduction: 0, pin: '1234',
         viewAllStaff: true, canManageLeaves: true, canManageOT: true, canManageClaims: true, canViewPayslip: true
       },
       {
         id: 'admin-2', isBoss: false, name: 'Admin 1', role: 'Supervisor',
-        company: 'MRA Pro Team', phone: '', location: 'Kemaman, Terengganu',
+        company: 'MRA Pro Team', phone: '', location: 'Kemaman, Terengganu', photo: '',
         basic: 0, fuelAllowance: 0, telephoneAllowance: 0, kwspDeduction: 0, pin: '1234',
         viewAllStaff: false, canManageLeaves: true, canManageOT: true, canManageClaims: false, canViewPayslip: false
       },
       {
         id: 'admin-3', isBoss: false, name: 'Admin 2', role: 'Admin',
-        company: 'MRA Pro Team', phone: '', location: 'Kemaman, Terengganu',
+        company: 'MRA Pro Team', phone: '', location: 'Kemaman, Terengganu', photo: '',
         basic: 0, fuelAllowance: 0, telephoneAllowance: 0, kwspDeduction: 0, pin: '1234',
         viewAllStaff: true, canManageLeaves: true, canManageOT: true, canManageClaims: true, canViewPayslip: true
       }
@@ -1410,6 +1648,7 @@
           company: (found && found.company) || fallbackProfile.company || def.company,
           phone: (found && found.phone) || fallbackProfile.phone || def.phone,
           location: (found && found.location) || fallbackProfile.location || def.location,
+          photo: String((found && found.photo) || fallbackProfile.photo || def.photo || ''),
           basic: Number((found && found.basic) ?? 0),
           fuelAllowance: Number((found && found.fuelAllowance) ?? 0),
           telephoneAllowance: Number((found && found.telephoneAllowance) ?? 0),
@@ -1484,6 +1723,7 @@
         e.fuelAllowance !== undefined || e.telephoneAllowance !== undefined || e.siteAllowance !== undefined;
       return {
         ...e,
+        photo: String(e.photo || ''),
         supervisorId: e.supervisorId || '',
         password: e.password || INITIAL_STAFF_PASS,
         annualLeaveQuota: (!isNaN(parsedQuota) && parsedQuota >= 0) ? parsedQuota : DEFAULT_LEAVE_QUOTA,
@@ -1824,7 +2064,7 @@
       const found = state.employees.find(e => e.id === empId);
       if (found) return normalizeEmployeeRecord(found);
       return {
-        id: empId || '', name: 'No Staff Selected', role: '-', dept: '-', supervisorId: '',
+        id: empId || '', name: 'No Staff Selected', role: '-', dept: '-', supervisorId: '', photo: '',
         password: INITIAL_STAFF_PASS, annualLeaveQuota: DEFAULT_LEAVE_QUOTA,
         basic: 0, fuelAllowance: 0, telephoneAllowance: 0, siteAllowance: 0,
         kwspDeduction: 0, pcb: 0, otherDeduction: 0
@@ -2018,7 +2258,15 @@
 
         return `
           <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-3 px-4 font-semibold text-white">${emp.name} <span class="block text-[11px] font-normal text-slate-400">${emp.role}</span></td>
+            <td class="py-3 px-4 font-semibold text-white">
+              <div class="flex items-center gap-2.5">
+                ${renderAvatarHTML(emp.photo, emp.name, 'w-8 h-8', 'sky')}
+                <div>
+                  <span>${emp.name}</span>
+                  <span class="block text-[11px] font-normal text-slate-400">${emp.role}</span>
+                </div>
+              </div>
+            </td>
             <td class="py-3 px-4 font-bold text-white">${logsCount}</td>
             <td class="py-3 px-4 font-semibold text-slate-400">0</td>
             <td class="py-3 px-4 font-semibold text-slate-400">0</td>
@@ -2190,6 +2438,9 @@
 
     function populateAdminProfileForm() {
       const adm = getActiveAdmin();
+      formAdminProfPhotoDataUrl = adm.photo || null;
+      const photoInp = document.getElementById('admin-prof-photo-input');
+      if (photoInp) photoInp.value = '';
       document.getElementById('admin-prof-name').value = adm.name || '';
       document.getElementById('admin-prof-role').value = adm.role || '';
       document.getElementById('admin-prof-company').value = adm.company || 'MRA Pro Team';
@@ -2200,6 +2451,7 @@
       document.getElementById('admin-prof-tel-allow').value = Number(adm.telephoneAllowance || 0).toFixed(2);
       document.getElementById('admin-prof-kwsp').value = Number(adm.kwspDeduction || 0).toFixed(2);
       document.getElementById('admin-prof-new-pin').value = '';
+      syncAdminProfPhotoPreview();
     }
 
     function saveAdminProfile() {
@@ -2210,6 +2462,7 @@
       const current = state.admins[idx];
       state.admins[idx] = {
         ...current,
+        photo: formAdminProfPhotoDataUrl || '',
         name: document.getElementById('admin-prof-name').value.trim() || current.name,
         role: document.getElementById('admin-prof-role').value.trim() || (current.id === BOSS_ID ? 'Boss' : 'Admin'),
         company: document.getElementById('admin-prof-company').value.trim() || 'MRA Pro Team',
@@ -2248,6 +2501,10 @@
       if (!adm) return;
       const perms = getAdminPermissions(adm);
 
+      formBossAdmPhotoDataUrl = adm.photo || null;
+      const photoInp = document.getElementById('boss-adm-photo-input');
+      if (photoInp) photoInp.value = '';
+
       document.getElementById('boss-edit-admin-id').value = adm.id;
       document.getElementById('boss-edit-admin-title').textContent = `Edit Access & Compensation — ${adm.name}`;
       document.getElementById('boss-adm-name').value = adm.name || '';
@@ -2264,12 +2521,14 @@
       document.getElementById('boss-adm-fuel').value = Number(adm.fuelAllowance || 0).toFixed(2);
       document.getElementById('boss-adm-tel').value = Number(adm.telephoneAllowance || 0).toFixed(2);
       document.getElementById('boss-adm-kwsp').value = Number(adm.kwspDeduction || 0).toFixed(2);
+      syncBossAdmPhotoPreview();
       document.getElementById('boss-edit-admin-panel').classList.remove('hidden');
     }
 
     function closeBossEditAdmin() {
       document.getElementById('boss-edit-admin-panel').classList.add('hidden');
       document.getElementById('boss-edit-admin-id').value = '';
+      formBossAdmPhotoDataUrl = null;
     }
 
     function saveBossEditedAdmin() {
@@ -2289,6 +2548,7 @@
       const current = state.admins[idx];
       state.admins[idx] = {
         ...current,
+        photo: formBossAdmPhotoDataUrl || '',
         name: document.getElementById('boss-adm-name').value.trim() || current.name,
         role: document.getElementById('boss-adm-role').value.trim() || 'Admin',
         pin: pinVal,
@@ -2390,11 +2650,13 @@
       const mobileHeaderLogo = document.getElementById('header-mobile-logo');
       const bannerWrapper = document.getElementById('role-banner-wrapper');
       const bannerCard = document.getElementById('role-banner-card');
+      const bannerAvatar = document.getElementById('role-banner-avatar');
       const bannerIcon = document.getElementById('role-banner-icon');
       const bannerText = document.getElementById('role-banner-text');
       const logoutBtn = document.getElementById('logout-session-btn');
       const staffSetPassBtn = document.getElementById('staff-set-pass-btn');
       const sessionPill = document.getElementById('session-user-pill');
+      const sessionAvatar = document.getElementById('session-user-avatar');
       const sessionLabel = document.getElementById('session-user-label');
       const adminDir = document.getElementById('admin-dir-section');
 
@@ -2464,6 +2726,13 @@
           mnavPayroll.classList.add('hidden');
         }
 
+        if (sessionAvatar) {
+          sessionAvatar.innerHTML = renderAvatarHTML(activeAdm.photo, activeAdm.name, 'w-6 h-6', boss ? 'emerald' : 'amber');
+        }
+        if (bannerAvatar) {
+          bannerAvatar.innerHTML = renderAvatarHTML(activeAdm.photo, activeAdm.name, 'w-7 h-7', boss ? 'emerald' : 'amber');
+        }
+
         if (boss) {
           bannerCard.className = 'max-w-7xl mx-auto rounded-2xl bg-emerald-950/50 border border-emerald-500/35 px-4 py-2.5 flex items-center justify-between gap-3 text-xs';
           bannerIcon.className = 'w-6 h-6 rounded-lg bg-emerald-400 text-slate-950 flex items-center justify-center text-[11px] flex-shrink-0 font-bold';
@@ -2501,6 +2770,12 @@
         mnavPayroll.classList.remove('hidden');
 
         const activeEmp = getEmployee(state.activeStaffId);
+        if (sessionAvatar) {
+          sessionAvatar.innerHTML = renderAvatarHTML(activeEmp.photo, activeEmp.name, 'w-6 h-6', 'sky');
+        }
+        if (bannerAvatar) {
+          bannerAvatar.innerHTML = renderAvatarHTML(activeEmp.photo, activeEmp.name, 'w-7 h-7', 'sky');
+        }
         bannerCard.className = 'max-w-7xl mx-auto rounded-2xl bg-slate-900/80 border border-sky-500/30 px-4 py-2.5 flex items-center justify-between gap-3 text-xs';
         bannerIcon.className = 'w-6 h-6 rounded-lg bg-sky-400 text-slate-950 flex items-center justify-center text-[11px] flex-shrink-0 font-bold';
         bannerIcon.innerHTML = '<i class="fa-solid fa-user"></i>';
@@ -2942,6 +3217,11 @@
     function openSetOwnPasswordModal() {
       if (!isStaffAuthenticated || !state.activeStaffId) return;
       const emp = getEmployee(state.activeStaffId);
+      formStaffOwnPhotoDataUrl = emp.photo || null;
+      const photoInp = document.getElementById('staff-own-photo-input');
+      if (photoInp) photoInp.value = '';
+      syncStaffOwnPhotoPreview();
+
       const input = document.getElementById('staff-custom-password-input');
       input.value = (emp.password && emp.password !== INITIAL_STAFF_PASS) ? emp.password : '';
       document.getElementById('set-own-pass-modal').classList.remove('hidden');
@@ -2950,6 +3230,7 @@
 
     function closeSetOwnPasswordModal() {
       document.getElementById('set-own-pass-modal').classList.add('hidden');
+      formStaffOwnPhotoDataUrl = null;
     }
 
     function saveOwnPassword() {
@@ -2962,10 +3243,11 @@
       const idx = state.employees.findIndex(e => e.id === state.activeStaffId);
       if (idx !== -1) {
         state.employees[idx].password = newPass;
+        state.employees[idx].photo = formStaffOwnPhotoDataUrl || '';
         saveState();
         closeSetOwnPasswordModal();
         renderAll();
-        alert('Your password has been saved!');
+        alert('Your profile picture and password have been saved!');
       }
     }
 
@@ -3033,7 +3315,9 @@
       }
 
       const fields = {
-        name, password, role, dept, supervisorId, basic, annualLeaveQuota,
+        name, password, role, dept, supervisorId,
+        photo: formEmpPhotoDataUrl || '',
+        basic, annualLeaveQuota,
         fuelAllowance, telephoneAllowance, siteAllowance,
         kwspDeduction, pcb, otherDeduction
       };
@@ -3063,6 +3347,10 @@
       if (!state.employees.some(e => e.id === empId)) return;
 
       populateSupervisorDropdown();
+      formEmpPhotoDataUrl = emp.photo || null;
+      const photoInp = document.getElementById('emp-photo-input');
+      if (photoInp) photoInp.value = '';
+
       document.getElementById('emp-editing-id').value = emp.id;
       document.getElementById('emp-password').value = emp.password || INITIAL_STAFF_PASS;
       document.getElementById('emp-name').value = emp.name;
@@ -3078,6 +3366,7 @@
       document.getElementById('emp-pcb').value = emp.pcb || 0;
       document.getElementById('emp-other-ded').value = emp.otherDeduction || 0;
 
+      syncEmpPhotoPreview();
       document.getElementById('emp-form-title').textContent = 'Edit Employee (' + emp.name + ')';
       document.getElementById('emp-save-btn').textContent = 'Update Employee Record';
       document.getElementById('cancel-edit-btn').classList.remove('hidden');
@@ -3093,6 +3382,9 @@
 
     function clearEmployeeForm() {
       populateSupervisorDropdown();
+      formEmpPhotoDataUrl = null;
+      const photoInp = document.getElementById('emp-photo-input');
+      if (photoInp) photoInp.value = '';
       document.getElementById('emp-password').value = INITIAL_STAFF_PASS;
       document.getElementById('emp-name').value = '';
       document.getElementById('emp-role').value = '';
@@ -3106,6 +3398,7 @@
       document.getElementById('emp-kwsp').value = '0.00';
       document.getElementById('emp-pcb').value = '0.00';
       document.getElementById('emp-other-ded').value = '0.00';
+      syncEmpPhotoPreview();
     }
 
     function deleteEmployee(empId) {
@@ -3154,10 +3447,13 @@
           <div><span class="text-slate-400">Issued:</span> <strong class="text-white">${issuedDate}</strong></div>
         </div>
 
-        <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-[11px] text-slate-300">
-          <div><span class="text-slate-500">Employee Name:</span> <strong class="text-white">${emp.name}</strong></div>
-          <div><span class="text-slate-500">Role / Position:</span> <strong class="text-white">${emp.role}</strong></div>
-          <div><span class="text-slate-500">Department:</span> <strong class="text-white">${emp.dept}</strong></div>
+        <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800 flex items-center gap-3 text-[11px] text-slate-300">
+          ${renderAvatarHTML(emp.photo, emp.name, 'w-11 h-11', 'sky')}
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 flex-1 min-w-0">
+            <div><span class="text-slate-500">Employee Name:</span> <strong class="text-white">${emp.name}</strong></div>
+            <div><span class="text-slate-500">Role / Position:</span> <strong class="text-white">${emp.role}</strong></div>
+            <div><span class="text-slate-500">Department:</span> <strong class="text-white">${emp.dept}</strong></div>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -3233,10 +3529,13 @@
           <div><span class="text-slate-400">Issued:</span> <strong class="text-white">${issuedDate}</strong></div>
         </div>
 
-        <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-[11px] text-slate-300">
-          <div><span class="text-slate-500">Name:</span> <strong class="text-white">${adm.name}</strong></div>
-          <div><span class="text-slate-500">Role:</span> <strong class="text-white">${adm.role}</strong></div>
-          <div><span class="text-slate-500">Location:</span> <strong class="text-white">${adm.location || '-'}</strong></div>
+        <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800 flex items-center gap-3 text-[11px] text-slate-300">
+          ${renderAvatarHTML(adm.photo, adm.name, 'w-11 h-11', adm.id === BOSS_ID ? 'emerald' : 'amber')}
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 flex-1 min-w-0">
+            <div><span class="text-slate-500">Name:</span> <strong class="text-white">${adm.name}</strong></div>
+            <div><span class="text-slate-500">Role:</span> <strong class="text-white">${adm.role}</strong></div>
+            <div><span class="text-slate-500">Location:</span> <strong class="text-white">${adm.location || '-'}</strong></div>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -3402,6 +3701,8 @@
 
       if (!document.getElementById('emp-editing-id').value && document.getElementById('emp-password').value === '') {
         clearEmployeeForm();
+      } else {
+        syncEmpPhotoPreview();
       }
 
       const boss = isCurrentUserBoss();
@@ -3481,7 +3782,15 @@
         const emp = getEmployee(a.empId);
         return `
           <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-3 px-4 font-semibold text-white">${emp.name} <span class="block text-[11px] font-normal text-slate-400">${a.date || ''}</span></td>
+            <td class="py-3 px-4 font-semibold text-white">
+              <div class="flex items-center gap-2.5">
+                ${renderAvatarHTML(emp.photo, emp.name, 'w-8 h-8', 'sky')}
+                <div>
+                  <span>${emp.name}</span>
+                  <span class="block text-[11px] font-normal text-slate-400">${a.date || ''}</span>
+                </div>
+              </div>
+            </td>
             <td class="py-3 px-4">${selfiePairThumb(a)}</td>
             <td class="py-3 px-4 text-emerald-400 font-semibold">${a.clockIn || '-'}</td>
             <td class="py-3 px-4 text-slate-300 font-medium">${a.clockOut || '<span class="text-slate-500 italic">On shift</span>'}</td>
@@ -3494,7 +3803,15 @@
         const emp = getEmployee(a.empId);
         return `
           <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-3 px-4 font-semibold text-white">${emp.name} <span class="block text-[11px] font-normal text-slate-400">${a.date || ''}</span></td>
+            <td class="py-3 px-4 font-semibold text-white">
+              <div class="flex items-center gap-2.5">
+                ${renderAvatarHTML(emp.photo, emp.name, 'w-8 h-8', 'sky')}
+                <div>
+                  <span>${emp.name}</span>
+                  <span class="block text-[11px] font-normal text-slate-400">${a.date || ''}</span>
+                </div>
+              </div>
+            </td>
             <td class="py-3 px-4">${selfiePairThumb(a)}</td>
             <td class="py-3 px-4 text-emerald-400 font-semibold">${a.clockIn || '-'}</td>
             <td class="py-3 px-4 text-slate-300 font-medium">${a.clockOut || '<span class="text-slate-500 italic">On shift</span>'}</td>
@@ -3514,7 +3831,12 @@
           : `<span class="text-[11px] text-slate-400 font-semibold">${bal.remaining}/${bal.quota}d left</span>`;
         return `
           <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-3 px-4 font-semibold text-white">${emp.name}</td>
+            <td class="py-3 px-4 font-semibold text-white">
+              <div class="flex items-center gap-2.5">
+                ${renderAvatarHTML(emp.photo, emp.name, 'w-8 h-8', 'sky')}
+                <span>${emp.name}</span>
+              </div>
+            </td>
             <td class="py-3 px-4 text-slate-200 font-medium">${l.days}d</td>
             <td class="py-3 px-4 text-slate-300">${l.reason}</td>
             <td class="py-3 px-4">${statusBadge(l.status)}</td>
@@ -3533,7 +3855,15 @@
           : `<span class="text-xs text-slate-500">-</span>`;
         return `
           <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-3 px-4 font-semibold text-white">${emp.name} <span class="block text-[11px] text-slate-400">${o.date}</span></td>
+            <td class="py-3 px-4 font-semibold text-white">
+              <div class="flex items-center gap-2.5">
+                ${renderAvatarHTML(emp.photo, emp.name, 'w-8 h-8', 'sky')}
+                <div>
+                  <span>${emp.name}</span>
+                  <span class="block text-[11px] text-slate-400">${o.date}</span>
+                </div>
+              </div>
+            </td>
             <td class="py-3 px-4 text-slate-200">${o.hours}h</td>
             <td class="py-3 px-4 font-semibold text-white">${formatRM(estPay)}</td>
             <td class="py-3 px-4">${statusBadge(o.status)}</td>
@@ -3563,7 +3893,15 @@
         const actions = `${approveBtns}${deleteBtn}`;
         return `
           <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-3 px-4 font-semibold text-white">${emp.name} <span class="block text-[11px] font-normal text-slate-400">${c.date || ''}</span></td>
+            <td class="py-3 px-4 font-semibold text-white">
+              <div class="flex items-center gap-2.5">
+                ${renderAvatarHTML(emp.photo, emp.name, 'w-8 h-8', 'sky')}
+                <div>
+                  <span>${emp.name}</span>
+                  <span class="block text-[11px] font-normal text-slate-400">${c.date || ''}</span>
+                </div>
+              </div>
+            </td>
             <td class="py-3 px-4">${receiptThumb}</td>
             <td class="py-3 px-4 text-slate-200 font-medium">${itemLabel}</td>
             <td class="py-3 px-4 font-bold text-emerald-400">${formatRM(c.amount)}</td>
@@ -3578,7 +3916,15 @@
         const p = computePayroll(emp, selectedPayrollMonth);
         return `
           <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-3 px-4 font-semibold text-white">${emp.name} <span class="block text-[11px] text-slate-400">${emp.role} • ${emp.dept} (Staff)</span></td>
+            <td class="py-3 px-4 font-semibold text-white">
+              <div class="flex items-center gap-2.5">
+                ${renderAvatarHTML(emp.photo, emp.name, 'w-8 h-8', 'sky')}
+                <div>
+                  <span>${emp.name}</span>
+                  <span class="block text-[11px] text-slate-400">${emp.role} • ${emp.dept} (Staff)</span>
+                </div>
+              </div>
+            </td>
             <td class="py-3 px-4 text-slate-200 font-semibold">${formatRM(p.basic + p.totalAllowances)} <span class="block text-[11px] font-normal text-slate-400">F:${formatRM(p.fuelAllowance)} T:${formatRM(p.telephoneAllowance)} S:${formatRM(p.siteAllowance)}</span></td>
             <td class="py-3 px-4 text-emerald-400 font-semibold">+${formatRM(p.approvedOT)}</td>
             <td class="py-3 px-4 text-emerald-400 font-semibold">+${formatRM(p.approvedClaims)}</td>
@@ -3598,7 +3944,15 @@
             const p = computeAdminPay(adm);
             return `
               <tr class="bg-amber-950/15 hover:bg-slate-800/40 transition">
-                <td class="py-3 px-4 font-semibold text-white">${adm.name} <span class="block text-[11px] text-amber-300">${adm.role} • Admin Pay</span></td>
+                <td class="py-3 px-4 font-semibold text-white">
+                  <div class="flex items-center gap-2.5">
+                    ${renderAvatarHTML(adm.photo, adm.name, 'w-8 h-8', 'amber')}
+                    <div>
+                      <span>${adm.name}</span>
+                      <span class="block text-[11px] text-amber-300">${adm.role} • Admin Pay</span>
+                    </div>
+                  </div>
+                </td>
                 <td class="py-3 px-4 text-slate-200 font-semibold">${formatRM(p.basic + p.totalAllowances)} <span class="block text-[11px] font-normal text-slate-400">B:${formatRM(p.basic)} F:${formatRM(p.fuelAllowance)} T:${formatRM(p.telephoneAllowance)}</span></td>
                 <td class="py-3 px-4 text-slate-400 text-xs">-</td>
                 <td class="py-3 px-4 text-slate-400 text-xs">-</td>
@@ -3628,9 +3982,14 @@
         return `
           <tr class="hover:bg-slate-800/40 transition">
             <td class="py-3 px-4 font-semibold text-white">
-              ${emp.name}
-              <span class="block text-[11px] text-slate-400">${emp.role} • ${emp.dept}</span>
-              <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/25 text-[10px] font-bold">Supervisor: ${supName}</span>
+              <div class="flex items-center gap-2.5">
+                ${renderAvatarHTML(emp.photo, emp.name, 'w-9 h-9', 'sky')}
+                <div>
+                  <span>${emp.name}</span>
+                  <span class="block text-[11px] text-slate-400">${emp.role} • ${emp.dept}</span>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/25 text-[10px] font-bold">Supervisor: ${supName}</span>
+                </div>
+              </div>
             </td>
             <td class="py-3 px-4">
               <div class="flex items-center gap-1.5">
@@ -3675,7 +4034,15 @@
 
           return `
             <tr class="hover:bg-slate-800/40 transition">
-              <td class="py-3 px-4 font-semibold text-white">${adm.name} <span class="block text-[11px] text-slate-400">${adm.role} • PIN: ${adm.pin}</span></td>
+              <td class="py-3 px-4 font-semibold text-white">
+                <div class="flex items-center gap-2.5">
+                  ${renderAvatarHTML(adm.photo, adm.name, 'w-9 h-9', 'amber')}
+                  <div>
+                    <span>${adm.name}</span>
+                    <span class="block text-[11px] text-slate-400">${adm.role} • PIN: ${adm.pin}</span>
+                  </div>
+                </div>
+              </td>
               <td class="py-3 px-4">
                 ${scopeBadge}
                 <span class="block text-[11px] text-slate-300 mt-1">Modules: <strong>${mods}</strong></span>
