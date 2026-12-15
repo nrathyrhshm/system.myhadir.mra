@@ -25,6 +25,10 @@
       color: #f1f5f9;
     }
 
+    #camera-video {
+      transform: scaleX(-1);
+    }
+
     .glass-panel {
       background: rgba(17, 24, 39, 0.78);
       backdrop-filter: blur(14px);
@@ -896,7 +900,6 @@
                 </div>
               </div>
 
-              <!-- Role & Staff Scope Checkboxes -->
               <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
                 <p class="text-xs font-bold text-emerald-300 uppercase tracking-wider">Module & Staff Visibility Permissions</p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
@@ -1115,6 +1118,7 @@
   <script>
     const STORAGE_KEY = 'my_hadir_mra_pro_team_v26';
     const SESSION_KEY = 'my_hadir_mra_session_v26';
+    const SEEN_BADGE_KEY = 'my_hadir_seen_badges_v26';
     const SUPABASE_URL = 'https://prkewcscswkidokaorsy.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBya2V3Y3Njc3draWRva2FvcnN5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4ODA5MzYsImV4cCI6MjExMjQ1NjkzNn0.VLVKVtLFOYvaOe9I5IIm1GUwA65RDi3gsHTimEwMcQM';
     const SUPABASE_STATE_ROW_ID = 'mra_pro_team_main_state';
@@ -1261,6 +1265,133 @@
       try {
         sessionStorage.removeItem(SESSION_KEY);
       } catch (e) {}
+    }
+
+    function loadSeenBadgeState() {
+      try {
+        const raw = localStorage.getItem(SEEN_BADGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveSeenBadgeState(seenObj) {
+      try {
+        localStorage.setItem(SEEN_BADGE_KEY, JSON.stringify(seenObj));
+      } catch (e) {}
+    }
+
+    function getCurrentActorKey() {
+      if (isAdminUnlocked) return `admin:${getActiveAdmin().id}`;
+      if (isStaffAuthenticated && state.activeStaffId) return `staff:${state.activeStaffId}`;
+      return 'guest';
+    }
+
+    function markTabBadgesSeen(tabName) {
+      const actorKey = getCurrentActorKey();
+      if (actorKey === 'guest') return;
+      const seen = loadSeenBadgeState();
+      if (!seen[actorKey]) seen[actorKey] = {};
+      seen[actorKey][tabName] = Date.now();
+      saveSeenBadgeState(seen);
+    }
+
+    function extractRecordNumericId(rec) {
+      const digits = Number(String((rec && rec.id) || '').replace(/\D/g, ''));
+      return Number.isFinite(digits) ? digits : 0;
+    }
+
+    function renderNotifBadge(count) {
+      const num = Number(count || 0);
+      if (num <= 0) return '';
+      const label = num > 99 ? '99+' : String(num);
+      return `<span class="ml-auto inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-extrabold bg-rose-500 text-white shadow-sm leading-none flex-shrink-0">${label}</span>`;
+    }
+
+    function getBadgeCountsForCurrentUser(scopedEmpIds) {
+      const seen = loadSeenBadgeState()[getCurrentActorKey()] || {};
+
+      if (isAdminUnlocked) {
+        const perms = getAdminPermissions(getActiveAdmin());
+        const pendingLeaveCount = perms.canManageLeaves
+          ? state.leaves.filter(l => scopedEmpIds.has(l.empId) && l.status === 'Pending').length
+          : 0;
+        const pendingOTCount = perms.canManageOT
+          ? state.ots.filter(o => scopedEmpIds.has(o.empId) && o.status === 'Pending').length
+          : 0;
+        const leaveAndOt = pendingLeaveCount + pendingOTCount;
+        const claims = perms.canManageClaims
+          ? state.claims.filter(c => scopedEmpIds.has(c.empId) && c.status === 'Pending').length
+          : 0;
+        const overview = leaveAndOt + claims;
+
+        return { overview, leaveAndOt, claims };
+      }
+
+      if (isStaffAuthenticated && state.activeStaffId) {
+        const myId = state.activeStaffId;
+        const seenLeaveAt = Number(seen.leave || 0);
+        const seenClaimsAt = Number(seen.claims || 0);
+
+        const updatedLeaves = state.leaves.filter(l => {
+          if (l.empId !== myId || l.status === 'Pending') return false;
+          return extractRecordNumericId(l) > seenLeaveAt;
+        }).length;
+
+        const updatedOTs = state.ots.filter(o => {
+          if (o.empId !== myId || o.status === 'Pending') return false;
+          return extractRecordNumericId(o) > seenLeaveAt;
+        }).length;
+
+        const updatedClaims = state.claims.filter(c => {
+          if (c.empId !== myId || c.status === 'Pending') return false;
+          return extractRecordNumericId(c) > seenClaimsAt;
+        }).length;
+
+        return {
+          overview: 0,
+          leaveAndOt: updatedLeaves + updatedOTs,
+          claims: updatedClaims
+        };
+      }
+
+      return { overview: 0, leaveAndOt: 0, claims: 0 };
+    }
+
+    function applyNotificationBadges(scopedEmpIds) {
+      const badges = getBadgeCountsForCurrentUser(scopedEmpIds);
+      const perms = isAdminUnlocked ? getAdminPermissions(getActiveAdmin()) : null;
+
+      const dashNavEl = document.getElementById('nav-dashboard');
+      if (dashNavEl) {
+        dashNavEl.innerHTML = `<i class="fa-solid fa-chart-pie w-4 text-center"></i><span>Admin Overview</span>${renderNotifBadge(badges.overview)}`;
+      }
+
+      const leaveNavEl = document.getElementById('nav-leave');
+      if (leaveNavEl) {
+        const leaveText = isAdminUnlocked
+          ? (perms.canManageOT ? 'Approve Leave & OT' : 'Approve Leave')
+          : 'Leave & OT';
+        leaveNavEl.innerHTML = `<i class="fa-solid fa-calendar-check w-4 text-center"></i><span id="nav-leave-label">${leaveText}</span>${renderNotifBadge(badges.leaveAndOt)}`;
+      }
+
+      const claimsNavEl = document.getElementById('nav-claims');
+      if (claimsNavEl) {
+        const claimsText = isAdminUnlocked ? 'Approve Claims' : 'Claims';
+        claimsNavEl.innerHTML = `<i class="fa-solid fa-receipt w-4 text-center"></i><span id="nav-claims-label">${claimsText}</span>${renderNotifBadge(badges.claims)}`;
+      }
+
+      const mnavLeaveEl = document.getElementById('mnav-leave');
+      if (mnavLeaveEl) {
+        const mLeaveText = (isAdminUnlocked && !perms.canManageOT) ? 'Leave' : 'Leave/OT';
+        mnavLeaveEl.innerHTML = `<div class="relative inline-flex items-center"><i class="fa-solid fa-calendar-check text-sm"></i>${badges.leaveAndOt > 0 ? `<span class="ml-1 px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold leading-tight">${badges.leaveAndOt > 99 ? '99+' : badges.leaveAndOt}</span>` : ''}</div><span id="mnav-leave-label">${mLeaveText}</span>`;
+      }
+
+      const mnavClaimsEl = document.getElementById('mnav-claims');
+      if (mnavClaimsEl) {
+        mnavClaimsEl.innerHTML = `<div class="relative inline-flex items-center"><i class="fa-solid fa-receipt text-sm"></i>${badges.claims > 0 ? `<span class="ml-1 px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold leading-tight">${badges.claims > 99 ? '99+' : badges.claims}</span>` : ''}</div><span>Claims</span>`;
+      }
     }
 
     function normalizeAdminsList(rawAdmins, legacyPin, legacyProfile) {
@@ -2032,6 +2163,7 @@
         currentTab = (!perms.viewAllStaff && !perms.canManageClaims && !perms.canViewPayslip)
           ? 'leave'
           : 'dashboard';
+        markTabBadgesSeen(currentTab);
         document.getElementById('login-admin-pin').value = '';
         errEl.textContent = 'Incorrect PIN for selected account.';
         errEl.classList.add('hidden');
@@ -2191,6 +2323,7 @@
         if (tabName === 'payroll' && !perms.canViewPayslip) tabName = 'dashboard';
       }
       currentTab = tabName;
+      markTabBadgesSeen(currentTab);
       persistSessionState();
       document.getElementById('page-title').textContent = TAB_TITLES[tabName] || 'My Hadir';
       renderAll();
@@ -2223,11 +2356,6 @@
         claimFormCol.classList.add('hidden');
         claimTableCol.className = 'lg:col-span-12 glass-panel rounded-2xl overflow-hidden';
 
-        const leaveNavText = perms.canManageOT ? 'Approve Leave & OT' : 'Approve Leave';
-        document.getElementById('nav-leave-label').textContent = leaveNavText;
-        document.getElementById('mnav-leave-label').textContent = perms.canManageOT ? 'Leave/OT' : 'Leave';
-        document.getElementById('nav-claims-label').textContent = 'Approve Claims';
-
         document.getElementById('leave-list-title').textContent = perms.viewAllStaff ? 'Staff Leave Requests' : 'Assigned Staff Leave Requests';
         document.getElementById('leave-list-sub').textContent = `Review and approve or reject leave requests for ${scopeTag}`;
         document.getElementById('ot-list-title').textContent = 'Staff Overtime Records';
@@ -2245,9 +2373,6 @@
         claimFormCol.classList.remove('hidden');
         claimTableCol.className = 'lg:col-span-7 glass-panel rounded-2xl overflow-hidden';
 
-        document.getElementById('nav-leave-label').textContent = 'Leave & OT';
-        document.getElementById('mnav-leave-label').textContent = 'Leave/OT';
-        document.getElementById('nav-claims-label').textContent = 'Claims';
         document.getElementById('leave-list-title').textContent = 'Leave Requests';
         document.getElementById('leave-list-sub').textContent = 'Track leave status & annual entitlement';
         document.getElementById('ot-list-title').textContent = 'Overtime Records';
@@ -2418,7 +2543,14 @@
       const ratio = w > 480 ? (480 / w) : 1;
       canvas.width = Math.max(1, Math.round(w * ratio));
       canvas.height = Math.max(1, Math.round(h * ratio));
-      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.translate(canvas.width, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      ctx.restore();
+
       capturedSelfieDataUrl = canvas.toDataURL('image/jpeg', 0.65);
 
       const preview = document.getElementById('selfie-preview');
@@ -2543,10 +2675,12 @@
         reason,
         status: 'Pending'
       });
+
       document.getElementById('leave-days').value = '1';
       document.getElementById('leave-reason').value = '';
       saveState();
       renderAll();
+      alert('Leave request submitted!');
     }
 
     function decideLeave(id, decision) {
@@ -3276,6 +3410,8 @@
 
       const visibleEmployees = getScopedEmployeesForActiveUser();
       const scopedEmpIds = new Set(visibleEmployees.map(e => e.id));
+
+      applyNotificationBadges(scopedEmpIds);
 
       const visibleAttendance = state.attendance.filter(a => scopedEmpIds.has(a.empId));
       const visibleLeaves = state.leaves.filter(l => scopedEmpIds.has(l.empId));
