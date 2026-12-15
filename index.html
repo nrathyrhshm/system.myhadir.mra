@@ -419,14 +419,13 @@
             <div class="overflow-x-auto rounded-xl border border-slate-800/80">
               <table class="w-full text-left border-collapse">
                 <thead>
-                  <tr class="bg-slate-900/90 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800/80">
-                    <th class="py-3 px-4">Staff Name</th>
-                    <th class="py-3 px-4">Attendance Logs</th>
-                    <th class="py-3 px-4">Late In</th>
-                    <th class="py-3 px-4">Early Out</th>
-                    <th class="py-3 px-4">Approved Leave</th>
-                    <th class="py-3 px-4">Approved OT</th>
-                    <th class="py-3 px-4">Schedule</th>
+                  <tr class="border-b border-slate-800/80 text-[11px] uppercase tracking-wider text-slate-400">
+                    <th class="py-3 px-4 text-left">Staff</th>
+                    <th class="py-3 px-4 text-left">Days</th>
+                    <th class="py-3 px-4 text-left">Leave Dates</th>
+                    <th class="py-3 px-4 text-left">Reason</th>
+                    <th class="py-3 px-4 text-left">Status</th>
+                    <th class="py-3 px-4 text-right">Action / Balance</th>
                   </tr>
                 </thead>
                 <tbody id="annual-summary-body" class="divide-y divide-slate-800/60 text-sm"></tbody>
@@ -3889,30 +3888,33 @@
       }).join('') || `<tr><td colspan="5" class="py-6 text-center text-slate-500 text-xs">No attendance records yet.</td></tr>`;
 
       const currentYear = new Date().getFullYear();
-      document.getElementById('leave-table-body').innerHTML = visibleLeaves.map(l => {
-        const emp = getEmployee(l.empId);
-        const bal = getLeaveSummary(l.empId, extractYearMonth(l, 'date').year || currentYear);
-        const canApproveLeave = isAdminUnlocked && perms.canManageLeaves && l.status === 'Pending';
-        const actions = canApproveLeave
-          ? `<button onclick="decideLeave('${l.id}','Approved')" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold mr-1">Approve</button>
-             <button onclick="decideLeave('${l.id}','Rejected')" class="px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold">Reject</button>`
-          : `<span class="text-[11px] text-slate-400 font-semibold">${bal.remaining}/${bal.quota}d left</span>`;
-        return `
-          <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-3 px-4 font-semibold text-white">
-              <div class="flex items-center gap-2.5">
-                ${renderAvatarHTML(emp.photo, emp.name, 'w-8 h-8', 'sky')}
-                <span>${emp.name}</span>
-              </div>
-            </td>
-            <td class="py-3 px-4 text-slate-200 font-medium">${l.days}d<span class="block text-[11px] font-normal text-slate-400">${formatLeaveDateRange(l)}</span></td>
-            <td class="py-3 px-4 text-slate-300">${l.reason}</td>
-            <td class="py-3 px-4">${statusBadge(l.status)}</td>
-            <td class="py-3 px-4 text-right">${actions}</td>
-          </tr>
-        `;
-      }).join('') || `<tr><td colspan="5" class="py-6 text-center text-slate-500 text-xs">No leave requests.</td></tr>`;
+     document.getElementById('leave-table-body').innerHTML = visibleLeaves.map(l => {
+  const emp = getEmployee(l.empId);
+  const bal = getLeaveSummary(l.empId, extractYearMonth(l, 'date').year || currentYear);
+  const canApproveLeave = isAdminUnlocked && perms.canManageLeaves && l.status === 'Pending';
+  const actions = canApproveLeave
+    ? `<div class="inline-flex flex-col sm:flex-row gap-1 justify-end">
+         <button onclick="decideLeave('${l.id}','Approved')" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">Approve</button>
+         <button onclick="decideLeave('${l.id}','Rejected')" class="px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold">Reject</button>
+       </div>`
+    : `<span class="text-[11px] text-slate-400 font-semibold whitespace-nowrap">${bal.remaining}/${bal.quota}d left</span>`;
 
+  return `
+    <tr class="hover:bg-slate-800/40 transition">
+      <td class="py-3 px-4 font-semibold text-white">
+        <div class="flex items-center gap-2.5">
+          ${renderAvatarHTML(emp.photo, emp.name, 'w-8 h-8', 'sky')}
+          <span>${emp.name}</span>
+        </div>
+      </td>
+      <td class="py-3 px-4 text-slate-200 font-semibold whitespace-nowrap">${l.days}d</td>
+      <td class="py-3 px-4 text-slate-300 text-xs whitespace-nowrap">${formatLeaveDateRange(l)}</td>
+      <td class="py-3 px-4 text-slate-300">${l.reason}</td>
+      <td class="py-3 px-4 whitespace-nowrap">${statusBadge(l.status)}</td>
+      <td class="py-3 px-4 text-right">${actions}</td>
+    </tr>
+  `;
+}).join('') || `<tr><td colspan="6" class="py-6 text-center text-slate-500 text-xs">No leave requests.</td></tr>`;
       document.getElementById('ot-table-body').innerHTML = visibleOTs.map(o => {
         const emp = getEmployee(o.empId);
         const estPay = calculateOTPay(emp, o.hours);
