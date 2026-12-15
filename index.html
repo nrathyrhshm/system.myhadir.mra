@@ -167,7 +167,6 @@
           <i class="fa-solid fa-calendar-check w-4 text-center"></i>
           <span id="nav-leave-label">Leave & OT</span>
         </button>
-        </button>
 
         <button onclick="switchTab('claims')" id="nav-claims" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-900/70 transition">
           <i class="fa-solid fa-receipt w-4 text-center"></i>
@@ -537,7 +536,7 @@
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <h2 class="text-base font-bold text-white">Apply for Leave</h2>
-                  <p class="text-xs text-slate-400 mt-0.5">Annual leave quota & balance tracking</p>
+                  <p class="text-xs text-slate-400 mt-0.5">Select start & end date • Annual leave quota tracking</p>
                 </div>
                 <span id="staff-leave-balance-badge" class="px-2.5 py-1 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[11px] font-extrabold whitespace-nowrap">
                   14 / 14 days left
@@ -546,6 +545,16 @@
               <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1">Staff Name</label>
                 <select id="leave-employee" disabled onchange="updateLeaveBalanceUI()" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm opacity-90"></select>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Start Date</label>
+                  <input type="date" id="leave-start-date" onchange="syncLeaveDaysFromDates()" class="dark-input w-full rounded-xl px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">End Date</label>
+                  <input type="date" id="leave-end-date" onchange="syncLeaveDaysFromDates()" class="dark-input w-full rounded-xl px-3 py-2 text-sm" />
+                </div>
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1">Days</label>
@@ -563,13 +572,14 @@
             <div id="leave-table-col" class="lg:col-span-7 glass-panel rounded-2xl overflow-hidden">
               <div class="px-6 py-4 border-b border-slate-800/80">
                 <h3 id="leave-list-title" class="font-bold text-white text-base">Leave Requests</h3>
-                <p id="leave-list-sub" class="text-xs text-slate-400">Track leave status & annual entitlement</p>
+                <p id="leave-list-sub" class="text-xs text-slate-400">Track leave dates, status & annual entitlement</p>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                   <thead>
                     <tr class="bg-slate-900/80 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800/80">
                       <th class="py-3 px-4">Staff</th>
+                      <th class="py-3 px-4">Leave Dates</th>
                       <th class="py-3 px-4">Days</th>
                       <th class="py-3 px-4">Reason</th>
                       <th class="py-3 px-4">Status</th>
@@ -781,7 +791,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-300 mb-1">Full Name</label>
-                  <input type="text" id="emp-name" placeholder="e.g. NUR ATHIRAH BINTI MOHD HISHAM" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm" />
+                  <input type="text" id="emp-name" placeholder="Enter Name" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm" />
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-300 mb-1">Initial / Set Password</label>
@@ -792,11 +802,11 @@
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-300 mb-1">Role / Position</label>
-                  <input type="text" id="emp-role" placeholder="e.g. Intern, Technician" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm" />
+                  <input type="text" id="emp-role" placeholder="Enter Role" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm" />
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-300 mb-1">Department</label>
-                  <input type="text" id="emp-dept" placeholder="e.g. IT, Fabrication" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm" />
+                  <input type="text" id="emp-dept" placeholder="Enter Department" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm" />
                 </div>
               </div>
 
@@ -1147,7 +1157,8 @@
       </div>
     </div>
   </div>
-<!-- Payslip Modal -->
+
+  <!-- Payslip Modal -->
   <div id="payslip-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div id="payslip-card" class="glass-panel rounded-3xl max-w-lg w-full p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -1182,7 +1193,6 @@
       </div>
     </div>
   </div>
-
   <script>
     const STORAGE_KEY = 'my_hadir_mra_pro_team_v26';
     const SESSION_KEY = 'my_hadir_mra_session_v26';
@@ -2094,6 +2104,48 @@
       badge.textContent = `${info.remaining} / ${info.quota} days left`;
     }
 
+    function syncLeaveDaysFromDates() {
+      const startInput = document.getElementById('leave-start-date');
+      const endInput = document.getElementById('leave-end-date');
+      const daysInput = document.getElementById('leave-days');
+      if (!startInput || !endInput || !daysInput) return;
+
+      const startVal = startInput.value;
+      const endVal = endInput.value;
+      if (!startVal || !endVal) return;
+
+      if (endVal < startVal) {
+        endInput.value = startVal;
+      }
+
+      const sParts = startInput.value.split('-').map(Number);
+      const eParts = endInput.value.split('-').map(Number);
+      if (sParts.length === 3 && eParts.length === 3) {
+        const utcStart = Date.UTC(sParts[0], sParts[1] - 1, sParts[2]);
+        const utcEnd = Date.UTC(eParts[0], eParts[1] - 1, eParts[2]);
+        const diffDays = Math.floor((utcEnd - utcStart) / 86400000) + 1;
+        if (diffDays >= 1) {
+          daysInput.value = String(diffDays);
+        }
+      }
+    }
+
+    function initLeaveDateInputs() {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const startInput = document.getElementById('leave-start-date');
+      const endInput = document.getElementById('leave-end-date');
+      if (startInput && !startInput.value) startInput.value = todayIso;
+      if (endInput && !endInput.value) endInput.value = startInput ? (startInput.value || todayIso) : todayIso;
+    }
+
+    function formatLeaveDateRange(rec) {
+      const sDate = rec.startDate || rec.date || '';
+      const eDate = rec.endDate || sDate;
+      if (!sDate && !eDate) return '-';
+      if (!eDate || sDate === eDate) return sDate;
+      return `${sDate} → ${eDate}`;
+    }
+
     function formatRM(num) {
       return 'RM ' + Number(num || 0).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
@@ -2634,7 +2686,7 @@
         claimTableCol.className = 'lg:col-span-7 glass-panel rounded-2xl overflow-hidden';
 
         document.getElementById('leave-list-title').textContent = 'Leave Requests';
-        document.getElementById('leave-list-sub').textContent = 'Track leave status & annual entitlement';
+        document.getElementById('leave-list-sub').textContent = 'Track leave dates, status & annual entitlement';
         document.getElementById('ot-list-title').textContent = 'Overtime Records';
         document.getElementById('ot-list-sub').textContent = 'Track OT hours and estimated pay';
         document.getElementById('claim-list-title').textContent = 'Claims List';
@@ -2925,6 +2977,16 @@
     function submitLeave() {
       const empId = document.getElementById('leave-employee').value;
       if (!empId) return alert('No staff member selected.');
+
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const startDate = (document.getElementById('leave-start-date')?.value || '').trim() || todayIso;
+      const endDate = (document.getElementById('leave-end-date')?.value || '').trim() || startDate;
+
+      if (endDate < startDate) {
+        alert('End date cannot be earlier than start date.');
+        return;
+      }
+
       const rawDays = parseInt(document.getElementById('leave-days').value, 10);
       const days = (!isNaN(rawDays) && rawDays >= 1) ? rawDays : 1;
       const reason = document.getElementById('leave-reason').value.trim();
@@ -2933,8 +2995,9 @@
         return;
       }
 
-      const now = new Date();
-      const leaveInfo = getLeaveSummary(empId, now.getFullYear());
+      const parsedStart = new Date(startDate + 'T00:00:00');
+      const safeDate = isNaN(parsedStart.getTime()) ? new Date() : parsedStart;
+      const leaveInfo = getLeaveSummary(empId, safeDate.getFullYear());
       if (days > leaveInfo.remaining) {
         alert(`Insufficient annual leave balance. Remaining balance: ${leaveInfo.remaining} of ${leaveInfo.quota} days.`);
         return;
@@ -2943,9 +3006,11 @@
       state.leaves.unshift({
         id: 'LV' + Date.now(),
         empId,
-        date: now.toISOString().slice(0, 10),
-        year: now.getFullYear(),
-        month: now.getMonth() + 1,
+        date: startDate,
+        startDate,
+        endDate,
+        year: safeDate.getFullYear(),
+        month: safeDate.getMonth() + 1,
         days,
         reason,
         status: 'Pending'
@@ -2953,6 +3018,8 @@
 
       document.getElementById('leave-days').value = '1';
       document.getElementById('leave-reason').value = '';
+      if (document.getElementById('leave-start-date')) document.getElementById('leave-start-date').value = todayIso;
+      if (document.getElementById('leave-end-date')) document.getElementById('leave-end-date').value = todayIso;
       saveState();
       renderAll();
       alert('Leave request submitted!');
@@ -3671,6 +3738,7 @@
       document.getElementById('payroll-period-badge').textContent = formatMonthKeyLabel(selectedPayrollMonth);
 
       const selectedClaimMonth = getSelectedClaimMonth();
+      initLeaveDateInputs();
 
       const claimDateEl = document.getElementById('claim-date');
       if (claimDateEl && !claimDateEl.value) {
@@ -3837,7 +3905,7 @@
                 <span>${emp.name}</span>
               </div>
             </td>
-            <td class="py-3 px-4 text-slate-200 font-medium">${l.days}d</td>
+            <td class="py-3 px-4 text-slate-200 font-medium">${l.days}d<span class="block text-[11px] font-normal text-slate-400">${formatLeaveDateRange(l)}</span></td>
             <td class="py-3 px-4 text-slate-300">${l.reason}</td>
             <td class="py-3 px-4">${statusBadge(l.status)}</td>
             <td class="py-3 px-4 text-right">${actions}</td>
@@ -4070,6 +4138,7 @@
       if (payrollPicker && !payrollPicker.value) payrollPicker.value = currentMonth;
       if (claimPicker && !claimPicker.value) claimPicker.value = currentMonth;
       if (claimDatePicker && !claimDatePicker.value) claimDatePicker.value = new Date().toISOString().slice(0, 10);
+      initLeaveDateInputs();
       const itemsContainer = document.getElementById('claim-items-container');
       if (itemsContainer && itemsContainer.querySelectorAll('.claim-item-row').length === 0) {
         addClaimItemRow('', '');
