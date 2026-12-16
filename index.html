@@ -365,7 +365,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
               <div>
                 <h3 class="font-bold text-white text-base">Annual Attendance & Yearly Summary</h3>
-                <p class="text-xs text-slate-400 mt-0.5">Auto-updated yearly report from 2027 • Flexible clock-in/out schedule</p>
+                <p class="text-xs text-slate-400 mt-0.5">Working hours: 08:30 AM – 05:30 PM • Late clock-in deducts A/L (in hours)</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <select id="annual-year-select" onchange="renderAnnualSummary()" class="dark-input rounded-xl px-3 py-1.5 text-xs font-bold"></select>
@@ -399,16 +399,16 @@
                 <p id="annual-kpi-logs" class="text-xl font-extrabold text-white mt-1">0</p>
               </div>
               <div class="rounded-xl bg-slate-950/65 border border-slate-800/90 p-3.5">
-                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Late In Count</p>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Late Clock-Ins</p>
                 <p id="annual-kpi-late" class="text-xl font-extrabold text-orange-400 mt-1">0</p>
               </div>
               <div class="rounded-xl bg-slate-950/65 border border-slate-800/90 p-3.5">
-                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Early Out Count</p>
-                <p id="annual-kpi-early" class="text-xl font-extrabold text-amber-300 mt-1">0</p>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Late A/L Deducted</p>
+                <p id="annual-kpi-late-hrs" class="text-xl font-extrabold text-rose-400 mt-1">0h</p>
               </div>
               <div class="rounded-xl bg-slate-950/65 border border-slate-800/90 p-3.5">
                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Approved Leave</p>
-                <p id="annual-kpi-leave" class="text-xl font-extrabold text-sky-400 mt-1">0d</p>
+                <p id="annual-kpi-leave" class="text-xl font-extrabold text-sky-400 mt-1">0h</p>
               </div>
               <div class="rounded-xl bg-slate-950/65 border border-slate-800/90 p-3.5 col-span-2 sm:col-span-1">
                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Approved OT</p>
@@ -419,13 +419,14 @@
             <div class="overflow-x-auto rounded-xl border border-slate-800/80">
               <table class="w-full text-left border-collapse">
                 <thead>
-                  <tr class="border-b border-slate-800/80 text-[11px] uppercase tracking-wider text-slate-400">
-                    <th class="py-3 px-4 text-left">Staff</th>
-                    <th class="py-3 px-4 text-left">Days</th>
-                    <th class="py-3 px-4 text-left">Leave Dates</th>
-                    <th class="py-3 px-4 text-left">Reason</th>
-                    <th class="py-3 px-4 text-left">Status</th>
-                    <th class="py-3 px-4 text-right">Action / Balance</th>
+                  <tr class="bg-slate-900/80 border-b border-slate-800/80 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <th class="py-3 px-4">Staff</th>
+                    <th class="py-3 px-4">Logs</th>
+                    <th class="py-3 px-4">Late In</th>
+                    <th class="py-3 px-4">Late A/L Ded.</th>
+                    <th class="py-3 px-4">Approved Leave</th>
+                    <th class="py-3 px-4">A/L Balance</th>
+                    <th class="py-3 px-4">Approved OT</th>
                   </tr>
                 </thead>
                 <tbody id="annual-summary-body" class="divide-y divide-slate-800/60 text-sm"></tbody>
@@ -437,7 +438,7 @@
             <div class="px-6 py-4 border-b border-slate-800/80 flex items-center justify-between">
               <div>
                 <h3 class="font-bold text-white text-base">Live Attendance Log</h3>
-                <p id="dash-att-subtitle" class="text-xs text-slate-400">Flexible Clock-In & Clock-Out • Live selfie preview</p>
+                <p id="dash-att-subtitle" class="text-xs text-slate-400">08:30 AM – 05:30 PM • Live selfie & A/L late deduction tracking</p>
               </div>
               <button onclick="exportAttendanceCSV()" class="boss-only-nav hidden px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition" title="Export attendance logs to CSV">
                 <i class="fa-solid fa-file-csv mr-1 text-emerald-400"></i> Export Logs
@@ -451,7 +452,7 @@
                     <th class="py-3 px-4">Selfie</th>
                     <th class="py-3 px-4">Clock In</th>
                     <th class="py-3 px-4">Clock Out</th>
-                    <th class="py-3 px-4">Status</th>
+                    <th class="py-3 px-4">Status / A/L Ded.</th>
                   </tr>
                 </thead>
                 <tbody id="dash-attendance-body" class="divide-y divide-slate-800/60 text-sm"></tbody>
@@ -466,7 +467,7 @@
             <div class="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
               <div>
                 <h2 class="text-base font-bold text-white">Selfie Clock-In & Clock-Out</h2>
-                <p class="text-xs text-slate-400 mt-0.5">Flexible schedule • Snap live selfie first</p>
+                <p class="text-xs text-slate-400 mt-0.5">08:30 AM – 05:30 PM (Grace until 08:59 AM) • Snap live selfie first</p>
               </div>
 
               <div>
@@ -501,13 +502,21 @@
                   <i class="fa-solid fa-right-from-bracket mr-1 text-amber-400"></i> Clock Out
                 </button>
               </div>
+
+              <div class="rounded-xl bg-slate-950/70 border border-slate-800/90 p-3 text-[11px] text-slate-400 space-y-1">
+                <p class="font-bold text-slate-200">Attendance Policy (08:30 AM – 05:30 PM):</p>
+                <p>• <span class="text-emerald-300 font-semibold">08:30 – 08:59 AM:</span> On time (no deduction)</p>
+                <p>• <span class="text-amber-300 font-semibold">09:00 – 09:29 AM:</span> Deduct 0.5 hrs A/L</p>
+                <p>• <span class="text-orange-300 font-semibold">09:30 – 09:59 AM:</span> Deduct 1.0 hrs A/L</p>
+                <p>• <span class="text-rose-300 font-semibold">10:00 – 10:29 AM:</span> Deduct 1.5 hrs A/L</p>
+              </div>
             </div>
 
             <div class="lg:col-span-7 glass-panel rounded-2xl overflow-hidden">
               <div class="px-6 py-4 border-b border-slate-800/80 flex items-center justify-between">
                 <div>
                   <h3 id="att-log-title" class="font-bold text-white text-base">My Attendance Log</h3>
-                  <p class="text-xs text-slate-400">Flexible clock-in & clock-out with live selfie</p>
+                  <p class="text-xs text-slate-400">Clock-in & clock-out with live selfie & A/L status</p>
                 </div>
               </div>
               <div class="overflow-x-auto">
@@ -518,7 +527,7 @@
                       <th class="py-3 px-4">Selfie</th>
                       <th class="py-3 px-4">Clock In</th>
                       <th class="py-3 px-4">Clock Out</th>
-                      <th class="py-3 px-4">Status</th>
+                      <th class="py-3 px-4">Status / A/L Ded.</th>
                     </tr>
                   </thead>
                   <tbody id="attendance-table-body" class="divide-y divide-slate-800/60 text-sm"></tbody>
@@ -535,10 +544,10 @@
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <h2 class="text-base font-bold text-white">Apply for Leave</h2>
-                  <p class="text-xs text-slate-400 mt-0.5">Select start & end date • Annual leave quota tracking</p>
+                  <p class="text-xs text-slate-400 mt-0.5">1 day = 8 hrs • Balance reflects leave & late clock-in deductions</p>
                 </div>
                 <span id="staff-leave-balance-badge" class="px-2.5 py-1 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[11px] font-extrabold whitespace-nowrap">
-                  14 / 14 days left
+                  112h / 112h left
                 </span>
               </div>
               <div>
@@ -556,7 +565,7 @@
                 </div>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1">Days</label>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Days (8 hrs/day)</label>
                 <input type="number" id="leave-days" min="1" value="1" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
               </div>
               <div>
@@ -571,15 +580,15 @@
             <div id="leave-table-col" class="lg:col-span-7 glass-panel rounded-2xl overflow-hidden">
               <div class="px-6 py-4 border-b border-slate-800/80">
                 <h3 id="leave-list-title" class="font-bold text-white text-base">Leave Requests</h3>
-                <p id="leave-list-sub" class="text-xs text-slate-400">Track leave dates, status & annual entitlement</p>
+                <p id="leave-list-sub" class="text-xs text-slate-400">Track leave dates, status & annual entitlement (in hours)</p>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                   <thead>
                     <tr class="bg-slate-900/80 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800/80">
                       <th class="py-3 px-4">Staff</th>
-                      <th class="py-3 px-4">Leave Dates</th>
                       <th class="py-3 px-4">Days</th>
+                      <th class="py-3 px-4">Leave Dates</th>
                       <th class="py-3 px-4">Reason</th>
                       <th class="py-3 px-4">Status</th>
                       <th class="py-3 px-4 text-right">Action / Balance</th>
@@ -595,7 +604,7 @@
             <div id="ot-form-col" class="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
               <div>
                 <h2 class="text-base font-bold text-white">Log Overtime (OT)</h2>
-                <p class="text-xs text-slate-400 mt-0.5">1.5x hourly rate calculation</p>
+                <p class="text-xs text-slate-400 mt-0.5">&gt; 06:00 PM (min 0.5h) • Normal/Off Day 1.5x, Public Holiday 2.0x</p>
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1">Staff Name</label>
@@ -607,9 +616,20 @@
                   <input type="date" id="ot-date" class="dark-input w-full rounded-xl px-3 py-2 text-sm" />
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-slate-300 mb-1">Hours</label>
-                  <input type="number" id="ot-hours" step="0.5" min="0.5" value="2" class="dark-input w-full rounded-xl px-3 py-2 text-sm" />
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Hours (min 30minit)</label>
+                  <input type="number" id="ot-hours" step="30minit" min="30minit" value="1" class="dark-input w-full rounded-xl px-3 py-2 text-sm" />
                 </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">OT Type / Multiplier</label>
+                <select id="ot-rate-type" onchange="updateOTTypeGuide()" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm">
+                  <option value="1.5">Normal (&gt; 06:00 PM, min 30 minit) — 1.5x</option>
+                  <option value="1.5_off">Off Day (Rest Day) — 1.5x</option>
+                  <option value="2.0">Public Holiday — 2.0x</option>
+                </select>
+                <p id="ot-type-guide" class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">
+                  Hari kerja biasa selepas <strong class="text-slate-200">06:00 PM</strong> (minimum <strong class="text-emerald-300">30 minit</strong>) × kadar <strong class="text-amber-300">1.5×</strong> gaji sejam.
+                </p>
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1">Task / Note</label>
@@ -623,14 +643,14 @@
             <div id="ot-table-col" class="lg:col-span-7 glass-panel rounded-2xl overflow-hidden">
               <div class="px-6 py-4 border-b border-slate-800/80">
                 <h3 id="ot-list-title" class="font-bold text-white text-base">Overtime Records</h3>
-                <p id="ot-list-sub" class="text-xs text-slate-400">Track OT hours and estimated pay</p>
+                <p id="ot-list-sub" class="text-xs text-slate-400">Track OT hours, rate factor (1.5x / 2.0x) and estimated pay</p>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                   <thead>
                     <tr class="bg-slate-900/80 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800/80">
                       <th class="py-3 px-4">Staff</th>
-                      <th class="py-3 px-4">Hours</th>
+                      <th class="py-3 px-4">Hours & Rate</th>
                       <th class="py-3 px-4">Est. Pay</th>
                       <th class="py-3 px-4">Status</th>
                       <th class="py-3 px-4 text-right">Action</th>
@@ -823,7 +843,7 @@
                   <input type="number" id="emp-basic" step="0.01" value="0.00" class="dark-input w-full rounded-xl px-3 py-2 text-sm" />
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-slate-300 mb-1">Annual Leave Quota</label>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Annual Leave Quota (Days)</label>
                   <input type="number" id="emp-leave-quota" min="0" max="365" value="14" class="dark-input w-full rounded-xl px-3 py-2 text-sm" />
                 </div>
               </div>
@@ -874,7 +894,7 @@
                     <tr class="bg-slate-900/80 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800/80">
                       <th class="py-3 px-4">Employee & Supervisor</th>
                       <th class="py-3 px-4">Password</th>
-                      <th class="py-3 px-4">Leave Bal.</th>
+                      <th class="py-3 px-4">A/L Bal. (Hrs)</th>
                       <th class="py-3 px-4">Basic & Allow.</th>
                       <th class="py-3 px-4 text-right">Actions</th>
                     </tr>
@@ -1193,9 +1213,9 @@
     </div>
   </div>
   <script>
-    const STORAGE_KEY = 'my_hadir_mra_pro_team_v26';
-    const SESSION_KEY = 'my_hadir_mra_session_v26';
-    const SEEN_BADGE_KEY = 'my_hadir_seen_badges_v26';
+    const STORAGE_KEY = 'my_hadir_mra_pro_team_v27';
+    const SESSION_KEY = 'my_hadir_mra_session_v27';
+    const SEEN_BADGE_KEY = 'my_hadir_seen_badges_v27';
     const SUPABASE_URL = 'https://prkewcscswkidokaorsy.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBya2V3Y3Njc3draWRva2FvcnN5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4ODA5MzYsImV4cCI6MjExMjQ1NjkzNn0.VLVKVtLFOYvaOe9I5IIm1GUwA65RDi3gsHTimEwMcQM';
     const SUPABASE_STATE_ROW_ID = 'mra_pro_team_main_state';
@@ -1203,6 +1223,7 @@
     const INITIAL_STAFF_PASS = 'mra123';
     const ANNUAL_START_YEAR = 2027;
     const DEFAULT_LEAVE_QUOTA = 14;
+    const HOURS_PER_DAY = 8;
     const BOSS_ID = 'admin-1';
     const LOGO_CANDIDATES = ['logo.jpeg', 'logo.jpg', 'logo.png', 'MRA logo.jpeg', 'MRA logo.jpg', 'MRA logo.png'];
 
@@ -1213,6 +1234,56 @@
     let cloudSyncStatus = { state: 'connecting', text: 'Connecting...' };
     let cloudPushTimer = null;
     let isApplyingCloudState = false;
+
+    function formatHours(val) {
+      const n = Number(val || 0);
+      const rounded = Math.round(n * 100) / 100;
+      return Number.isInteger(rounded) ? `${rounded}h` : `${rounded.toFixed(1)}h`;
+    }
+
+    function formatDaysFromHours(hrs) {
+      const d = Number(hrs || 0) / HOURS_PER_DAY;
+      const rounded = Math.round(d * 100) / 100;
+      return Number.isInteger(rounded) ? `${rounded}d` : `${rounded.toFixed(2).replace(/\.?0+$/, '')}d`;
+    }
+
+    function evaluateClockInPolicy(dateObj = new Date()) {
+      const minutes = dateObj.getHours() * 60 + dateObj.getMinutes();
+
+      // 08:30 AM (510) - 08:59 AM (539): Acceptable / On-time -> 0 hrs deduction
+      if (minutes < 9 * 60) {
+        return {
+          isLate: false,
+          deductHours: 0,
+          status: 'On Time'
+        };
+      }
+
+      // 09:00 AM (540) - 09:29 AM (569): Deduct A/L 0.5 hrs
+      if (minutes < 9 * 60 + 30) {
+        return {
+          isLate: true,
+          deductHours: 0.5,
+          status: 'Late (-0.5h A/L)'
+        };
+      }
+
+      // 09:30 AM (570) - 09:59 AM (599): Deduct A/L 1.0 hr
+      if (minutes < 10 * 60) {
+        return {
+          isLate: true,
+          deductHours: 1.0,
+          status: 'Late (-1.0h A/L)'
+        };
+      }
+
+      // 10:00 AM (600) onwards: Deduct A/L 1.5 hrs (10:00-10:29 = 1.5 hrs)
+      return {
+        isLate: true,
+        deductHours: 1.5,
+        status: 'Late (-1.5h A/L)'
+      };
+    }
 
     function setCloudSyncBadge(stateKey, label) {
       cloudSyncStatus = { state: stateKey, text: label };
@@ -2005,13 +2076,15 @@
         : state.employees.filter(e => e.id === selectedStaff);
 
       const rows = [
-        ['Year', 'Month Filter', 'Staff Name', 'Role', 'Attendance Logs', 'Late In', 'Early Out', 'Approved Leave (Days)', 'Remaining Leave Balance (Days)', 'Approved OT (Hours)', 'Schedule']
+        ['Year', 'Month Filter', 'Staff Name', 'Role', 'Attendance Logs', 'Late Clock-Ins', 'Late A/L Deducted (Hours)', 'Approved Leave (Hours)', 'Remaining A/L Balance (Hours)', 'Remaining A/L Balance (Days)', 'Approved OT (Hours)']
       ];
 
       targetEmps.forEach(emp => {
         const empAtt = filteredAtt.filter(a => a.empId === emp.id);
         const logsCount = empAtt.length;
-        const leaveDays = filteredLeaves.filter(l => l.empId === emp.id).reduce((s, l) => s + Number(l.days || 0), 0);
+        const lateCount = empAtt.filter(a => Number(a.lateDeductHours || 0) > 0 || a.lateIn).length;
+        const lateDedHrs = empAtt.reduce((s, a) => s + Number(a.lateDeductHours || 0), 0);
+        const leaveHrs = filteredLeaves.filter(l => l.empId === emp.id).reduce((s, l) => s + Number(l.days || 0) * HOURS_PER_DAY, 0);
         const otHours = filteredOTs.filter(o => o.empId === emp.id).reduce((s, o) => s + Number(o.hours || 0), 0);
         const leaveInfo = getLeaveSummary(emp.id, selectedYear);
 
@@ -2021,12 +2094,12 @@
           emp.name,
           emp.role,
           logsCount,
-          0,
-          0,
-          leaveDays,
-          leaveInfo.remaining,
-          otHours,
-          logsCount > 0 ? 'Flexible' : '-'
+          lateCount,
+          lateDedHrs,
+          leaveHrs,
+          leaveInfo.remainingHours,
+          leaveInfo.remainingDays,
+          otHours
         ]);
       });
 
@@ -2037,7 +2110,7 @@
     function exportAttendanceCSV() {
       if (!isCurrentUserBoss()) return;
       const rows = [
-        ['Date', 'Staff Name', 'Clock In', 'Clock Out', 'Status']
+        ['Date', 'Staff Name', 'Clock In', 'Clock Out', 'Late A/L Deducted (Hrs)', 'Status']
       ];
       state.attendance.forEach(a => {
         const emp = getEmployee(a.empId);
@@ -2046,6 +2119,7 @@
           emp.name,
           a.clockIn || '-',
           a.clockOut || '-',
+          Number(a.lateDeductHours || 0),
           a.status || ''
         ]);
       });
@@ -2082,12 +2156,30 @@
 
     function getLeaveSummary(empId, year = new Date().getFullYear()) {
       const emp = getEmployee(empId);
-      const quota = Number(emp.annualLeaveQuota ?? DEFAULT_LEAVE_QUOTA);
-      const approvedUsed = state.leaves
+      const quotaDays = Number(emp.annualLeaveQuota ?? DEFAULT_LEAVE_QUOTA);
+      const quotaHours = quotaDays * HOURS_PER_DAY;
+
+      const approvedLeaveHours = state.leaves
         .filter(l => l.empId === empId && l.status === 'Approved' && extractYearMonth(l, 'date').year === year)
-        .reduce((sum, l) => sum + Number(l.days || 0), 0);
-      const remaining = Math.max(0, quota - approvedUsed);
-      return { quota, approvedUsed, remaining };
+        .reduce((sum, l) => sum + Number(l.days || 0) * HOURS_PER_DAY, 0);
+
+      const lateDeductHours = state.attendance
+        .filter(a => a.empId === empId && extractYearMonth(a, 'date').year === year)
+        .reduce((sum, a) => sum + Number(a.lateDeductHours || 0), 0);
+
+      const totalUsedHours = approvedLeaveHours + lateDeductHours;
+      const remainingHours = Math.max(0, Math.round((quotaHours - totalUsedHours) * 100) / 100);
+      const remainingDays = Math.round((remainingHours / HOURS_PER_DAY) * 100) / 100;
+
+      return {
+        quotaDays,
+        quotaHours,
+        approvedLeaveHours,
+        lateDeductHours,
+        totalUsedHours,
+        remainingHours,
+        remainingDays
+      };
     }
 
     function updateLeaveBalanceUI() {
@@ -2096,11 +2188,11 @@
       const sel = document.getElementById('leave-employee');
       const empId = sel ? sel.value : state.activeStaffId;
       if (!empId) {
-        badge.textContent = '- / - days';
+        badge.textContent = '- / - hrs';
         return;
       }
       const info = getLeaveSummary(empId);
-      badge.textContent = `${info.remaining} / ${info.quota} days left`;
+      badge.textContent = `${formatHours(info.remainingHours)} / ${formatHours(info.quotaHours)} left (${formatDaysFromHours(info.remainingHours)})`;
     }
 
     function syncLeaveDaysFromDates() {
@@ -2149,9 +2241,18 @@
       return 'RM ' + Number(num || 0).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    function calculateOTPay(emp, hours) {
-      const hourlyRate = (Number(emp.basic || 0) / 26) / 8;
-      return hourlyRate * 1.5 * Number(hours || 0);
+    function getOTMultiplier(recOrType) {
+      const raw = typeof recOrType === 'string'
+        ? recOrType
+        : (recOrType && (recOrType.rateType || recOrType.multiplier)) || '1.5';
+      if (String(raw) === '2.0' || Number(raw) === 2) return 2.0;
+      return 1.5;
+    }
+
+    function calculateOTPay(emp, hours, rateTypeOrMultiplier = '1.5') {
+      const hourlyRate = (Number(emp.basic || 0) / 26) / HOURS_PER_DAY;
+      const mult = getOTMultiplier(rateTypeOrMultiplier);
+      return hourlyRate * mult * Number(hours || 0);
     }
 
     function getCurrentMonthKey() {
@@ -2283,14 +2384,16 @@
       const filteredOTs = state.ots.filter(o => o.status === 'Approved' && matchesFilter(o, 'date'));
 
       const totalLogs = filteredAtt.length;
-      const totalLeaveDays = filteredLeaves.reduce((sum, l) => sum + Number(l.days || 0), 0);
+      const totalLateCount = filteredAtt.filter(a => Number(a.lateDeductHours || 0) > 0 || a.lateIn).length;
+      const totalLateDedHrs = filteredAtt.reduce((sum, a) => sum + Number(a.lateDeductHours || 0), 0);
+      const totalLeaveHrs = filteredLeaves.reduce((sum, l) => sum + Number(l.days || 0) * HOURS_PER_DAY, 0);
       const totalOtHours = filteredOTs.reduce((sum, o) => sum + Number(o.hours || 0), 0);
 
       document.getElementById('annual-kpi-logs').textContent = totalLogs;
-      document.getElementById('annual-kpi-late').textContent = '0';
-      document.getElementById('annual-kpi-early').textContent = '0';
-      document.getElementById('annual-kpi-leave').textContent = `${totalLeaveDays}d`;
-      document.getElementById('annual-kpi-ot').textContent = `${totalOtHours}h`;
+      document.getElementById('annual-kpi-late').textContent = totalLateCount;
+      document.getElementById('annual-kpi-late-hrs').textContent = formatHours(totalLateDedHrs);
+      document.getElementById('annual-kpi-leave').textContent = formatHours(totalLeaveHrs);
+      document.getElementById('annual-kpi-ot').textContent = formatHours(totalOtHours);
 
       const targetEmps = selectedStaff === 'all'
         ? scopedEmps
@@ -2299,13 +2402,15 @@
       tbody.innerHTML = targetEmps.map(emp => {
         const empAtt = filteredAtt.filter(a => a.empId === emp.id);
         const logsCount = empAtt.length;
-        const leaveDays = filteredLeaves
+        const lateCount = empAtt.filter(a => Number(a.lateDeductHours || 0) > 0 || a.lateIn).length;
+        const lateDedHrs = empAtt.reduce((sum, a) => sum + Number(a.lateDeductHours || 0), 0);
+        const leaveHrs = filteredLeaves
           .filter(l => l.empId === emp.id)
-          .reduce((sum, l) => sum + Number(l.days || 0), 0);
+          .reduce((sum, l) => sum + Number(l.days || 0) * HOURS_PER_DAY, 0);
         const otHours = filteredOTs
           .filter(o => o.empId === emp.id)
           .reduce((sum, o) => sum + Number(o.hours || 0), 0);
-        const flexBadge = logsCount > 0 ? 'Flexible' : '-';
+        const balInfo = getLeaveSummary(emp.id, selectedYear);
 
         return `
           <tr class="hover:bg-slate-800/40 transition">
@@ -2319,11 +2424,14 @@
               </div>
             </td>
             <td class="py-3 px-4 font-bold text-white">${logsCount}</td>
-            <td class="py-3 px-4 font-semibold text-slate-400">0</td>
-            <td class="py-3 px-4 font-semibold text-slate-400">0</td>
-            <td class="py-3 px-4 font-semibold text-sky-400">${leaveDays}d</td>
-            <td class="py-3 px-4 font-semibold text-emerald-400">${otHours}h</td>
-            <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${flexBadge}</span></td>
+            <td class="py-3 px-4 font-semibold text-orange-400">${lateCount}</td>
+            <td class="py-3 px-4 font-semibold text-rose-400">${lateDedHrs > 0 ? '-' + formatHours(lateDedHrs) : '0h'}</td>
+            <td class="py-3 px-4 font-semibold text-sky-400">${formatHours(leaveHrs)}</td>
+            <td class="py-3 px-4">
+              <span class="font-bold text-emerald-300">${formatHours(balInfo.remainingHours)}</span>
+              <span class="block text-[11px] text-slate-400">${formatDaysFromHours(balInfo.remainingHours)} / ${balInfo.quotaDays}d</span>
+            </td>
+            <td class="py-3 px-4 font-semibold text-emerald-400">${formatHours(otHours)}</td>
           </tr>
         `;
       }).join('') || `<tr><td colspan="7" class="py-6 text-center text-slate-500 text-xs">No annual records for ${selectedYear} yet.</td></tr>`;
@@ -2341,7 +2449,7 @@
 
       const approvedOT = state.ots
         .filter(o => o.empId === emp.id && o.status === 'Approved' && (!monthFilter || getRecordMonthKey(o, 'date') === monthFilter))
-        .reduce((sum, o) => sum + calculateOTPay(emp, o.hours), 0);
+        .reduce((sum, o) => sum + calculateOTPay(emp, o.hours, o.rateType || o.multiplier || '1.5'), 0);
 
       const approvedClaims = state.claims
         .filter(c => c.empId === emp.id && c.status === 'Approved' && (!monthFilter || getRecordMonthKey(c, 'date') === monthFilter))
@@ -2685,9 +2793,9 @@
         claimTableCol.className = 'lg:col-span-7 glass-panel rounded-2xl overflow-hidden';
 
         document.getElementById('leave-list-title').textContent = 'Leave Requests';
-        document.getElementById('leave-list-sub').textContent = 'Track leave dates, status & annual entitlement';
+        document.getElementById('leave-list-sub').textContent = 'Track leave dates, status & annual entitlement (in hours)';
         document.getElementById('ot-list-title').textContent = 'Overtime Records';
-        document.getElementById('ot-list-sub').textContent = 'Track OT hours and estimated pay';
+        document.getElementById('ot-list-sub').textContent = 'Track OT hours, rate factor (1.5x / 2.0x) and estimated pay';
         document.getElementById('claim-list-title').textContent = 'Claims List';
         document.getElementById('claim-list-sub').textContent = 'Review receipt photos, itemized breakdown & monthly totals';
       }
@@ -2792,7 +2900,7 @@
           sessionLabel.textContent = `${activeAdm.name} (Boss)`;
           document.getElementById('sidebar-subtitle').textContent = `${activeAdm.company} • Boss`;
           document.getElementById('nav-payroll-label').textContent = 'Payroll (Staff & Admins)';
-          document.getElementById('dash-att-subtitle').textContent = 'Flexible Clock-In & Clock-Out • Full monitoring for Boss';
+          document.getElementById('dash-att-subtitle').textContent = '08:30 AM – 05:30 PM • Full monitoring & A/L late deduction for Boss';
         } else {
           const scopeLabel = perms.viewAllStaff ? 'All Staff' : 'Assigned Staff Only';
           const modList = [
@@ -2809,8 +2917,8 @@
           document.getElementById('sidebar-subtitle').textContent = `${activeAdm.company} • ${activeAdm.role}`;
           document.getElementById('nav-payroll-label').textContent = 'Staff Payslips';
           document.getElementById('dash-att-subtitle').textContent = perms.viewAllStaff
-            ? 'Flexible Clock-In & Clock-Out • Staff monitoring'
-            : 'Flexible Clock-In & Clock-Out • Monitoring assigned staff only';
+            ? '08:30 AM – 05:30 PM • Staff monitoring & A/L late deduction'
+            : '08:30 AM – 05:30 PM • Monitoring assigned staff only';
         }
         staffSetPassBtn.classList.add('hidden');
         adminDir.classList.remove('hidden');
@@ -2830,7 +2938,7 @@
         bannerCard.className = 'max-w-7xl mx-auto rounded-2xl bg-slate-900/80 border border-sky-500/30 px-4 py-2.5 flex items-center justify-between gap-3 text-xs';
         bannerIcon.className = 'w-6 h-6 rounded-lg bg-sky-400 text-slate-950 flex items-center justify-center text-[11px] flex-shrink-0 font-bold';
         bannerIcon.innerHTML = '<i class="fa-solid fa-user"></i>';
-        bannerText.innerHTML = `Logged in as <strong>${activeEmp.name}</strong> — Flexible clock-in/out enabled.`;
+        bannerText.innerHTML = `Logged in as <strong>${activeEmp.name}</strong> — Working hours 08:30 AM – 05:30 PM (Late clock-in deducts A/L).`;
         sessionLabel.textContent = activeEmp.name;
         staffSetPassBtn.classList.remove('hidden');
         adminDir.classList.add('hidden');
@@ -2899,8 +3007,8 @@
       return new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
     }
 
-    function getCurrentTimeLabel() {
-      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    function getCurrentTimeLabel(dateObj = new Date()) {
+      return dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
 
     function submitClockIn() {
@@ -2923,17 +3031,20 @@
         return;
       }
 
+      const policy = evaluateClockInPolicy(now);
+
       state.attendance.unshift({
         id: 'ATT' + Date.now(),
         empId,
         date: today,
         year: now.getFullYear(),
         month: now.getMonth() + 1,
-        clockIn: getCurrentTimeLabel(),
+        clockIn: getCurrentTimeLabel(now),
         clockOut: null,
-        lateIn: false,
+        lateIn: policy.isLate,
+        lateDeductHours: policy.deductHours,
         earlyOut: false,
-        status: 'Working',
+        status: policy.status,
         selfieIn: capturedSelfieDataUrl,
         selfieOut: null
       });
@@ -2941,7 +3052,12 @@
       resetCameraBox();
       saveState();
       renderAll();
-      alert('Clock In recorded with live selfie!');
+
+      if (policy.deductHours > 0) {
+        alert(`Clock In recorded (${getCurrentTimeLabel(now)}). Late clock-in detected: ${formatHours(policy.deductHours)} deducted from Annual Leave (A/L).`);
+      } else {
+        alert(`Clock In recorded (${getCurrentTimeLabel(now)}) — On Time!`);
+      }
     }
 
     function submitClockOut() {
@@ -2962,10 +3078,15 @@
         return;
       }
 
-      openShift.clockOut = getCurrentTimeLabel();
+      const now = new Date();
+      openShift.clockOut = getCurrentTimeLabel(now);
       openShift.earlyOut = false;
       openShift.selfieOut = capturedSelfieDataUrl;
-      openShift.status = 'Completed';
+      if (!openShift.status || openShift.status === 'Working') {
+        openShift.status = Number(openShift.lateDeductHours || 0) > 0
+          ? `Late (-${openShift.lateDeductHours}h A/L)`
+          : 'On Time';
+      }
 
       resetCameraBox();
       saveState();
@@ -2997,8 +3118,9 @@
       const parsedStart = new Date(startDate + 'T00:00:00');
       const safeDate = isNaN(parsedStart.getTime()) ? new Date() : parsedStart;
       const leaveInfo = getLeaveSummary(empId, safeDate.getFullYear());
-      if (days > leaveInfo.remaining) {
-        alert(`Insufficient annual leave balance. Remaining balance: ${leaveInfo.remaining} of ${leaveInfo.quota} days.`);
+      const requestedHours = days * HOURS_PER_DAY;
+      if (requestedHours > leaveInfo.remainingHours) {
+        alert(`Insufficient annual leave balance. Remaining balance: ${formatHours(leaveInfo.remainingHours)} (${formatDaysFromHours(leaveInfo.remainingHours)}) of ${formatHours(leaveInfo.quotaHours)}.`);
         return;
       }
 
@@ -3040,7 +3162,10 @@
       const empId = document.getElementById('ot-employee').value;
       if (!empId) return alert('No staff member selected.');
       const date = document.getElementById('ot-date').value || new Date().toISOString().slice(0, 10);
-      const hours = parseFloat(document.getElementById('ot-hours').value) || 1;
+      const rawHours = parseFloat(document.getElementById('ot-hours').value);
+      const hours = (!isNaN(rawHours) && rawHours >= 0.5) ? rawHours : 0.5;
+      const rateType = document.getElementById('ot-rate-type')?.value || '1.5';
+      const multiplier = getOTMultiplier(rateType);
       const note = document.getElementById('ot-note').value.trim() || '-';
       const parsedDate = new Date(date);
       const safeDate = isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
@@ -3052,6 +3177,8 @@
         year: safeDate.getFullYear(),
         month: safeDate.getMonth() + 1,
         hours,
+        rateType,
+        multiplier,
         note,
         status: 'Pending'
       });
@@ -3654,16 +3781,17 @@
     }
 
     function statusBadge(status) {
-      if (status === 'Approved' || status === 'Completed') {
-        return `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${status}</span>`;
+      const s = String(status || '');
+      if (s === 'Approved' || s === 'Completed' || s === 'On Time') {
+        return `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${s}</span>`;
       }
-      if (status === 'Working') {
-        return `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">${status}</span>`;
+      if (s === 'Working') {
+        return `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">${s}</span>`;
       }
-      if (status === 'Rejected') {
-        return `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">${status}</span>`;
+      if (s === 'Rejected' || s.startsWith('Late')) {
+        return `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">${s}</span>`;
       }
-      return `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">${status}</span>`;
+      return `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">${s}</span>`;
     }
 
     function selfiePairThumb(rec) {
@@ -3674,7 +3802,19 @@
         : `<div title="${label}" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 text-slate-500 flex items-center justify-center text-[10px] font-bold">${label}</div>`;
       return `<div class="flex items-center gap-1.5">${renderBox(inImg, 'IN')}${renderBox(outImg, 'OUT')}</div>`;
     }
+    function updateOTTypeGuide() {
+      const sel = document.getElementById('ot-rate-type');
+      const guide = document.getElementById('ot-type-guide');
+      if (!sel || !guide) return;
 
+      if (sel.value === '1.5_off') {
+        guide.innerHTML = 'Kerja pada <strong class="text-slate-200">Off Day / Hari Cuti Rehat</strong> × kadar <strong class="text-amber-300">1.5×</strong> gaji sejam (min. <strong class="text-emerald-300">30 minit</strong>).';
+      } else if (sel.value === '2.0') {
+        guide.innerHTML = 'Kerja pada <strong class="text-slate-200">Public Holiday / Cuti Umum</strong> × kadar <strong class="text-amber-300">2.0×</strong> gaji sejam (min. <strong class="text-emerald-300">30 minit</strong>).';
+      } else {
+        guide.innerHTML = 'Hari kerja biasa selepas <strong class="text-slate-200">06:00 PM</strong> (minimum <strong class="text-emerald-300">30 minit</strong>) × kadar <strong class="text-amber-300">1.5×</strong> gaji sejam.';
+      }
+    }
     function renderAll() {
       if (state.employees.length > 0 && !state.employees.some(e => e.id === state.activeStaffId)) {
         state.activeStaffId = state.employees[0].id;
@@ -3845,8 +3985,12 @@
 
       renderAnnualSummary();
 
-      document.getElementById('dash-attendance-body').innerHTML = visibleAttendance.map(a => {
+      const renderAttendanceRows = (rows) => rows.map(a => {
         const emp = getEmployee(a.empId);
+        const dedHrs = Number(a.lateDeductHours || 0);
+        const dedNote = dedHrs > 0
+          ? `<span class="block text-[11px] text-rose-300 font-semibold mt-1">A/L Deducted: -${formatHours(dedHrs)}</span>`
+          : '';
         return `
           <tr class="hover:bg-slate-800/40 transition">
             <td class="py-3 px-4 font-semibold text-white">
@@ -3859,65 +4003,50 @@
               </div>
             </td>
             <td class="py-3 px-4">${selfiePairThumb(a)}</td>
-            <td class="py-3 px-4 text-emerald-400 font-semibold">${a.clockIn || '-'}</td>
+            <td class="py-3 px-4 ${dedHrs > 0 ? 'text-rose-400' : 'text-emerald-400'} font-semibold">${a.clockIn || '-'}</td>
             <td class="py-3 px-4 text-slate-300 font-medium">${a.clockOut || '<span class="text-slate-500 italic">On shift</span>'}</td>
-            <td class="py-3 px-4">${statusBadge(a.status)}</td>
+            <td class="py-3 px-4">${statusBadge(a.status)}${dedNote}</td>
           </tr>
         `;
       }).join('') || `<tr><td colspan="5" class="py-6 text-center text-slate-500 text-xs">No attendance records yet.</td></tr>`;
 
-      document.getElementById('attendance-table-body').innerHTML = visibleAttendance.map(a => {
-        const emp = getEmployee(a.empId);
-        return `
-          <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-3 px-4 font-semibold text-white">
-              <div class="flex items-center gap-2.5">
-                ${renderAvatarHTML(emp.photo, emp.name, 'w-8 h-8', 'sky')}
-                <div>
-                  <span>${emp.name}</span>
-                  <span class="block text-[11px] font-normal text-slate-400">${a.date || ''}</span>
-                </div>
-              </div>
-            </td>
-            <td class="py-3 px-4">${selfiePairThumb(a)}</td>
-            <td class="py-3 px-4 text-emerald-400 font-semibold">${a.clockIn || '-'}</td>
-            <td class="py-3 px-4 text-slate-300 font-medium">${a.clockOut || '<span class="text-slate-500 italic">On shift</span>'}</td>
-            <td class="py-3 px-4">${statusBadge(a.status)}</td>
-          </tr>
-        `;
-      }).join('') || `<tr><td colspan="5" class="py-6 text-center text-slate-500 text-xs">No attendance records yet.</td></tr>`;
+      document.getElementById('dash-attendance-body').innerHTML = renderAttendanceRows(visibleAttendance);
+      document.getElementById('attendance-table-body').innerHTML = renderAttendanceRows(visibleAttendance);
 
       const currentYear = new Date().getFullYear();
-     document.getElementById('leave-table-body').innerHTML = visibleLeaves.map(l => {
-  const emp = getEmployee(l.empId);
-  const bal = getLeaveSummary(l.empId, extractYearMonth(l, 'date').year || currentYear);
-  const canApproveLeave = isAdminUnlocked && perms.canManageLeaves && l.status === 'Pending';
-  const actions = canApproveLeave
-    ? `<div class="inline-flex flex-col sm:flex-row gap-1 justify-end">
-         <button onclick="decideLeave('${l.id}','Approved')" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">Approve</button>
-         <button onclick="decideLeave('${l.id}','Rejected')" class="px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold">Reject</button>
-       </div>`
-    : `<span class="text-[11px] text-slate-400 font-semibold whitespace-nowrap">${bal.remaining}/${bal.quota}d left</span>`;
+      document.getElementById('leave-table-body').innerHTML = visibleLeaves.map(l => {
+        const emp = getEmployee(l.empId);
+        const bal = getLeaveSummary(l.empId, extractYearMonth(l, 'date').year || currentYear);
+        const canApproveLeave = isAdminUnlocked && perms.canManageLeaves && l.status === 'Pending';
+        const leaveHrs = Number(l.days || 0) * HOURS_PER_DAY;
+        const actions = canApproveLeave
+          ? `<div class="inline-flex flex-col sm:flex-row gap-1 justify-end">
+               <button onclick="decideLeave('${l.id}','Approved')" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">Approve</button>
+               <button onclick="decideLeave('${l.id}','Rejected')" class="px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold">Reject</button>
+             </div>`
+          : `<span class="text-[11px] text-slate-400 font-semibold whitespace-nowrap">${formatHours(bal.remainingHours)}/${formatHours(bal.quotaHours)} left</span>`;
 
-  return `
-    <tr class="hover:bg-slate-800/40 transition">
-      <td class="py-3 px-4 font-semibold text-white">
-        <div class="flex items-center gap-2.5">
-          ${renderAvatarHTML(emp.photo, emp.name, 'w-8 h-8', 'sky')}
-          <span>${emp.name}</span>
-        </div>
-      </td>
-      <td class="py-3 px-4 text-slate-200 font-semibold whitespace-nowrap">${l.days}d</td>
-      <td class="py-3 px-4 text-slate-300 text-xs whitespace-nowrap">${formatLeaveDateRange(l)}</td>
-      <td class="py-3 px-4 text-slate-300">${l.reason}</td>
-      <td class="py-3 px-4 whitespace-nowrap">${statusBadge(l.status)}</td>
-      <td class="py-3 px-4 text-right">${actions}</td>
-    </tr>
-  `;
-}).join('') || `<tr><td colspan="6" class="py-6 text-center text-slate-500 text-xs">No leave requests.</td></tr>`;
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3 px-4 font-semibold text-white">
+              <div class="flex items-center gap-2.5">
+                ${renderAvatarHTML(emp.photo, emp.name, 'w-8 h-8', 'sky')}
+                <span>${emp.name}</span>
+              </div>
+            </td>
+            <td class="py-3 px-4 text-slate-200 font-semibold whitespace-nowrap">${l.days}d <span class="text-[11px] text-slate-400 font-normal">(${formatHours(leaveHrs)})</span></td>
+            <td class="py-3 px-4 text-slate-300 text-xs whitespace-nowrap">${formatLeaveDateRange(l)}</td>
+            <td class="py-3 px-4 text-slate-300">${l.reason}</td>
+            <td class="py-3 px-4 whitespace-nowrap">${statusBadge(l.status)}</td>
+            <td class="py-3 px-4 text-right">${actions}</td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="6" class="py-6 text-center text-slate-500 text-xs">No leave requests.</td></tr>`;
+
       document.getElementById('ot-table-body').innerHTML = visibleOTs.map(o => {
         const emp = getEmployee(o.empId);
-        const estPay = calculateOTPay(emp, o.hours);
+        const mult = getOTMultiplier(o);
+        const estPay = calculateOTPay(emp, o.hours, o);
         const canApproveOT = isAdminUnlocked && perms.canManageOT && o.status === 'Pending';
         const actions = canApproveOT
           ? `<button onclick="decideOT('${o.id}','Approved')" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold mr-1">Approve</button>
@@ -3930,11 +4059,11 @@
                 ${renderAvatarHTML(emp.photo, emp.name, 'w-8 h-8', 'sky')}
                 <div>
                   <span>${emp.name}</span>
-                  <span class="block text-[11px] text-slate-400">${o.date}</span>
+                  <span class="block text-[11px] text-slate-400">${o.date}${o.note && o.note !== '-' ? ' • ' + o.note : ''}</span>
                 </div>
               </div>
             </td>
-            <td class="py-3 px-4 text-slate-200">${o.hours}h</td>
+            <td class="py-3 px-4 text-slate-200">${formatHours(o.hours)} <span class="text-[11px] text-amber-300 font-semibold">(${mult.toFixed(1)}x)</span></td>
             <td class="py-3 px-4 font-semibold text-white">${formatRM(estPay)}</td>
             <td class="py-3 px-4">${statusBadge(o.status)}</td>
             <td class="py-3 px-4 text-right">${actions}</td>
@@ -4072,7 +4201,11 @@
                 </button>
               </div>
             </td>
-            <td class="py-3 px-4"><span class="text-xs font-bold text-sky-300">${leaveBal.remaining}d</span> <span class="text-[11px] text-slate-400">/ ${leaveBal.quota}d</span></td>
+            <td class="py-3 px-4">
+              <span class="text-xs font-bold text-sky-300">${formatHours(leaveBal.remainingHours)}</span>
+              <span class="text-[11px] text-slate-400"> / ${formatHours(leaveBal.quotaHours)}</span>
+              <span class="block text-[10px] text-slate-500">${formatDaysFromHours(leaveBal.remainingHours)} left</span>
+            </td>
             <td class="py-3 px-4 text-slate-200">${formatRM(p.basic + p.totalAllowances)} <span class="block text-[11px] text-slate-400">KWSP: ${formatRM(p.kwspDeduction)}</span></td>
             <td class="py-3 px-4 text-right whitespace-nowrap">
               <button onclick="startEditEmployee('${emp.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold mr-1">
@@ -4141,6 +4274,7 @@
       if (claimPicker && !claimPicker.value) claimPicker.value = currentMonth;
       if (claimDatePicker && !claimDatePicker.value) claimDatePicker.value = new Date().toISOString().slice(0, 10);
       initLeaveDateInputs();
+      updateOTTypeGuide();
       const itemsContainer = document.getElementById('claim-items-container');
       if (itemsContainer && itemsContainer.querySelectorAll('.claim-item-row').length === 0) {
         addClaimItemRow('', '');
