@@ -1761,6 +1761,7 @@
 
       return { overview: 0, leaveAndOt: 0, claims: 0 };
     }
+
     function applyNotificationBadges(scopedEmpIds) {
       const badges = getBadgeCountsForCurrentUser(scopedEmpIds);
       const perms = isAdminUnlocked ? getAdminPermissions(getActiveAdmin()) : null;
@@ -2156,9 +2157,15 @@
       const filteredAtt = state.attendance.filter(a => matchesFilter(a, 'date'));
       const filteredLeaves = state.leaves.filter(l => l.status === 'Approved' && matchesFilter(l, 'date'));
       const filteredOTs = state.ots.filter(o => o.status === 'Approved' && matchesFilter(o, 'date'));
+      const exportRoster = isCurrentUserBoss()
+        ? [
+            ...state.employees.map(e => ({ ...e, _isAdmin: false })),
+            ...state.admins.filter(a => a.id !== BOSS_ID && SUBADMIN_IDS.has(a.id)).map(adm => ({ ...adm, role: adm.role || 'Admin', _isAdmin: true }))
+          ]
+        : state.employees;
       const targetEmps = selectedStaff === 'all'
-        ? state.employees
-        : state.employees.filter(e => e.id === selectedStaff);
+        ? exportRoster
+        : exportRoster.filter(e => e.id === selectedStaff);
 
       const rows = [
         ['Year', 'Month Filter', 'Staff Name', 'Role', 'Attendance Logs', 'Late Clock-Ins', 'Late A/L Deducted (Hours)', 'Approved Leave (Hours)', 'Remaining A/L Balance (Hours)', 'Remaining A/L Balance (Days)', 'Approved OT (Hours)']
@@ -2402,6 +2409,21 @@
       return false;
     }
 
+    function getAnnualRosterForActiveUser(scopedEmps) {
+      const baseList = scopedEmps.map(e => ({ ...e, _isAdmin: false }));
+      if (!isCurrentUserBoss()) return baseList;
+      const subAdmins = state.admins
+        .filter(a => a.id !== BOSS_ID && SUBADMIN_IDS.has(a.id))
+        .map(adm => ({
+          id: adm.id,
+          name: adm.name,
+          role: adm.role || 'Admin',
+          photo: adm.photo || '',
+          _isAdmin: true
+        }));
+      return [...baseList, ...subAdmins];
+    }
+
     function populateAnnualFilters() {
       const yearSelect = document.getElementById('annual-year-select');
       const monthSelect = document.getElementById('annual-month-select');
@@ -2419,17 +2441,18 @@
       }
 
       const scopedEmps = getScopedEmployeesForActiveUser();
-      const scopedIds = new Set(scopedEmps.map(e => e.id));
+      const roster = getAnnualRosterForActiveUser(scopedEmps);
+      const rosterIds = new Set(roster.map(e => e.id));
 
-      state.attendance.filter(a => scopedIds.has(a.empId)).forEach(a => {
+      state.attendance.filter(a => rosterIds.has(a.empId)).forEach(a => {
         const ym = extractYearMonth(a, 'date');
         if (isAllowedAnnualPeriod(ym.year, ym.month)) yearsSet.add(ym.year);
       });
-      state.leaves.filter(l => scopedIds.has(l.empId)).forEach(l => {
+      state.leaves.filter(l => rosterIds.has(l.empId)).forEach(l => {
         const ym = extractYearMonth(l, 'date');
         if (isAllowedAnnualPeriod(ym.year, ym.month)) yearsSet.add(ym.year);
       });
-      state.ots.filter(o => scopedIds.has(o.empId)).forEach(o => {
+      state.ots.filter(o => rosterIds.has(o.empId)).forEach(o => {
         const ym = extractYearMonth(o, 'date');
         if (isAllowedAnnualPeriod(ym.year, ym.month)) yearsSet.add(ym.year);
       });
@@ -2471,8 +2494,8 @@
       const prevStaff = staffSelect.value || 'all';
       staffSelect.innerHTML =
         `<option value="all">All Assigned Staff</option>` +
-        scopedEmps.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
-      const validStaffVals = ['all', ...scopedEmps.map(e => e.id)];
+        roster.map(e => `<option value="${e.id}">${e.name}${e._isAdmin ? ' (Admin)' : ''}</option>`).join('');
+      const validStaffVals = ['all', ...roster.map(e => e.id)];
       staffSelect.value = validStaffVals.includes(prevStaff) ? prevStaff : 'all';
     }
 
@@ -2489,10 +2512,11 @@
       const selectedStaff = staffSelect.value || 'all';
 
       const scopedEmps = getScopedEmployeesForActiveUser();
-      const scopedIds = new Set(scopedEmps.map(e => e.id));
+      const roster = getAnnualRosterForActiveUser(scopedEmps);
+      const rosterIds = new Set(roster.map(e => e.id));
 
       const matchesFilter = (rec, dateField = 'date') => {
-        if (!scopedIds.has(rec.empId)) return false;
+        if (!rosterIds.has(rec.empId)) return false;
         const ym = extractYearMonth(rec, dateField);
         if (!isAllowedAnnualPeriod(ym.year, ym.month)) return false;
         if (ym.year !== selectedYear) return false;
@@ -2518,8 +2542,8 @@
       document.getElementById('annual-kpi-ot').textContent = formatHours(totalOtHours);
 
       const targetEmps = selectedStaff === 'all'
-        ? scopedEmps
-        : scopedEmps.filter(e => e.id === selectedStaff);
+        ? roster
+        : roster.filter(e => e.id === selectedStaff);
 
       tbody.innerHTML = targetEmps.map(emp => {
         const empAtt = filteredAtt.filter(a => a.empId === emp.id);
@@ -2533,14 +2557,17 @@
           .filter(o => o.empId === emp.id)
           .reduce((sum, o) => sum + Number(o.hours || 0), 0);
         const balInfo = getLeaveSummary(emp.id, selectedYear);
+        const adminBadge = emp._isAdmin
+          ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold">Admin</span>`
+          : '';
 
         return `
           <tr class="hover:bg-slate-800/40 transition">
             <td class="py-3 px-4 font-semibold text-white">
               <div class="flex items-center gap-2.5">
-                ${renderAvatarHTML(emp.photo, emp.name, 'w-8 h-8', 'sky')}
+                ${renderAvatarHTML(emp.photo, emp.name, 'w-8 h-8', emp._isAdmin ? 'amber' : 'sky')}
                 <div>
-                  <span>${emp.name}</span>
+                  <span>${emp.name}</span>${adminBadge}
                   <span class="block text-[11px] font-normal text-slate-400">${emp.role}</span>
                 </div>
               </div>
@@ -4095,12 +4122,17 @@
         });
       }
 
+      const bossSubAdmins = boss
+        ? state.admins.filter(a => a.id !== BOSS_ID && SUBADMIN_IDS.has(a.id))
+        : [];
       const uniqueTodayStaffCount = new Set(todayAttendance.map(a => a.empId)).size;
-      const teamTotal = visibleEmployees.length;
+      const teamTotal = visibleEmployees.length + bossSubAdmins.length;
 
       document.getElementById('kpi-staff-label').textContent = (isAdminUnlocked && !perms.viewAllStaff) ? 'Assigned Team' : 'Total Staff';
-      document.getElementById('kpi-staff-sub').textContent = (isAdminUnlocked && !perms.viewAllStaff) ? 'Staff assigned under you' : 'Active team members';
-      document.getElementById('kpi-staff-count').textContent = visibleEmployees.length;
+      document.getElementById('kpi-staff-sub').textContent = boss
+        ? 'Active staff + 2 admins'
+        : ((isAdminUnlocked && !perms.viewAllStaff) ? 'Staff assigned under you' : 'Active team members');
+      document.getElementById('kpi-staff-count').textContent = teamTotal;
       document.getElementById('kpi-present-count').textContent = teamTotal > 0 ? `${uniqueTodayStaffCount} / ${teamTotal}` : `${uniqueTodayStaffCount}`;
       const kpiPresentSub = document.getElementById('kpi-present-sub');
       if (kpiPresentSub) {
