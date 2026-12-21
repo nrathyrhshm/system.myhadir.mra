@@ -17,29 +17,6 @@
       html.ot-disabled [data-ot-control] {
       display: none !important;
     }
-
-    @media print {
-      body.printing-attendance-slip > *:not(#att-monthly-slip-modal) {
-        display: none !important;
-      }
-      body.printing-attendance-slip #att-monthly-slip-modal {
-        position: fixed !important;
-        inset: 0 !important;
-        background: #ffffff !important;
-        padding: 0 !important;
-        display: block !important;
-      }
-      body.printing-attendance-slip #att-monthly-slip-card {
-        background: #ffffff !important;
-        color: #0f172a !important;
-        border: 1px solid #cbd5e1 !important;
-        box-shadow: none !important;
-        max-width: 100% !important;
-        width: 100% !important;
-        border-radius: 12px !important;
-        padding: 16px 20px !important;
-      }
-    }
         @media print {
       body.printing-attendance-slip * {
         visibility: hidden !important;
@@ -82,8 +59,6 @@
         border-color: #cbd5e1 !important;
       }
     }
-
-
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
     * {
@@ -2011,6 +1986,8 @@
       merged.leaves = Array.isArray(merged.leaves) ? merged.leaves : [];
       merged.ots = Array.isArray(merged.ots) ? merged.ots : [];
       merged.claims = Array.isArray(merged.claims) ? merged.claims : [];
+      merged.claims = Array.isArray(merged.claims) ? merged.claims : [];
+      merged.otEnabled = typeof candidate.otEnabled === 'boolean' ? candidate.otEnabled : false;
       return merged;
     }
 
@@ -4808,22 +4785,25 @@
     } catch (e) {}
     return typeof FEATURE_OT_ENABLED === 'boolean' ? FEATURE_OT_ENABLED : false;
   }
-
-  function ensureBossOtToggleButton() {
+    function ensureBossOtToggleButton() {
     const sidebarFooter = document.querySelector('#app-sidebar .p-4.border-t');
-    if (!sidebarFooter || document.getElementById('boss-ot-toggle-btn')) return;
-
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'boss-ot-toggle-btn';
-    btn.className = 'boss-only-nav hidden w-full py-2 px-3 rounded-xl text-xs font-semibold border transition flex items-center justify-center gap-2';
-    btn.onclick = toggleBossOtModule;
-
+    if (!sidebarFooter) return;
+    let btn = document.getElementById('boss-ot-toggle-btn');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'boss-ot-toggle-btn';
+      btn.onclick = toggleBossOtModule;
+    }
     const backupBtn = sidebarFooter.querySelector('button[onclick="backupSystemData()"]');
-    if (backupBtn) sidebarFooter.insertBefore(btn, backupBtn);
-    else sidebarFooter.prepend(btn);
+    if (backupBtn && btn.nextElementSibling !== backupBtn) {
+      sidebarFooter.insertBefore(btn, backupBtn);
+    } else if (!backupBtn && btn.parentElement !== sidebarFooter) {
+      sidebarFooter.prepend(btn);
+    }
   }
-
+Footer.prepend(btn);
+  }
   function syncBossOtToggleUI() {
     ensureBossOtToggleButton();
     const enabled = getEffectiveOtEnabled();
