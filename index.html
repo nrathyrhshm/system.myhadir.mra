@@ -13,6 +13,34 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
+      html.ot-disabled #ot-section-row,
+      html.ot-disabled [data-ot-control] {
+      display: none !important;
+    }
+
+    @media print {
+      body.printing-attendance-slip > *:not(#att-monthly-slip-modal) {
+        display: none !important;
+      }
+      body.printing-attendance-slip #att-monthly-slip-modal {
+        position: fixed !important;
+        inset: 0 !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      body.printing-attendance-slip #att-monthly-slip-card {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        border-radius: 12px !important;
+        padding: 16px 20px !important;
+      }
+    }
+
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
     * {
@@ -1230,6 +1258,28 @@
       </div>
       <div class="rounded-2xl bg-slate-950 border border-slate-800 p-2 flex items-center justify-center">
         <img id="receipt-lightbox-img" alt="Receipt Full View" class="max-h-[70vh] w-auto object-contain rounded-xl" />
+      </div>
+    </div>
+  </div>
+    <!-- Monthly Attendance Slip Modal (Print per Person) -->
+  <div id="att-monthly-slip-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="att-monthly-slip-card" class="glass-panel rounded-3xl max-w-2xl w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-3">
+          <div class="bg-white rounded-xl px-2.5 py-1.5 border border-slate-200 flex items-center justify-center flex-shrink-0">
+            <img src="logo.jpeg" alt="MRA Pro Team Logo" class="mra-brand-logo h-9 w-auto object-contain" onerror="handleLogoError(this)" />
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-white">Monthly Attendance Slip</h3>
+            <p class="text-[11px] text-slate-400">MRA Pro Team • Individual Monthly Record</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAttendanceMonthlySlip()" class="no-print text-slate-400 hover:text-white text-sm"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="att-monthly-slip-content" class="space-y-3 text-xs"></div>
+      <div class="no-print flex justify-end gap-2 pt-2">
+        <button type="button" onclick="printAttendanceMonthlySlip()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold"><i class="fa-solid fa-print mr-1"></i> Print Slip</button>
+        <button type="button" onclick="closeAttendanceMonthlySlip()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">Close</button>
       </div>
     </div>
   </div>
@@ -4505,6 +4555,196 @@
       });
     });
   }
+    // ==================== MY HADIR: OT FLAG & MONTHLY ATTENDANCE SLIP ====================
+  const FEATURE_OT_ENABLED = false; // Tukar ke true bila bos nak buka balik OT
+
+  function applyOtFeatureFlag() {
+    document.documentElement.classList.toggle('ot-disabled', !FEATURE_OT_ENABLED);
+
+    const leaveLabel = document.getElementById('nav-leave-label');
+    if (leaveLabel) {
+      leaveLabel.textContent = isAdminUnlocked ? 'Approve Leave' : 'Apply Leave';
+    }
+    const mnavLeaveLabel = document.getElementById('mnav-leave-label');
+    if (mnavLeaveLabel) {
+      mnavLeaveLabel.textContent = 'Leave';
+    }
+    const otCard = document.getElementById('ot-section-row');
+    if (otCard) {
+      otCard.classList.toggle('hidden', !FEATURE_OT_ENABLED);
+    }
+  }
+
+  const _origSubmitOT = typeof submitOT === 'function' ? submitOT : null;
+  window.submitOT = function () {
+    if (!FEATURE_OT_ENABLED) {
+      alert('Overtime (OT) is temporarily disabled.');
+      return;
+    }
+    if (_origSubmitOT) return _origSubmitOT.apply(this, arguments);
+  };
+
+  const _origDecideOT = typeof decideOT === 'function' ? decideOT : null;
+  window.decideOT = function () {
+    if (!FEATURE_OT_ENABLED) {
+      alert('Overtime (OT) is temporarily disabled.');
+      return;
+    }
+    if (_origDecideOT) return _origDecideOT.apply(this, arguments);
+  };
+
+  function getAttendanceMonthKeyFromRec(rec) {
+    const ym = extractYearMonth(rec, 'date');
+    if (!ym.year || !ym.month) return '';
+    return `${ym.year}-${String(ym.month).padStart(2, '0')}`;
+  }
+
+  function ensureAttendanceSlipControls() {
+    // 1) Untuk Admin/Boss: tambah butang Print Slip di bar Annual Attendance
+    const annualFilters = document.getElementById('annual-staff-select')?.parentElement;
+    if (annualFilters && !document.getElementById('annual-print-slip-btn')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'annual-print-slip-btn';
+      btn.className = 'px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-xs font-bold transition';
+      btn.innerHTML = '<i class="fa-solid fa-print mr-1"></i> Print Slip';
+      btn.onclick = openAdminSelectedAttendanceSlip;
+      annualFilters.appendChild(btn);
+    }
+
+    // 2) Untuk Staf: tambah bulan + butang Print Slip di header My Attendance Log
+    const staffScopeBtn = document.getElementById('toggle-staff-att-scope-btn');
+    const staffHeaderBar = staffScopeBtn?.parentElement;
+    if (staffHeaderBar && !document.getElementById('staff-slip-month-picker')) {
+      const monthInp = document.createElement('input');
+      monthInp.type = 'month';
+      monthInp.id = 'staff-slip-month-picker';
+      monthInp.value = getCurrentMonthKey();
+      monthInp.className = 'dark-input rounded-xl px-2.5 py-1.5 text-xs font-bold';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'staff-print-slip-btn';
+      btn.className = 'px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-xs font-bold transition';
+      btn.innerHTML = '<i class="fa-solid fa-print mr-1"></i> My Slip';
+      btn.onclick = openStaffOwnAttendanceSlip;
+
+      staffHeaderBar.prepend(btn);
+      staffHeaderBar.prepend(monthInp);
+    }
+  }
+
+  function openAdminSelectedAttendanceSlip() {
+    const staffSel = document.getElementById('annual-staff-select');
+    const yearSel = document.getElementById('annual-year-select');
+    const monthSel = document.getElementById('annual-month-select');
+
+    const selectedActorId = staffSel?.value || 'all';
+    if (selectedActorId === 'all') {
+      alert('Sila pilih seorang staf (atau admin) di dropdown "All Assigned Staff" dahulu.');
+      return;
+    }
+
+    const yearVal = yearSel?.value || String(new Date().getFullYear());
+    const monthVal = monthSel?.value || 'all';
+    const monthKey = monthVal === 'all'
+      ? `${yearVal}-${String(new Date().getMonth() + 1).padStart(2, '0')}`
+      : `${yearVal}-${String(monthVal).padStart(2, '0')}`;
+
+    renderAttendanceMonthlySlip(selectedActorId, monthKey);
+  }
+
+  function openStaffOwnAttendanceSlip() {
+    const actorId = getActiveClockActorId();
+    if (!actorId) return alert('Tiada rekod pengguna aktif.');
+    const monthKey = document.getElementById('staff-slip-month-picker')?.value || getCurrentMonthKey();
+    renderAttendanceMonthlySlip(actorId, monthKey);
+  }
+
+  function renderAttendanceMonthlySlip(actorId, monthKey) {
+    const profile = getClockActorProfile(actorId);
+    const records = state.attendance
+      .filter(a => a.empId === actorId && getAttendanceMonthKeyFromRec(a) === monthKey)
+      .slice()
+      .reverse();
+
+    const totalLogs = records.length;
+    const lateCount = records.filter(a => Number(a.lateDeductHours || 0) > 0 || a.lateIn).length;
+    const totalDedHrs = records.reduce((sum, a) => sum + Number(a.lateDeductHours || 0), 0);
+
+    const rowsHtml = records.length
+      ? records.map(r => `
+          <tr class="border-b border-slate-800/70">
+            <td class="py-2 px-3 text-slate-200">${r.date || '-'}</td>
+            <td class="py-2 px-3 text-emerald-300 font-semibold">${r.clockIn || '-'}</td>
+            <td class="py-2 px-3 text-slate-300">${r.clockOut || '-'}</td>
+            <td class="py-2 px-3 text-rose-300 font-semibold">${Number(r.lateDeductHours || 0) > 0 ? '-' + formatHours(r.lateDeductHours) : '0h'}</td>
+            <td class="py-2 px-3 text-slate-200">${r.status || '-'}</td>
+          </tr>
+        `).join('')
+      : `<tr><td colspan="5" class="py-5 text-center text-slate-400">Tiada rekod kehadiran untuk ${formatMonthKeyLabel(monthKey)}.</td></tr>`;
+
+    document.getElementById('att-monthly-slip-content').innerHTML = `
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-900/80 rounded-xl p-3 border border-slate-800">
+        <div><span class="text-slate-400">Nama:</span> <strong class="text-white">${profile.name}</strong></div>
+        <div><span class="text-slate-400">Jawatan:</span> <strong class="text-white">${profile.role}</strong></div>
+        <div><span class="text-slate-400">Bulan:</span> <strong class="text-emerald-300">${formatMonthKeyLabel(monthKey)}</strong></div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-2.5">
+          <p class="text-[10px] text-slate-400 uppercase">Total Logs</p>
+          <p class="text-base font-extrabold text-white">${totalLogs}</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-2.5">
+          <p class="text-[10px] text-slate-400 uppercase">Late Clock-Ins</p>
+          <p class="text-base font-extrabold text-orange-400">${lateCount}</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-2.5">
+          <p class="text-[10px] text-slate-400 uppercase">A/L Deducted</p>
+          <p class="text-base font-extrabold text-rose-400">${totalDedHrs > 0 ? '-' + formatHours(totalDedHrs) : '0h'}</p>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-800">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-900/90 text-[10px] uppercase text-slate-400 border-b border-slate-800">
+              <th class="py-2 px-3">Date</th>
+              <th class="py-2 px-3">Clock In</th>
+              <th class="py-2 px-3">Clock Out</th>
+              <th class="py-2 px-3">A/L Ded.</th>
+              <th class="py-2 px-3">Status</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    `;
+
+    document.getElementById('att-monthly-slip-modal').classList.remove('hidden');
+  }
+
+  function closeAttendanceMonthlySlip() {
+    document.body.classList.remove('printing-attendance-slip');
+    document.getElementById('att-monthly-slip-modal').classList.add('hidden');
+  }
+
+  function printAttendanceMonthlySlip() {
+    document.body.classList.add('printing-attendance-slip');
+    window.print();
+    setTimeout(() => document.body.classList.remove('printing-attendance-slip'), 400);
+  }
+
+  const _origRenderAll = typeof renderAll === 'function' ? renderAll : null;
+  window.renderAll = function () {
+    if (_origRenderAll) _origRenderAll.apply(this, arguments);
+    ensureAttendanceSlipControls();
+    applyOtFeatureFlag();
+  };
+
+  ensureAttendanceSlipControls();
+  applyOtFeatureFlag();
   </script>
 </body>
 </html>

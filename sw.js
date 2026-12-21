@@ -1,4 +1,4 @@
-const CACHE_NAME = 'my-hadir-mra-v1';
+const CACHE_NAME = 'my-hadir-mra-v2';
 const STATIC_ASSETS = [
   './',
   './index.html',
