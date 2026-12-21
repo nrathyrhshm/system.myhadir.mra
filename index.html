@@ -40,6 +40,49 @@
         padding: 16px 20px !important;
       }
     }
+        @media print {
+      body.printing-attendance-slip * {
+        visibility: hidden !important;
+      }
+      body.printing-attendance-slip > *:not(#att-monthly-slip-modal) {
+        display: none !important;
+      }
+      body.printing-attendance-slip #att-monthly-slip-modal,
+      body.printing-attendance-slip #att-monthly-slip-modal * {
+        visibility: visible !important;
+      }
+      body.printing-attendance-slip #att-monthly-slip-modal {
+        position: fixed !important;
+        inset: 0 !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      body.printing-attendance-slip #att-monthly-slip-card {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        border-radius: 12px !important;
+        padding: 16px 20px !important;
+      }
+      body.printing-attendance-slip #att-monthly-slip-card .text-white,
+      body.printing-attendance-slip #att-monthly-slip-card .text-slate-200,
+      body.printing-attendance-slip #att-monthly-slip-card .text-slate-300 {
+        color: #0f172a !important;
+      }
+      body.printing-attendance-slip #att-monthly-slip-card .text-slate-400 {
+        color: #475569 !important;
+      }
+      body.printing-attendance-slip #att-monthly-slip-card .bg-slate-900\/80,
+      body.printing-attendance-slip #att-monthly-slip-card .bg-slate-950\/70 {
+        background: #f8fafc !important;
+        border-color: #cbd5e1 !important;
+      }
+    }
+
 
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
@@ -4730,11 +4773,17 @@
     document.getElementById('att-monthly-slip-modal').classList.add('hidden');
   }
 
-  function printAttendanceMonthlySlip() {
+    function printAttendanceMonthlySlip() {
     document.body.classList.add('printing-attendance-slip');
+    const cleanup = () => {
+      document.body.classList.remove('printing-attendance-slip');
+      window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
     window.print();
-    setTimeout(() => document.body.classList.remove('printing-attendance-slip'), 400);
+    setTimeout(cleanup, 1500);
   }
+
 
   const _origRenderAll = typeof renderAll === 'function' ? renderAll : null;
   window.renderAll = function () {
@@ -4745,6 +4794,114 @@
 
   ensureAttendanceSlipControls();
   applyOtFeatureFlag();
+    // ==================== BOSS OT TOGGLE BUTTON (CLOUD SYNCED) ====================
+  const OT_TOGGLE_STORAGE_KEY = 'my_hadir_boss_ot_enabled_v1';
+
+  function getEffectiveOtEnabled() {
+    if (window.state && typeof window.state.otEnabled === 'boolean') {
+      return window.state.otEnabled;
+    }
+    try {
+      const saved = localStorage.getItem(OT_TOGGLE_STORAGE_KEY);
+      if (saved === 'true') return true;
+      if (saved === 'false') return false;
+    } catch (e) {}
+    return typeof FEATURE_OT_ENABLED === 'boolean' ? FEATURE_OT_ENABLED : false;
+  }
+
+  function ensureBossOtToggleButton() {
+    const sidebarFooter = document.querySelector('#app-sidebar .p-4.border-t');
+    if (!sidebarFooter || document.getElementById('boss-ot-toggle-btn')) return;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'boss-ot-toggle-btn';
+    btn.className = 'boss-only-nav hidden w-full py-2 px-3 rounded-xl text-xs font-semibold border transition flex items-center justify-center gap-2';
+    btn.onclick = toggleBossOtModule;
+
+    const backupBtn = sidebarFooter.querySelector('button[onclick="backupSystemData()"]');
+    if (backupBtn) sidebarFooter.insertBefore(btn, backupBtn);
+    else sidebarFooter.prepend(btn);
+  }
+
+  function syncBossOtToggleUI() {
+    ensureBossOtToggleButton();
+    const enabled = getEffectiveOtEnabled();
+    const btn = document.getElementById('boss-ot-toggle-btn');
+
+    document.documentElement.classList.toggle('ot-disabled', !enabled);
+
+    const leaveLabel = document.getElementById('nav-leave-label');
+    if (leaveLabel) {
+      leaveLabel.textContent = isAdminUnlocked
+        ? (enabled ? 'Approve Leave & OT' : 'Approve Leave')
+        : (enabled ? 'Leave & OT' : 'Apply Leave');
+    }
+
+    const mnavLeaveLabel = document.getElementById('mnav-leave-label');
+    if (mnavLeaveLabel) {
+      mnavLeaveLabel.textContent = enabled ? 'Leave/OT' : 'Leave';
+    }
+
+    const otCard = document.getElementById('ot-section-row');
+    if (otCard) {
+      otCard.classList.toggle('hidden', !enabled);
+    }
+
+    if (btn) {
+      const isBoss = typeof isCurrentUserBoss === 'function' && isCurrentUserBoss();
+      btn.classList.toggle('hidden', !isBoss);
+      btn.innerHTML = enabled
+        ? '<i class="fa-solid fa-toggle-on text-emerald-400"></i> OT Module: ON'
+        : '<i class="fa-solid fa-toggle-off text-amber-400"></i> OT Module: OFF';
+      btn.className = enabled
+        ? 'boss-only-nav w-full py-2 px-3 rounded-xl text-xs font-semibold text-emerald-300 hover:text-emerald-200 hover:bg-emerald-950/40 border border-emerald-500/30 transition flex items-center justify-center gap-2'
+        : 'boss-only-nav w-full py-2 px-3 rounded-xl text-xs font-semibold text-amber-300 hover:text-amber-200 hover:bg-amber-950/40 border border-amber-500/30 transition flex items-center justify-center gap-2';
+    }
+  }
+
+  function toggleBossOtModule() {
+    if (typeof isCurrentUserBoss !== 'function' || !isCurrentUserBoss()) {
+      alert('Hanya Boss boleh tukar status modul OT.');
+      return;
+    }
+    const nextState = !getEffectiveOtEnabled();
+    if (window.state) {
+      window.state.otEnabled = nextState;
+    }
+    try {
+      localStorage.setItem(OT_TOGGLE_STORAGE_KEY, String(nextState));
+    } catch (e) {}
+
+    if (typeof saveState === 'function') {
+      saveState();
+    }
+    syncBossOtToggleUI();
+  }
+
+  window.submitOT = function () {
+    if (!getEffectiveOtEnabled()) {
+      alert('Overtime (OT) buat masa ini ditutup oleh Boss.');
+      return;
+    }
+    if (typeof _origSubmitOT === 'function') return _origSubmitOT.apply(this, arguments);
+  };
+
+  window.decideOT = function () {
+    if (!getEffectiveOtEnabled()) {
+      alert('Overtime (OT) buat masa ini ditutup oleh Boss.');
+      return;
+    }
+    if (typeof _origDecideOT === 'function') return _origDecideOT.apply(this, arguments);
+  };
+
+  const _origRenderAllWithToggle = window.renderAll;
+  window.renderAll = function () {
+    if (_origRenderAllWithToggle) _origRenderAllWithToggle.apply(this, arguments);
+    syncBossOtToggleUI();
+  };
+
+  syncBossOtToggleUI();
   </script>
 </body>
 </html>
