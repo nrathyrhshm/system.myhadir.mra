@@ -284,7 +284,13 @@
             <div class="lg:col-span-7 glass-panel rounded-2xl overflow-hidden">
               <div class="px-6 py-4 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
                 <h3 class="font-bold text-white text-base">My Attendance Log</h3>
-                <button type="button" id="toggle-staff-att-scope-btn" onclick="toggleAttendanceLogScope()" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-bold">Today Only (Click for All)</button>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" id="toggle-staff-att-scope-btn" onclick="toggleAttendanceLogScope()" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-bold">Today Only (Click for All)</button>
+                  <input type="month" id="att-month-picker" onchange="renderAll()" class="dark-input rounded-xl px-2.5 py-1.5 text-xs font-bold" />
+                  <button type="button" onclick="openAttendanceMonthlySlip()" class="px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30 text-xs font-bold">
+                    <i class="fa-solid fa-print mr-1"></i>Print Month
+                  </button>
+                </div>
               </div>
               <div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="bg-slate-900/80 text-[11px] font-bold text-slate-400 border-b border-slate-800/80"><th class="py-3 px-4">Staff</th><th class="py-3 px-4">Selfie</th><th class="py-3 px-4">Clock In</th><th class="py-3 px-4">Clock Out</th><th class="py-3 px-4">Status</th></tr></thead><tbody id="attendance-table-body" class="divide-y divide-slate-800/60 text-sm"></tbody></table></div>
             </div>
@@ -565,6 +571,7 @@
     const STORAGE_KEY = 'my_hadir_mra_pro_team_v30';
     const SESSION_KEY = 'my_hadir_mra_session_v30';
     const SEEN_BADGE_KEY = 'my_hadir_seen_badges_v30';
+    const SEEN_DECISIONS_KEY = 'my_hadir_seen_decisions_v1';
     const NOTIF_STORAGE_KEY = 'my_hadir_notifs_v1';
     const SUPABASE_URL = 'https://prkewcscswkidokaorsy.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBya2V3Y3Njc3draWRva2FvcnN5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4ODA5MzYsImV4cCI6MjExMjQ1NjkzNn0.VLVKVtLFOYvaOe9I5IIm1GUwA65RDi3gsHTimEwMcQM';
@@ -642,6 +649,63 @@
       }
     }
     function clearNotifCenter() { saveNotifs([]); renderNotifBadge(); }
+
+    // Nav Badge Helpers (1, 2, 3)
+    function setBadgeOnEl(el, count) {
+      if (!el) return;
+      el.querySelectorAll('.nav-count-badge').forEach(b => b.remove());
+      if (!count || count <= 0) return;
+      const badge = document.createElement('span');
+      const isMobile = el.classList.contains('mobile-nav');
+      badge.className = isMobile
+        ? 'nav-count-badge absolute -top-0.5 right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center leading-none'
+        : 'nav-count-badge ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center leading-none';
+      badge.textContent = count > 99 ? '99+' : String(count);
+      if (isMobile) el.classList.add('relative');
+      el.appendChild(badge);
+    }
+    function getSeenDecisionSet() {
+      try { return new Set(JSON.parse(localStorage.getItem(SEEN_DECISIONS_KEY) || '[]')); } catch (e) { return new Set(); }
+    }
+    function markCurrentTabDecisionsSeen(tab) {
+      const actorKey = getCurrentActorKey();
+      if (actorKey === 'guest') return;
+      const set = getSeenDecisionSet();
+      if (!isAdminUnlocked && state.activeStaffId) {
+        if (tab === 'leave') {
+          state.leaves.filter(l => l.empId === state.activeStaffId && (l.status === 'Approved' || l.status === 'Rejected')).forEach(l => set.add(`${actorKey}:lv:${l.id}:${l.status}`));
+          state.ots.filter(o => o.empId === state.activeStaffId && (o.status === 'Approved' || o.status === 'Rejected')).forEach(o => set.add(`${actorKey}:ot:${o.id}:${o.status}`));
+        }
+        if (tab === 'claims') {
+          state.claims.filter(c => c.empId === state.activeStaffId && (c.status === 'Approved' || c.status === 'Rejected')).forEach(c => set.add(`${actorKey}:cl:${c.id}:${c.status}`));
+        }
+      }
+      try { localStorage.setItem(SEEN_DECISIONS_KEY, JSON.stringify(Array.from(set).slice(-300))); } catch (e) {}
+    }
+    function renderNavBadges() {
+      const logged = isAdminUnlocked || isStaffAuthenticated;
+      if (!logged) return;
+      const scopedIds = new Set(getScopedEmployeesForActiveUser().map(e => e.id));
+      const seen = getSeenDecisionSet();
+      const actorKey = getCurrentActorKey();
+      let leaveBadge = 0, claimsBadge = 0;
+
+      if (isAdminUnlocked) {
+        const p = getAdminPermissions(getActiveAdmin());
+        if (p.canManageLeaves) leaveBadge += state.leaves.filter(l => scopedIds.has(l.empId) && l.status === 'Pending').length;
+        if (p.canManageOT) leaveBadge += state.ots.filter(o => scopedIds.has(o.empId) && o.status === 'Pending').length;
+        if (p.canManageClaims) claimsBadge += state.claims.filter(c => scopedIds.has(c.empId) && c.status === 'Pending').length;
+      } else {
+        leaveBadge += state.leaves.filter(l => l.empId === state.activeStaffId && (l.status === 'Approved' || l.status === 'Rejected') && !seen.has(`${actorKey}:lv:${l.id}:${l.status}`)).length;
+        leaveBadge += state.ots.filter(o => o.empId === state.activeStaffId && (o.status === 'Approved' || o.status === 'Rejected') && !seen.has(`${actorKey}:ot:${o.id}:${o.status}`)).length;
+        claimsBadge += state.claims.filter(c => c.empId === state.activeStaffId && (c.status === 'Approved' || c.status === 'Rejected') && !seen.has(`${actorKey}:cl:${c.id}:${c.status}`)).length;
+      }
+
+      setBadgeOnEl(document.getElementById('nav-leave'), leaveBadge);
+      setBadgeOnEl(document.getElementById('mnav-leave'), leaveBadge);
+      setBadgeOnEl(document.getElementById('nav-claims'), claimsBadge);
+      setBadgeOnEl(document.getElementById('mnav-claims'), claimsBadge);
+    }
 
     // Helpers
     function isSubAdminUser() { if (!isAdminUnlocked) return false; const adm = getActiveAdmin(); return !!(adm && adm.id !== BOSS_ID && SUBADMIN_IDS.has(adm.id)); }
@@ -869,6 +933,12 @@
     function formatMonthKeyLabel(k) { if (!k || !/^\d{4}-\d{2}$/.test(k)) return ''; const [y, m] = k.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); }
     function getSelectedPayrollMonth() { const p = document.getElementById('payroll-month-picker'); if (!p.value) p.value = getCurrentMonthKey(); return p.value; }
     function getSelectedClaimMonth() { const p = document.getElementById('claim-month-filter'); if (!p.value) p.value = getCurrentMonthKey(); return p.value; }
+    function getSelectedAttendanceMonth() {
+      const p = document.getElementById('att-month-picker');
+      if (!p) return getCurrentMonthKey();
+      if (!p.value) p.value = getCurrentMonthKey();
+      return p.value;
+    }
     function extractYearMonth(r, f = 'date') { if (r?.year && r?.month) return { year: Number(r.year), month: Number(r.month) }; const m = String(r?.[f] || '').match(/^(\d{4})-(\d{2})-/); if (m) return { year: Number(m[1]), month: Number(m[2]) }; const n = new Date(); return { year: n.getFullYear(), month: n.getMonth() + 1 }; }
     function isAllowedAnnualPeriod(y, m) { return Number(y) >= ANNUAL_START_YEAR || (Number(y) === 2026 && Number(m) === 12); }
     function getAnnualRosterForActiveUser(scopedEmps) { const base = scopedEmps.map(e => ({ ...e, _isAdmin: false })); if (!isCurrentUserBoss()) return base; return [...base, ...state.admins.filter(a => a.id !== BOSS_ID && SUBADMIN_IDS.has(a.id)).map(a => ({ id: a.id, name: a.name, role: a.role || 'Admin', photo: a.photo || '', _isAdmin: true }))]; }
@@ -937,7 +1007,7 @@
       if (pin === String(adm.pin || '1234')) {
         state.activeAdminId = adm.id; isAdminUnlocked = true; isStaffAuthenticated = false;
         const p = getAdminPermissions(adm); currentTab = (!p.viewAllStaff && !p.canManageClaims && !p.canViewPayslip) ? 'leave' : 'dashboard';
-        markTabBadgesSeen(currentTab); persistSessionState(); saveState(); renderAll();
+        markTabBadgesSeen(currentTab); markCurrentTabDecisionsSeen(currentTab); persistSessionState(); saveState(); renderAll();
         if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
       } else document.getElementById('login-admin-error').classList.remove('hidden');
     }
@@ -947,7 +1017,7 @@
       if (!isAdminUnlocked && ['dashboard', 'employees', 'admin-profile'].includes(tab)) return;
       if (!isAdminUnlocked && tab === 'claims' && !getEffectiveClaimsEnabled()) return;
       if (tab === 'employees' && !isCurrentUserBoss()) tab = 'dashboard';
-      currentTab = tab; markTabBadgesSeen(currentTab); persistSessionState(); renderAll();
+      currentTab = tab; markTabBadgesSeen(currentTab); markCurrentTabDecisionsSeen(currentTab); persistSessionState(); renderAll();
     }
     function applyBossApproverLayout() {
       const lf = document.getElementById('leave-form-col'), lt = document.getElementById('leave-table-col'), or = document.getElementById('ot-section-row'), of = document.getElementById('ot-form-col'), ot = document.getElementById('ot-table-col'), cf = document.getElementById('claim-form-col'), ct = document.getElementById('claim-table-col');
@@ -1083,6 +1153,64 @@
     function openPayslip(empId, mk) { const p = computePayroll(getEmployee(empId), mk); document.getElementById('payslip-content').innerHTML = `<div class="space-y-1 text-xs"><div>Basic: ${formatRM(p.basic)}</div><div>Allowances: +${formatRM(p.totalAllowances)}</div><div>OT: +${formatRM(p.approvedOT)}</div><div>Claims: +${formatRM(p.approvedClaims)}</div><div>Ded: -${formatRM(p.totalDeductions)}</div><div class="font-bold text-emerald-400">Net: ${formatRM(p.netPay)}</div></div>`; document.getElementById('payslip-modal').classList.remove('hidden'); }
     function openAdminPayslip(id) { const p = computeAdminPay(state.admins.find(a => a.id === id)); document.getElementById('payslip-content').innerHTML = `<div class="font-bold text-amber-300">Net: ${formatRM(p.netPay)}</div>`; document.getElementById('payslip-modal').classList.remove('hidden'); }
     function closePayslip() { document.getElementById('payslip-modal').classList.add('hidden'); }
+    function openAttendanceMonthlySlip() {
+      const mk = getSelectedAttendanceMonth();
+      const modal = document.getElementById('att-monthly-slip-modal');
+      const box = document.getElementById('att-monthly-slip-content');
+      if (!modal || !box) return;
+
+      const scopedEmps = getScopedEmployeesForActiveUser();
+      const attIds = getScopedAttendanceIdsForActiveUser(new Set(scopedEmps.map(e => e.id)));
+      const targetActorId = (!isAdminUnlocked && state.activeStaffId) ? state.activeStaffId : null;
+
+      const rows = state.attendance.filter(a => {
+        const allowed = targetActorId ? (a.empId === targetActorId) : attIds.has(a.empId);
+        return allowed && getRecordMonthKey(a, 'date') === mk;
+      });
+
+      const totalLateHrs = rows.reduce((sum, r) => sum + Number(r.lateDeductHours || 0), 0);
+      const completedShifts = rows.filter(r => r.clockIn && r.clockOut).length;
+
+      const tableRows = rows.map(r => {
+        const prof = getClockActorProfile(r.empId);
+        return `
+          <tr class="border-b border-slate-800/70">
+            <td class="py-2 px-2">${r.date || '-'}</td>
+            <td class="py-2 px-2 font-semibold">${prof.name}</td>
+            <td class="py-2 px-2">${r.clockIn || '-'}</td>
+            <td class="py-2 px-2">${r.clockOut || '-'}</td>
+            <td class="py-2 px-2 text-rose-300">${Number(r.lateDeductHours || 0) > 0 ? '-' + formatHours(r.lateDeductHours) : '0h'}</td>
+            <td class="py-2 px-2">${r.status || '-'}</td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="6" class="py-4 text-center text-slate-400">Tiada rekod kehadiran untuk ${formatMonthKeyLabel(mk) || mk}.</td></tr>`;
+
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+          <div>
+            <p class="text-sm font-extrabold text-white">MRA Pro Team — Attendance Report</p>
+            <p class="text-[11px] text-slate-400">Bulan: <strong>${formatMonthKeyLabel(mk) || mk}</strong> • Rekod: ${rows.length} • Lengkap In/Out: ${completedShifts}</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 font-bold">Late A/L: -${formatHours(totalLateHrs)}</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-[11px]">
+            <thead>
+              <tr class="border-b border-slate-700 text-slate-400">
+                <th class="py-2 px-2">Date</th>
+                <th class="py-2 px-2">Name</th>
+                <th class="py-2 px-2">In</th>
+                <th class="py-2 px-2">Out</th>
+                <th class="py-2 px-2">Late A/L</th>
+                <th class="py-2 px-2">Status</th>
+              </tr>
+            </thead>
+            <tbody>${tableRows}</tbody>
+          </table>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+    }
     function closeAttendanceMonthlySlip() { document.getElementById('att-monthly-slip-modal').classList.add('hidden'); }
     function printAttendanceMonthlySlip() { document.body.classList.add('printing-attendance-slip'); window.print(); setTimeout(() => document.body.classList.remove('printing-attendance-slip'), 1500); }
     function statusBadge(s) { return `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-200">${s || '-'}</span>`; }
@@ -1098,7 +1226,7 @@
 
     function renderAll() {
       if (state.employees.length && !state.employees.some(e => e.id === state.activeStaffId)) state.activeStaffId = state.employees[0].id;
-      updateRoleUI(); renderNotifBadge();
+      updateRoleUI(); renderNotifBadge(); renderNavBadges();
       const logged = isAdminUnlocked || isStaffAuthenticated;
       document.getElementById('portal-login-gate').classList.toggle('hidden', logged);
       if (!logged) {
@@ -1110,7 +1238,7 @@
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
       document.getElementById('tab-' + currentTab)?.classList.remove('hidden');
       document.getElementById('page-title').textContent = TAB_TITLES[currentTab] || 'My Hadir';
-      const mk = getSelectedPayrollMonth(), cmk = getSelectedClaimMonth(); initLeaveDateInputs();
+      const mk = getSelectedPayrollMonth(), cmk = getSelectedClaimMonth(); getSelectedAttendanceMonth(); initLeaveDateInputs();
       if (!document.getElementById('claim-items-container').querySelector('.claim-item-row')) addClaimItemRow();
       ['att-employee', 'leave-employee', 'ot-employee', 'claim-employee'].forEach(id => { const sel = document.getElementById(id); sel.innerHTML = (id === 'att-employee' && isSubAdminUser()) ? `<option value="${getActiveAdmin().id}">${getActiveAdmin().name}</option>` : `<option value="${state.activeStaffId}">${getEmployee(state.activeStaffId).name}</option>`; });
       updateLeaveBalanceUI(); populateSupervisorDropdown();
@@ -1145,6 +1273,7 @@
     (function init() {
       document.getElementById('payroll-month-picker').value ||= getCurrentMonthKey();
       document.getElementById('claim-month-filter').value ||= getCurrentMonthKey();
+      document.getElementById('att-month-picker').value ||= getCurrentMonthKey();
       restoreSessionState(); renderAll();
       if (supabaseClient) { syncFromCloud(false); subscribeRealtimeCloud(); } else setCloudSyncBadge('offline', 'Local Only');
     })();
