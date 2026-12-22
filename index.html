@@ -220,7 +220,7 @@
 
           <div class="glass-panel rounded-2xl p-6 space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
-              <div><h3 class="font-bold text-white text-base">Annual Attendance & Yearly Summary</h3><p class="text-xs text-slate-400 mt-0.5">1 day = 8 hrs • Late clock-in deducts A/L (in hours)</p></div>
+              <div><h3 class="font-bold text-white text-base">Annual Attendance & Yearly Summary</h3><p class="text-xs text-slate-400 mt-0.5">Normal: 08:30am–05:30pm (8h excl. 1h break) • In: 08:30–08:59am OK, 09:00 -0.5h, 09:30 -1h, 10:00 -1.5h A/L</p></div>
               <div class="flex flex-wrap items-center gap-2">
                 <select id="annual-year-select" onchange="renderAnnualSummary()" class="dark-input rounded-xl px-3 py-1.5 text-xs font-bold"></select>
                 <select id="annual-month-select" onchange="renderAnnualSummary()" class="dark-input rounded-xl px-3 py-1.5 text-xs font-semibold">
@@ -239,7 +239,7 @@
             </div>
             <div class="overflow-x-auto rounded-xl border border-slate-800/80">
               <table class="w-full text-left border-collapse">
-                <thead><tr class="bg-slate-900/80 border-b border-slate-800/80 text-[11px] font-bold text-slate-400"><th class="py-3 px-4">Staff</th><th class="py-3 px-4">Logs</th><th class="py-3 px-4">Late In</th><th class="py-3 px-4">Late A/L Ded.</th><th class="py-3 px-4">Approved Leave</th><th class="py-3 px-4">A/L Balance</th><th class="py-3 px-4">Approved OT</th></tr></thead>
+                <thead><tr class="bg-slate-900/80 border-b border-slate-800/80 text-[11px] font-bold text-slate-400"><th class="py-3 px-4">Staff</th><th class="py-3 px-4">Logs</th><th class="py-3 px-4">Late In</th><th class="py-3 px-4">Late A/L Ded.</th><th class="py-3 px-4">Approved Leave</th><th class="py-3 px-4">A/L Balance (Days & Hrs)</th><th class="py-3 px-4">Approved OT</th></tr></thead>
                 <tbody id="annual-summary-body" class="divide-y divide-slate-800/60 text-sm"></tbody>
               </table>
             </div>
@@ -258,10 +258,13 @@
         </section>
 
         <!-- Selfie Attendance -->
-        <section id="tab-attendance" class="tab-content space-y-6">
+        <section id="tab-attendance" class="tab-content hidden space-y-6">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div class="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
-              <h2 class="text-base font-bold text-white">Selfie Clock-In & Clock-Out</h2>
+              <div>
+                <h2 class="text-base font-bold text-white">Selfie Clock-In & Clock-Out</h2>
+                <p class="text-[11px] text-slate-400 mt-0.5">In: 08:30–08:59am OK • Out: 05:30–05:59pm Flex • OT: &gt;06:00pm (min 0.5h)</p>
+              </div>
               <select id="att-employee" disabled class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm opacity-90"></select>
               <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 aspect-video flex items-center justify-center">
                 <video id="camera-video" autoplay playsinline class="hidden w-full h-full object-cover"></video>
@@ -293,16 +296,31 @@
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div id="leave-form-col" class="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
               <div class="flex items-start justify-between gap-2">
-                <div><h2 class="text-base font-bold text-white">Apply for Leave</h2><p class="text-xs text-slate-400">1 day = 8 hrs</p></div>
-                <span id="staff-leave-balance-badge" class="px-2.5 py-1 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[11px] font-extrabold whitespace-nowrap">112h / 112h left (14d)</span>
+                <div><h2 class="text-base font-bold text-white">Apply for Leave</h2><p class="text-xs text-slate-400">1 day = 8 hrs (excl. 1h break)</p></div>
+                <span id="staff-leave-balance-badge" class="px-2.5 py-1 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[11px] font-extrabold whitespace-nowrap">14d 0h left (112h)</span>
               </div>
-              <select id="leave-employee" disabled onchange="updateLeaveBalanceUI()" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm opacity-90"></select>
+              <div>
+                <label for="leave-employee" class="block text-[11px] font-semibold text-slate-400 mb-1">Staff</label>
+                <select id="leave-employee" disabled onchange="updateLeaveBalanceUI()" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm opacity-90"></select>
+              </div>
               <div class="grid grid-cols-2 gap-3">
-                <input type="date" id="leave-start-date" onchange="syncLeaveDaysFromDates()" class="dark-input w-full rounded-xl px-3 py-2 text-sm" />
-                <input type="date" id="leave-end-date" onchange="syncLeaveDaysFromDates()" class="dark-input w-full rounded-xl px-3 py-2 text-sm" />
+                <div>
+                  <label for="leave-start-date" class="block text-[11px] font-semibold text-slate-400 mb-1">Start Date</label>
+                  <input type="date" id="leave-start-date" onchange="syncLeaveDaysFromDates()" class="dark-input w-full rounded-xl px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label for="leave-end-date" class="block text-[11px] font-semibold text-slate-400 mb-1">End Date</label>
+                  <input type="date" id="leave-end-date" onchange="syncLeaveDaysFromDates()" class="dark-input w-full rounded-xl px-3 py-2 text-sm" />
+                </div>
               </div>
-              <input type="number" id="leave-days" min="1" value="1" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
-              <input type="text" id="leave-reason" placeholder="Reason" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              <div>
+                <label for="leave-days" class="block text-[11px] font-semibold text-slate-400 mb-1">Days</label>
+                <input type="number" id="leave-days" min="1" value="1" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label for="leave-reason" class="block text-[11px] font-semibold text-slate-400 mb-1">Reason</label>
+                <input type="text" id="leave-reason" placeholder="Reason" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              </div>
               <button type="button" onclick="submitLeave()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 text-xs font-extrabold">Submit Leave Request</button>
             </div>
             <div id="leave-table-col" class="lg:col-span-7 glass-panel rounded-2xl overflow-hidden">
@@ -313,11 +331,32 @@
 
           <div id="ot-section-row" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div id="ot-form-col" class="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
-              <h2 class="text-base font-bold text-white">Log Overtime (OT)</h2>
-              <select id="ot-employee" disabled class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm opacity-90"></select>
-              <div class="grid grid-cols-2 gap-3"><input type="date" id="ot-date" class="dark-input w-full rounded-xl px-3 py-2 text-sm" /><input type="number" id="ot-hours" step="0.5" min="0.5" value="1" class="dark-input w-full rounded-xl px-3 py-2 text-sm" /></div>
-              <select id="ot-rate-type" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm"><option value="1.5">Normal — 1.5x</option><option value="1.5_off">Off Day — 1.5x</option><option value="2.0">Public Holiday — 2.0x</option></select>
-              <input type="text" id="ot-note" placeholder="Task / Note" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              <div>
+                <h2 class="text-base font-bold text-white">Log Overtime (OT)</h2>
+                <p class="text-[11px] text-slate-400 mt-0.5">Normal OT: &gt;06:00pm (min 0.5h) × 1.5 • Off Day × 1.5 • Public × 2.0</p>
+              </div>
+              <div>
+                <label for="ot-employee" class="block text-[11px] font-semibold text-slate-400 mb-1">Staff</label>
+                <select id="ot-employee" disabled class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm opacity-90"></select>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="ot-date" class="block text-[11px] font-semibold text-slate-400 mb-1">Date</label>
+                  <input type="date" id="ot-date" class="dark-input w-full rounded-xl px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label for="ot-hours" class="block text-[11px] font-semibold text-slate-400 mb-1">Hours (Min 0.5)</label>
+                  <input type="number" id="ot-hours" step="0.5" min="0.5" value="0.5" class="dark-input w-full rounded-xl px-3 py-2 text-sm" />
+                </div>
+              </div>
+              <div>
+                <label for="ot-rate-type" class="block text-[11px] font-semibold text-slate-400 mb-1">Rate Type</label>
+                <select id="ot-rate-type" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm"><option value="1.5">Normal (&gt;06:00pm) — 1.5x</option><option value="1.5_off">Off Day — 1.5x</option><option value="2.0">Public Holiday — 2.0x</option></select>
+              </div>
+              <div>
+                <label for="ot-note" class="block text-[11px] font-semibold text-slate-400 mb-1">Task / Note</label>
+                <input type="text" id="ot-note" placeholder="Task / Note" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              </div>
               <button type="button" onclick="submitOT()" class="w-full py-2.5 rounded-xl bg-slate-800 text-white border border-slate-700 text-xs font-extrabold">Submit Overtime</button>
             </div>
             <div id="ot-table-col" class="lg:col-span-7 glass-panel rounded-2xl overflow-hidden">
@@ -332,8 +371,14 @@
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div id="claim-form-col" class="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
               <h2 class="text-base font-bold text-white">Submit Expense Claim</h2>
-              <select id="claim-employee" disabled class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm opacity-90"></select>
-              <input type="date" id="claim-date" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm" />
+              <div>
+                <label for="claim-employee" class="block text-[11px] font-semibold text-slate-400 mb-1">Staff</label>
+                <select id="claim-employee" disabled class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm opacity-90"></select>
+              </div>
+              <div>
+                <label for="claim-date" class="block text-[11px] font-semibold text-slate-400 mb-1">Claim Date</label>
+                <input type="date" id="claim-date" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm" />
+              </div>
               <div class="space-y-2 rounded-2xl bg-slate-950/65 border border-slate-800/90 p-3.5">
                 <div class="flex items-center justify-between"><label class="text-xs font-bold text-slate-200">Claim Items</label><button type="button" onclick="addClaimItemRow()" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 text-[11px] font-bold">+ Add Item</button></div>
                 <div id="claim-items-container" class="space-y-2"></div>
@@ -373,17 +418,37 @@
               <div class="flex items-center justify-between"><h2 id="emp-form-title" class="text-base font-bold text-white">Register New Employee</h2><button type="button" id="cancel-edit-btn" onclick="cancelEditEmployee()" class="hidden text-xs text-slate-400 underline">Cancel Edit</button></div>
               <input type="hidden" id="emp-editing-id" />
               <div class="flex items-center gap-3"><div id="emp-photo-preview-wrap"></div><input type="file" id="emp-photo-input" accept="image/*" onchange="handleEmpPhotoChange(event)" class="hidden" /><button type="button" onclick="document.getElementById('emp-photo-input').click()" class="px-3 py-2 rounded-xl bg-slate-800 text-xs font-bold">Choose Photo</button><button type="button" id="clear-emp-photo-btn" onclick="clearEmpPhoto()" class="hidden text-xs text-rose-300">Remove</button></div>
-              <div class="grid grid-cols-2 gap-3"><input type="text" id="emp-name" placeholder="Full Name" class="dark-input rounded-xl px-3.5 py-2 text-sm" /><input type="text" id="emp-password" placeholder="mra123" class="dark-input rounded-xl px-3.5 py-2 text-sm font-mono" /></div>
-              <div class="grid grid-cols-2 gap-3"><input type="text" id="emp-role" placeholder="Role" class="dark-input rounded-xl px-3.5 py-2 text-sm" /><input type="text" id="emp-dept" placeholder="Department" class="dark-input rounded-xl px-3.5 py-2 text-sm" /></div>
-              <select id="emp-supervisor" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm"><option value="">Boss / General</option></select>
-              <div class="grid grid-cols-2 gap-3"><input type="number" id="emp-basic" step="0.01" value="0.00" class="dark-input rounded-xl px-3 py-2 text-sm" /><input type="number" id="emp-leave-quota" min="0" value="14" class="dark-input rounded-xl px-3 py-2 text-sm" /></div>
-              <div class="grid grid-cols-3 gap-2"><input type="number" id="emp-fuel-allow" step="0.01" value="0.00" class="dark-input rounded-xl px-2 py-2 text-sm" /><input type="number" id="emp-tel-allow" step="0.01" value="0.00" class="dark-input rounded-xl px-2 py-2 text-sm" /><input type="number" id="emp-site-allow" step="0.01" value="0.00" class="dark-input rounded-xl px-2 py-2 text-sm" /></div>
-              <div class="grid grid-cols-3 gap-2"><input type="number" id="emp-kwsp" step="0.01" value="0.00" class="dark-input rounded-xl px-2 py-2 text-sm" /><input type="number" id="emp-pcb" step="0.01" value="0.00" class="dark-input rounded-xl px-2 py-2 text-sm" /><input type="number" id="emp-other-ded" step="0.01" value="0.00" class="dark-input rounded-xl px-2 py-2 text-sm" /></div>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label for="emp-name" class="block text-[11px] font-semibold text-slate-400 mb-1">Full Name</label><input type="text" id="emp-name" placeholder="Full Name" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+                <div><label for="emp-password" class="block text-[11px] font-semibold text-slate-400 mb-1">Password</label><input type="text" id="emp-password" placeholder="mra123" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm font-mono" /></div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label for="emp-role" class="block text-[11px] font-semibold text-slate-400 mb-1">Role</label><input type="text" id="emp-role" placeholder="Role" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+                <div><label for="emp-dept" class="block text-[11px] font-semibold text-slate-400 mb-1">Department</label><input type="text" id="emp-dept" placeholder="Department" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+              </div>
+              <div>
+                <label for="emp-supervisor" class="block text-[11px] font-semibold text-slate-400 mb-1">Supervisor</label>
+                <select id="emp-supervisor" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm"><option value="">Boss / General</option></select>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label for="emp-basic" class="block text-[11px] font-semibold text-slate-400 mb-1">Basic Salary (RM)</label><input type="number" id="emp-basic" step="0.01" value="0.00" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+                <div><label for="emp-leave-quota" class="block text-[11px] font-semibold text-slate-400 mb-1">Annual Leave Quota (Days)</label><input type="number" id="emp-leave-quota" min="0" value="14" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div><label for="emp-fuel-allow" class="block text-[11px] font-semibold text-slate-400 mb-1">Fuel Allowance</label><input type="number" id="emp-fuel-allow" step="0.01" value="0.00" class="dark-input w-full rounded-xl px-2 py-2 text-sm" /></div>
+                <div><label for="emp-tel-allow" class="block text-[11px] font-semibold text-slate-400 mb-1">Telephone Allow.</label><input type="number" id="emp-tel-allow" step="0.01" value="0.00" class="dark-input w-full rounded-xl px-2 py-2 text-sm" /></div>
+                <div><label for="emp-site-allow" class="block text-[11px] font-semibold text-slate-400 mb-1">Site Allowance</label><input type="number" id="emp-site-allow" step="0.01" value="0.00" class="dark-input w-full rounded-xl px-2 py-2 text-sm" /></div>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div><label for="emp-kwsp" class="block text-[11px] font-semibold text-slate-400 mb-1">KWSP Deduction</label><input type="number" id="emp-kwsp" step="0.01" value="0.00" class="dark-input w-full rounded-xl px-2 py-2 text-sm" /></div>
+                <div><label for="emp-pcb" class="block text-[11px] font-semibold text-slate-400 mb-1">PCB / Tax</label><input type="number" id="emp-pcb" step="0.01" value="0.00" class="dark-input w-full rounded-xl px-2 py-2 text-sm" /></div>
+                <div><label for="emp-other-ded" class="block text-[11px] font-semibold text-slate-400 mb-1">Other Deduction</label><input type="number" id="emp-other-ded" step="0.01" value="0.00" class="dark-input w-full rounded-xl px-2 py-2 text-sm" /></div>
+              </div>
               <button type="button" onclick="saveEmployee()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 text-xs font-extrabold">Save Employee Record</button>
             </div>
             <div class="lg:col-span-7 glass-panel rounded-2xl overflow-hidden">
               <div class="px-6 py-4 border-b border-slate-800/80"><h3 class="font-bold text-white text-base">Employee Directory</h3></div>
-              <div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="bg-slate-900/80 text-[11px] font-bold text-slate-400 border-b border-slate-800/80"><th class="py-3 px-4">Employee</th><th class="py-3 px-4">Password</th><th class="py-3 px-4">A/L Bal.</th><th class="py-3 px-4">Basic</th><th class="py-3 px-4 text-right">Actions</th></tr></thead><tbody id="employee-table-body" class="divide-y divide-slate-800/60 text-sm"></tbody></table></div>
+              <div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="bg-slate-900/80 text-[11px] font-bold text-slate-400 border-b border-slate-800/80"><th class="py-3 px-4">Employee</th><th class="py-3 px-4">Password</th><th class="py-3 px-4">A/L Bal. (Days & Hrs)</th><th class="py-3 px-4">Basic</th><th class="py-3 px-4 text-right">Actions</th></tr></thead><tbody id="employee-table-body" class="divide-y divide-slate-800/60 text-sm"></tbody></table></div>
             </div>
           </div>
           <div class="glass-panel rounded-2xl p-6 space-y-5">
@@ -392,7 +457,11 @@
             <div id="boss-edit-admin-panel" class="hidden rounded-2xl bg-slate-950/85 border border-amber-500/35 p-5 space-y-4">
               <input type="hidden" id="boss-edit-admin-id" />
               <div id="boss-adm-photo-preview-wrap"></div><input type="file" id="boss-adm-photo-input" accept="image/*" onchange="handleBossAdmPhotoChange(event)" class="hidden" /><button type="button" onclick="document.getElementById('boss-adm-photo-input').click()" class="px-3 py-2 rounded-xl bg-slate-800 text-xs font-bold">Choose Photo</button><button type="button" id="clear-boss-adm-photo-btn" onclick="clearBossAdmPhoto()" class="hidden text-xs text-rose-300">Remove</button>
-              <div class="grid grid-cols-3 gap-3"><input type="text" id="boss-adm-name" class="dark-input rounded-xl px-3 py-2 text-sm" /><input type="text" id="boss-adm-role" class="dark-input rounded-xl px-3 py-2 text-sm" /><input type="text" id="boss-adm-pin" maxlength="8" class="dark-input rounded-xl px-3 py-2 text-sm font-mono" /></div>
+              <div class="grid grid-cols-3 gap-3">
+                <div><label for="boss-adm-name" class="block text-[11px] font-semibold text-slate-400 mb-1">Admin Name</label><input type="text" id="boss-adm-name" class="dark-input w-full rounded-xl px-3 py-2 text-sm" /></div>
+                <div><label for="boss-adm-role" class="block text-[11px] font-semibold text-slate-400 mb-1">Role</label><input type="text" id="boss-adm-role" class="dark-input w-full rounded-xl px-3 py-2 text-sm" /></div>
+                <div><label for="boss-adm-pin" class="block text-[11px] font-semibold text-slate-400 mb-1">PIN</label><input type="text" id="boss-adm-pin" maxlength="8" class="dark-input w-full rounded-xl px-3 py-2 text-sm font-mono" /></div>
+              </div>
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
                 <label><input type="checkbox" id="boss-adm-view-all" /> View All Staff</label>
                 <label><input type="checkbox" id="boss-adm-perm-leave" /> Approve Leave</label>
@@ -400,7 +469,12 @@
                 <label><input type="checkbox" id="boss-adm-perm-claims" /> Approve Claims</label>
                 <label><input type="checkbox" id="boss-adm-perm-payslip" /> View Payslips</label>
               </div>
-              <div class="grid grid-cols-4 gap-3"><input type="number" id="boss-adm-basic" step="0.01" class="dark-input rounded-xl px-3 py-2 text-sm" /><input type="number" id="boss-adm-fuel" step="0.01" class="dark-input rounded-xl px-3 py-2 text-sm" /><input type="number" id="boss-adm-tel" step="0.01" class="dark-input rounded-xl px-3 py-2 text-sm" /><input type="number" id="boss-adm-kwsp" step="0.01" class="dark-input rounded-xl px-3 py-2 text-sm" /></div>
+              <div class="grid grid-cols-4 gap-3">
+                <div><label for="boss-adm-basic" class="block text-[11px] font-semibold text-slate-400 mb-1">Basic Salary</label><input type="number" id="boss-adm-basic" step="0.01" class="dark-input w-full rounded-xl px-3 py-2 text-sm" /></div>
+                <div><label for="boss-adm-fuel" class="block text-[11px] font-semibold text-slate-400 mb-1">Fuel Allowance</label><input type="number" id="boss-adm-fuel" step="0.01" class="dark-input w-full rounded-xl px-3 py-2 text-sm" /></div>
+                <div><label for="boss-adm-tel" class="block text-[11px] font-semibold text-slate-400 mb-1">Telephone Allow.</label><input type="number" id="boss-adm-tel" step="0.01" class="dark-input w-full rounded-xl px-3 py-2 text-sm" /></div>
+                <div><label for="boss-adm-kwsp" class="block text-[11px] font-semibold text-slate-400 mb-1">KWSP Deduction</label><input type="number" id="boss-adm-kwsp" step="0.01" class="dark-input w-full rounded-xl px-3 py-2 text-sm" /></div>
+              </div>
               <div class="flex justify-end gap-2"><button type="button" onclick="closeBossEditAdmin()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold">Cancel</button><button type="button" onclick="saveBossEditedAdmin()" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold">Save</button></div>
             </div>
           </div>
@@ -412,15 +486,32 @@
             <div class="lg:col-span-7 glass-panel rounded-2xl p-6 space-y-4">
               <h2 class="text-base font-bold text-white">My Profile</h2>
               <div class="flex items-center gap-3"><div id="admin-prof-photo-preview-wrap"></div><input type="file" id="admin-prof-photo-input" accept="image/*" onchange="handleAdminProfPhotoChange(event)" class="hidden" /><button type="button" onclick="document.getElementById('admin-prof-photo-input').click()" class="px-3 py-2 rounded-xl bg-slate-800 text-xs font-bold">Choose Photo</button><button type="button" id="clear-admin-prof-photo-btn" onclick="clearAdminProfPhoto()" class="hidden text-xs text-rose-300">Remove</button></div>
-              <div class="grid grid-cols-2 gap-3"><input type="text" id="admin-prof-name" class="dark-input rounded-xl px-3.5 py-2 text-sm" /><input type="text" id="admin-prof-role" class="dark-input rounded-xl px-3.5 py-2 text-sm" /></div>
-              <div class="grid grid-cols-2 gap-3"><input type="text" id="admin-prof-company" class="dark-input rounded-xl px-3.5 py-2 text-sm" /><input type="text" id="admin-prof-phone" class="dark-input rounded-xl px-3.5 py-2 text-sm" /></div>
-              <input type="text" id="admin-prof-location" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm" />
-              <div class="grid grid-cols-4 gap-2"><input type="number" id="admin-prof-basic" step="0.01" class="dark-input rounded-xl px-3 py-2 text-sm" /><input type="number" id="admin-prof-fuel-allow" step="0.01" class="dark-input rounded-xl px-3 py-2 text-sm" /><input type="number" id="admin-prof-tel-allow" step="0.01" class="dark-input rounded-xl px-3 py-2 text-sm" /><input type="number" id="admin-prof-kwsp" step="0.01" class="dark-input rounded-xl px-3 py-2 text-sm" /></div>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label for="admin-prof-name" class="block text-[11px] font-semibold text-slate-400 mb-1">Name</label><input type="text" id="admin-prof-name" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+                <div><label for="admin-prof-role" class="block text-[11px] font-semibold text-slate-400 mb-1">Role</label><input type="text" id="admin-prof-role" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label for="admin-prof-company" class="block text-[11px] font-semibold text-slate-400 mb-1">Company</label><input type="text" id="admin-prof-company" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+                <div><label for="admin-prof-phone" class="block text-[11px] font-semibold text-slate-400 mb-1">Phone</label><input type="text" id="admin-prof-phone" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+              </div>
+              <div>
+                <label for="admin-prof-location" class="block text-[11px] font-semibold text-slate-400 mb-1">Location</label>
+                <input type="text" id="admin-prof-location" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm" />
+              </div>
+              <div class="grid grid-cols-4 gap-2">
+                <div><label for="admin-prof-basic" class="block text-[11px] font-semibold text-slate-400 mb-1">Basic Salary</label><input type="number" id="admin-prof-basic" step="0.01" class="dark-input w-full rounded-xl px-3 py-2 text-sm" /></div>
+                <div><label for="admin-prof-fuel-allow" class="block text-[11px] font-semibold text-slate-400 mb-1">Fuel Allowance</label><input type="number" id="admin-prof-fuel-allow" step="0.01" class="dark-input w-full rounded-xl px-3 py-2 text-sm" /></div>
+                <div><label for="admin-prof-tel-allow" class="block text-[11px] font-semibold text-slate-400 mb-1">Telephone Allow.</label><input type="number" id="admin-prof-tel-allow" step="0.01" class="dark-input w-full rounded-xl px-3 py-2 text-sm" /></div>
+                <div><label for="admin-prof-kwsp" class="block text-[11px] font-semibold text-slate-400 mb-1">KWSP Deduction</label><input type="number" id="admin-prof-kwsp" step="0.01" class="dark-input w-full rounded-xl px-3 py-2 text-sm" /></div>
+              </div>
               <button type="button" onclick="saveAdminProfile()" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">Save My Profile</button>
             </div>
             <div class="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
               <h2 class="text-base font-bold text-white">Change My PIN</h2>
-              <input type="password" inputmode="numeric" maxlength="8" id="admin-prof-new-pin" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm font-bold" />
+              <div>
+                <label for="admin-prof-new-pin" class="block text-[11px] font-semibold text-slate-400 mb-1">New PIN</label>
+                <input type="password" inputmode="numeric" maxlength="8" id="admin-prof-new-pin" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm font-bold" />
+              </div>
               <button type="button" onclick="saveAdminProfilePin()" class="w-full py-2.5 rounded-xl bg-slate-800 text-white text-xs font-extrabold">Update My PIN</button>
             </div>
           </div>
@@ -445,7 +536,7 @@
     <div class="glass-panel rounded-3xl max-w-sm w-full p-6 space-y-4">
       <div class="flex items-center justify-between"><h3 class="text-base font-extrabold text-white">Profile & Password</h3><button onclick="closeSetOwnPasswordModal()" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button></div>
       <div class="flex items-center gap-3"><div id="staff-own-photo-preview-wrap"></div><input type="file" id="staff-own-photo-input" accept="image/*" onchange="handleStaffOwnPhotoChange(event)" class="hidden" /><button type="button" onclick="document.getElementById('staff-own-photo-input').click()" class="px-3 py-2 rounded-xl bg-slate-800 text-xs font-bold">Choose Photo</button><button type="button" id="clear-staff-own-photo-btn" onclick="clearStaffOwnPhoto()" class="hidden text-xs text-rose-300">Remove</button></div>
-      <input type="text" id="staff-custom-password-input" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm font-mono" />
+      <div><label for="staff-custom-password-input" class="block text-[11px] font-semibold text-slate-400 mb-1">New Password</label><input type="text" id="staff-custom-password-input" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm font-mono" /></div>
       <div class="flex justify-end gap-2"><button onclick="closeSetOwnPasswordModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold">Cancel</button><button onclick="saveOwnPassword()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">Save</button></div>
     </div>
   </div>
@@ -471,9 +562,9 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'my_hadir_mra_pro_team_v28';
-    const SESSION_KEY = 'my_hadir_mra_session_v28';
-    const SEEN_BADGE_KEY = 'my_hadir_seen_badges_v28';
+    const STORAGE_KEY = 'my_hadir_mra_pro_team_v30';
+    const SESSION_KEY = 'my_hadir_mra_session_v30';
+    const SEEN_BADGE_KEY = 'my_hadir_seen_badges_v30';
     const NOTIF_STORAGE_KEY = 'my_hadir_notifs_v1';
     const SUPABASE_URL = 'https://prkewcscswkidokaorsy.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBya2V3Y3Njc3draWRva2FvcnN5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4ODA5MzYsImV4cCI6MjExMjQ1NjkzNn0.VLVKVtLFOYvaOe9I5IIm1GUwA65RDi3gsHTimEwMcQM';
@@ -564,17 +655,27 @@
       const totalHours = Math.max(0, Math.round(Number(hrs || 0) * 100) / 100);
       const days = Math.floor(totalHours / HOURS_PER_DAY);
       const remHours = Math.round((totalHours - days * HOURS_PER_DAY) * 100) / 100;
-      if (days === 0) return formatHours(remHours);
-      if (remHours === 0) return `${days}d`;
+      if (days === 0) return `0d ${formatHours(remHours)}`;
+      if (remHours === 0) return `${days}d 0h`;
       return `${days}d ${formatHours(remHours)}`;
     }
+
+    // MRA Pro Team Attendance Guideline
     function evaluateClockInPolicy(dateObj = new Date()) {
       const m = dateObj.getHours() * 60 + dateObj.getMinutes();
-      if (m < 540) return { isLate: false, deductHours: 0, status: 'On Time' };
-      if (m < 570) return { isLate: true, deductHours: 0.5, status: 'Late (-0.5h A/L)' };
-      if (m < 600) return { isLate: true, deductHours: 1.0, status: 'Late (-1.0h A/L)' };
-      return { isLate: true, deductHours: 1.5, status: 'Late (-1.5h A/L)' };
+      if (m < 540) return { isLate: false, deductHours: 0, status: 'On Time (08:30-08:59am)' };
+      if (m < 570) return { isLate: true, deductHours: 0.5, status: 'Late 09:00-09:29am (-0.5h A/L)' };
+      if (m < 600) return { isLate: true, deductHours: 1.0, status: 'Late 09:30-09:59am (-1.0h A/L)' };
+      if (m < 630) return { isLate: true, deductHours: 1.5, status: 'Late 10:00-10:29am (-1.5h A/L)' };
+      return { isLate: true, deductHours: 1.5, status: 'Late >=10:30am (-1.5h A/L)' };
     }
+    function evaluateClockOutPolicy(dateObj = new Date()) {
+      const m = dateObj.getHours() * 60 + dateObj.getMinutes();
+      if (m < 1050) return { status: 'Early Out (<05:30pm)', otEligible: false };
+      if (m <= 1079) return { status: 'On Time (Flex 05:30-05:59pm)', otEligible: false };
+      return { status: 'Clocked Out (OT Eligible >=06:00pm)', otEligible: true };
+    }
+
     function setCloudSyncBadge(stateKey, label) {
       cloudSyncStatus = { state: stateKey, text: label };
       const dot = document.getElementById('cloud-sync-dot'), txt = document.getElementById('cloud-sync-text');
@@ -736,7 +837,7 @@
     function triggerRestoreData() { if (!isCurrentUserBoss()) return; const i = document.getElementById('restore-json-input'); i.value = ''; i.click(); }
     function handleRestoreFile(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = async () => { const p = JSON.parse(String(r.result || '{}')); state = hydrateState(p?.data || p); writeLocalCache(); await pushStateToCloud(true); renderAll(); }; r.readAsText(f); }
     function downloadCSV(fn, rows) { const blob = new Blob(['\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fn; a.click(); }
-    function exportAnnualCSV() { if (!isCurrentUserBoss()) return; const y = Number(document.getElementById('annual-year-select').value || ANNUAL_START_YEAR); const rows = [['Name', 'Logs', 'Late A/L (h)', 'Leave (h)', 'A/L Bal (d/h)', 'OT (h)']]; state.employees.forEach(e => { const b = getLeaveSummary(e.id, y); rows.push([e.name, 0, b.lateDeductHours, b.approvedLeaveHours, formatDaysAndHoursFromHours(b.remainingHours), 0]); }); downloadCSV(`annual-${y}.csv`, rows); }
+    function exportAnnualCSV() { if (!isCurrentUserBoss()) return; const y = Number(document.getElementById('annual-year-select').value || ANNUAL_START_YEAR); const rows = [['Name', 'Logs', 'Late A/L (h)', 'Leave (h)', 'A/L Bal (d & h)', 'OT (h)']]; state.employees.forEach(e => { const b = getLeaveSummary(e.id, y); rows.push([e.name, 0, b.lateDeductHours, b.approvedLeaveHours, formatDaysAndHoursFromHours(b.remainingHours), 0]); }); downloadCSV(`annual-${y}.csv`, rows); }
     function exportAttendanceCSV() { if (!isCurrentUserBoss()) return; downloadCSV('attendance.csv', [['Date', 'Name', 'In', 'Out', 'Status'], ...state.attendance.map(a => [a.date, getEmployee(a.empId).name, a.clockIn || '-', a.clockOut || '-', a.status || ''])]); }
     async function resetDemoData() { if (!isCurrentUserBoss() || !confirm('Reset all records?')) return; const ka = normalizeAdminsList(state.admins); state = JSON.parse(JSON.stringify(DEFAULT_DATA)); state.admins = ka; isStaffAuthenticated = false; isAdminUnlocked = false; clearSessionState(); writeLocalCache(); await pushStateToCloud(false); renderAll(); }
 
@@ -755,7 +856,7 @@
       const empId = document.getElementById('leave-employee')?.value || state.activeStaffId;
       if (!empId) { b.textContent = '- / - hrs'; return; }
       const info = getLeaveSummary(empId);
-      b.textContent = `${formatHours(info.remainingHours)} / ${formatHours(info.quotaHours)} left (${formatDaysAndHoursFromHours(info.remainingHours)})`;
+      b.textContent = `${formatDaysAndHoursFromHours(info.remainingHours)} left (${formatHours(info.remainingHours)} / ${formatHours(info.quotaHours)})`;
     }
     function syncLeaveDaysFromDates() { const s = document.getElementById('leave-start-date'), e = document.getElementById('leave-end-date'), d = document.getElementById('leave-days'); if (!s?.value || !e?.value || !d) return; if (e.value < s.value) e.value = s.value; const sp = s.value.split('-').map(Number), ep = e.value.split('-').map(Number); const diff = Math.floor((Date.UTC(ep[0], ep[1] - 1, ep[2]) - Date.UTC(sp[0], sp[1] - 1, sp[2])) / 86400000) + 1; if (diff >= 1) d.value = String(diff); }
     function initLeaveDateInputs() { const t = new Date().toISOString().slice(0, 10); const s = document.getElementById('leave-start-date'), e = document.getElementById('leave-end-date'); if (s && !s.value) s.value = t; if (e && !e.value) e.value = s?.value || t; }
@@ -897,7 +998,18 @@
     function getTodayLabel() { return new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); }
     function getCurrentTimeLabel(d = new Date()) { return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
     function submitClockIn() { const empId = getActiveClockActorId(); if (!capturedSelfieDataUrl) return alert('Snap selfie first.'); const now = new Date(), pol = evaluateClockInPolicy(now); state.attendance.unshift({ id: 'ATT' + Date.now(), empId, date: getTodayLabel(), year: now.getFullYear(), month: now.getMonth() + 1, clockIn: getCurrentTimeLabel(now), clockOut: null, lateDeductHours: pol.deductHours, status: pol.status, selfieIn: capturedSelfieDataUrl, selfieOut: null }); capturedSelfieDataUrl = null; saveState(); renderAll(); }
-    function submitClockOut() { const empId = getActiveClockActorId(), sh = state.attendance.find(a => a.empId === empId && !a.clockOut); if (!sh || !capturedSelfieDataUrl) return alert('Snap selfie first.'); sh.clockOut = getCurrentTimeLabel(); sh.selfieOut = capturedSelfieDataUrl; capturedSelfieDataUrl = null; saveState(); renderAll(); }
+    function submitClockOut() {
+      const empId = getActiveClockActorId();
+      const sh = state.attendance.find(a => a.empId === empId && !a.clockOut);
+      if (!sh || !capturedSelfieDataUrl) return alert('Snap selfie first.');
+      const now = new Date(), outPol = evaluateClockOutPolicy(now);
+      sh.clockOut = getCurrentTimeLabel(now);
+      sh.selfieOut = capturedSelfieDataUrl;
+      sh.clockOutStatus = outPol.status;
+      sh.otEligible = outPol.otEligible;
+      if (!sh.status || sh.status.startsWith('On Time')) sh.status = outPol.status;
+      capturedSelfieDataUrl = null; saveState(); renderAll();
+    }
 
     function submitLeave() {
       const empId = document.getElementById('leave-employee').value; if (!empId) return;
@@ -916,7 +1028,21 @@
       item.status = decision; saveState(); renderAll();
       notifyUser(decision === 'Approved' ? 'Cuti Diluluskan' : 'Cuti Ditolak', `${getEmployee(item.empId).name} (${item.days}d) — ${decision}.`, decision === 'Approved' ? 'emerald' : 'rose', `staff:${item.empId}`);
     }
-    function submitOT() { const empId = document.getElementById('ot-employee').value, date = document.getElementById('ot-date').value || new Date().toISOString().slice(0, 10), hours = parseFloat(document.getElementById('ot-hours').value) || 0.5, rateType = document.getElementById('ot-rate-type').value, note = document.getElementById('ot-note').value.trim() || '-'; const d = new Date(date); state.ots.unshift({ id: 'OT' + Date.now(), empId, date, year: d.getFullYear(), month: d.getMonth() + 1, hours, rateType, note, status: 'Pending' }); saveState(); renderAll(); }
+    function submitOT() {
+      const empId = document.getElementById('ot-employee').value;
+      const date = document.getElementById('ot-date').value || new Date().toISOString().slice(0, 10);
+      const hours = parseFloat(document.getElementById('ot-hours').value) || 0;
+      const rateType = document.getElementById('ot-rate-type').value;
+      const note = document.getElementById('ot-note').value.trim() || '-';
+      if (hours < 0.5) return alert('Minimum OT ialah 0.5 jam.');
+      const now = new Date(), todayIso = now.toISOString().slice(0, 10);
+      if (rateType === '1.5' && date === todayIso && (now.getHours() * 60 + now.getMinutes()) <= 1080) {
+        return alert('Normal OT hanya layak selepas 06:00pm.');
+      }
+      const d = new Date(date);
+      state.ots.unshift({ id: 'OT' + Date.now(), empId, date, year: d.getFullYear(), month: d.getMonth() + 1, hours, rateType, note, status: 'Pending' });
+      saveState(); renderAll();
+    }
     function decideOT(id, decision) { const o = state.ots.find(x => x.id === id); if (o) { o.status = decision; saveState(); renderAll(); } }
 
     function addClaimItemRow(name = '', price = '') { const c = document.getElementById('claim-items-container'); const row = document.createElement('div'); row.className = 'claim-item-row flex items-center gap-2'; row.innerHTML = `<input type="text" value="${name}" placeholder="Item" oninput="recalcClaimFormTotal()" class="claim-item-name dark-input flex-1 rounded-xl px-3 py-2 text-xs" /><input type="number" value="${price}" step="0.01" placeholder="0.00" oninput="recalcClaimFormTotal()" class="claim-item-price dark-input w-24 rounded-xl px-2.5 py-2 text-xs text-right" />`; c.appendChild(row); }
@@ -943,7 +1069,7 @@
       else state.employees.push({ id: 'emp-' + Date.now(), ...fields });
       saveState(); renderAll();
     }
-    function startEditEmployee(id) { const emp = getEmployee(id); formEmpPhotoDataUrl = emp.photo || null; syncEmpPhotoPreview(); document.getElementById('emp-editing-id').value = emp.id; document.getElementById('emp-name').value = emp.name; document.getElementById('emp-password').value = emp.password; document.getElementById('emp-role').value = emp.role; document.getElementById('emp-dept').value = emp.dept; document.getElementById('emp-supervisor').value = emp.supervisorId || ''; document.getElementById('emp-basic').value = emp.basic; document.getElementById('emp-leave-quota').value = emp.annualLeaveQuota; document.getElementById('cancel-edit-btn').classList.remove('hidden'); }
+    function startEditEmployee(id) { const emp = getEmployee(id); formEmpPhotoDataUrl = emp.photo || null; syncEmpPhotoPreview(); document.getElementById('emp-editing-id').value = emp.id; document.getElementById('emp-name').value = emp.name; document.getElementById('emp-password').value = emp.password; document.getElementById('emp-role').value = emp.role; document.getElementById('emp-dept').value = emp.dept; document.getElementById('emp-supervisor').value = emp.supervisorId || ''; document.getElementById('emp-basic').value = emp.basic; document.getElementById('emp-leave-quota').value = emp.annualLeaveQuota; document.getElementById('emp-fuel-allow').value = emp.fuelAllowance; document.getElementById('emp-tel-allow').value = emp.telephoneAllowance; document.getElementById('emp-site-allow').value = emp.siteAllowance; document.getElementById('emp-kwsp').value = emp.kwspDeduction; document.getElementById('emp-pcb').value = emp.pcb; document.getElementById('emp-other-ded').value = emp.otherDeduction; document.getElementById('cancel-edit-btn').classList.remove('hidden'); }
     function cancelEditEmployee() { document.getElementById('emp-editing-id').value = ''; document.getElementById('cancel-edit-btn').classList.add('hidden'); }
     function deleteEmployee(id) { if (!confirm('Delete?')) return; state.employees = state.employees.filter(e => e.id !== id); saveState(); renderAll(); }
 
@@ -954,7 +1080,7 @@
     function saveAdminProfile() { const idx = state.admins.findIndex(a => a.id === state.activeAdminId); if (idx === -1) return; state.admins[idx] = { ...state.admins[idx], photo: formAdminProfPhotoDataUrl || '', name: document.getElementById('admin-prof-name').value, role: document.getElementById('admin-prof-role').value, company: document.getElementById('admin-prof-company').value, phone: document.getElementById('admin-prof-phone').value, location: document.getElementById('admin-prof-location').value, basic: parseFloat(document.getElementById('admin-prof-basic').value) || 0, fuelAllowance: parseFloat(document.getElementById('admin-prof-fuel-allow').value) || 0, telephoneAllowance: parseFloat(document.getElementById('admin-prof-tel-allow').value) || 0, kwspDeduction: parseFloat(document.getElementById('admin-prof-kwsp').value) || 0 }; saveState(); renderAll(); alert('Saved.'); }
     function saveAdminProfilePin() { const p = document.getElementById('admin-prof-new-pin').value.trim(); if (p.length < 4) return; state.admins.find(a => a.id === state.activeAdminId).pin = p; saveState(); alert('PIN updated.'); }
 
-    function openPayslip(empId, mk) { const p = computePayroll(getEmployee(empId), mk); document.getElementById('payslip-content').innerHTML = `<div class="space-y-1 text-xs"><div>Basic: ${formatRM(p.basic)}</div><div>OT: +${formatRM(p.approvedOT)}</div><div>Claims: +${formatRM(p.approvedClaims)}</div><div>Ded: -${formatRM(p.totalDeductions)}</div><div class="font-bold text-emerald-400">Net: ${formatRM(p.netPay)}</div></div>`; document.getElementById('payslip-modal').classList.remove('hidden'); }
+    function openPayslip(empId, mk) { const p = computePayroll(getEmployee(empId), mk); document.getElementById('payslip-content').innerHTML = `<div class="space-y-1 text-xs"><div>Basic: ${formatRM(p.basic)}</div><div>Allowances: +${formatRM(p.totalAllowances)}</div><div>OT: +${formatRM(p.approvedOT)}</div><div>Claims: +${formatRM(p.approvedClaims)}</div><div>Ded: -${formatRM(p.totalDeductions)}</div><div class="font-bold text-emerald-400">Net: ${formatRM(p.netPay)}</div></div>`; document.getElementById('payslip-modal').classList.remove('hidden'); }
     function openAdminPayslip(id) { const p = computeAdminPay(state.admins.find(a => a.id === id)); document.getElementById('payslip-content').innerHTML = `<div class="font-bold text-amber-300">Net: ${formatRM(p.netPay)}</div>`; document.getElementById('payslip-modal').classList.remove('hidden'); }
     function closePayslip() { document.getElementById('payslip-modal').classList.add('hidden'); }
     function closeAttendanceMonthlySlip() { document.getElementById('att-monthly-slip-modal').classList.add('hidden'); }
@@ -976,6 +1102,7 @@
       const logged = isAdminUnlocked || isStaffAuthenticated;
       document.getElementById('portal-login-gate').classList.toggle('hidden', logged);
       if (!logged) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
         document.getElementById('login-staff-select').innerHTML = `<option value="" disabled selected>-- Select Staff --</option>` + state.employees.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
         document.getElementById('login-admin-select').innerHTML = `<option value="" disabled selected>-- Select Admin / Boss --</option>` + state.admins.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
         selectLoginRole(loginRoleChoice); syncBossOtToggleUI(); syncBossClaimsToggleUI(); return;
@@ -1010,7 +1137,7 @@
       document.getElementById('claim-table-body').innerHTML = visCl.map(c => `<tr><td class="py-3 px-4">${getEmployee(c.empId).name} (${c.date})</td><td class="py-3 px-4">${c.receiptPhoto ? `<button onclick="openReceiptModal('${c.receiptPhoto}','Receipt')" class="text-xs text-emerald-300 underline">View</button>` : '-'}</td><td class="py-3 px-4 text-xs">${c.item}</td><td class="py-3 px-4 font-bold text-emerald-300">${formatRM(c.amount)}</td><td class="py-3 px-4">${statusBadge(c.status)}</td><td class="py-3 px-4 text-right">${isAdminUnlocked && p.canManageClaims && c.status === 'Pending' ? `<button onclick="decideClaim('${c.id}','Approved')" class="px-2 py-1 rounded bg-emerald-500 text-slate-950 text-xs font-bold mr-1">Approve</button><button onclick="decideClaim('${c.id}','Rejected')" class="px-2 py-1 rounded bg-rose-500 text-white text-xs font-bold">Reject</button>` : '-'}</td></tr>`).join('') || `<tr><td colspan="6" class="py-6 text-center text-slate-500 text-xs">No claims.</td></tr>`;
 
       document.getElementById('payroll-table-body').innerHTML = scopedEmps.map(e => { const pr = computePayroll(e, mk); return `<tr><td class="py-3 px-4 font-bold text-white">${e.name}</td><td class="py-3 px-4">${formatRM(pr.basic)}</td><td class="py-3 px-4">+${formatRM(pr.approvedOT)}</td><td class="py-3 px-4">+${formatRM(pr.approvedClaims)}</td><td class="py-3 px-4">-${formatRM(pr.totalDeductions)}</td><td class="py-3 px-4 font-extrabold text-emerald-400">${formatRM(pr.netPay)}</td><td class="py-3 px-4 text-right"><button onclick="openPayslip('${e.id}','${mk}')" class="px-3 py-1 rounded-xl bg-emerald-500/15 text-emerald-300 text-xs font-bold">View Slip</button></td></tr>`; }).join('') || `<tr><td colspan="7" class="py-6 text-center text-slate-500 text-xs">No payroll.</td></tr>`;
-      document.getElementById('employee-table-body').innerHTML = state.employees.map(e => { const bal = getLeaveSummary(e.id); return `<tr><td class="py-3 px-4 font-bold text-white">${e.name}<span class="block text-[11px] text-slate-400 font-normal">Sup: ${getSupervisorLabel(e.supervisorId)}</span></td><td class="py-3 px-4 font-mono text-xs">${revealedPassIds[e.id] ? e.password : '••••••••'} <button onclick="toggleRevealStaffPass('${e.id}')"><i class="fa-solid fa-eye"></i></button> <button onclick="resetStaffPasswordDefault('${e.id}')" class="text-amber-300 text-[11px]">Reset</button></td><td class="py-3 px-4">${formatDaysAndHoursFromHours(bal.remainingHours)}<span class="block text-[11px] text-slate-400">${formatHours(bal.remainingHours)}</span></td><td class="py-3 px-4">${formatRM(e.basic)}</td><td class="py-3 px-4 text-right"><button onclick="startEditEmployee('${e.id}')" class="px-2 py-1 rounded bg-sky-500/15 text-sky-300 text-xs font-bold mr-1">Edit</button><button onclick="deleteEmployee('${e.id}')" class="px-2 py-1 rounded bg-rose-500/15 text-rose-300 text-xs font-bold">Delete</button></td></tr>`; }).join('') || `<tr><td colspan="5" class="py-6 text-center text-slate-500 text-xs">No employees.</td></tr>`;
+      document.getElementById('employee-table-body').innerHTML = state.employees.map(e => { const bal = getLeaveSummary(e.id); return `<tr><td class="py-3 px-4 font-bold text-white">${e.name}<span class="block text-[11px] text-slate-400 font-normal">Sup: ${getSupervisorLabel(e.supervisorId)}</span></td><td class="py-3 px-4 font-mono text-xs">${revealedPassIds[e.id] ? e.password : '••••••••'} <button onclick="toggleRevealStaffPass('${e.id}')"><i class="fa-solid fa-eye"></i></button> <button onclick="resetStaffPasswordDefault('${e.id}')" class="text-amber-300 text-[11px]">Reset</button></td><td class="py-3 px-4"><span class="font-bold text-emerald-300">${formatDaysAndHoursFromHours(bal.remainingHours)}</span><span class="block text-[11px] text-slate-400">${formatHours(bal.remainingHours)}</span></td><td class="py-3 px-4">${formatRM(e.basic)}</td><td class="py-3 px-4 text-right"><button onclick="startEditEmployee('${e.id}')" class="px-2 py-1 rounded bg-sky-500/15 text-sky-300 text-xs font-bold mr-1">Edit</button><button onclick="deleteEmployee('${e.id}')" class="px-2 py-1 rounded bg-rose-500/15 text-rose-300 text-xs font-bold">Delete</button></td></tr>`; }).join('') || `<tr><td colspan="5" class="py-6 text-center text-slate-500 text-xs">No employees.</td></tr>`;
       document.getElementById('boss-admin-comp-body').innerHTML = state.admins.filter(a => a.id !== BOSS_ID).map(a => { const ap = computeAdminPay(a); return `<tr><td class="py-3 px-4 font-bold text-white">${a.name} <span class="text-xs font-mono text-amber-300">(PIN ${a.pin})</span></td><td class="py-3 px-4 text-xs">${a.viewAllStaff ? 'All Staff' : 'Assigned Only'}</td><td class="py-3 px-4">${formatRM(ap.basic)}</td><td class="py-3 px-4 font-extrabold text-emerald-400">${formatRM(ap.netPay)}</td><td class="py-3 px-4 text-right"><button onclick="openBossEditAdmin('${a.id}')" class="px-3 py-1 rounded-xl bg-amber-400/15 text-amber-300 text-xs font-bold">Edit</button></td></tr>`; }).join('');
       syncBossOtToggleUI(); syncBossClaimsToggleUI();
     }
