@@ -24,7 +24,7 @@
       body.printing-attendance-slip #att-monthly-slip-modal,
       body.printing-attendance-slip #att-monthly-slip-modal * { visibility: visible !important; }
       body.printing-attendance-slip #att-monthly-slip-modal { position: fixed !important; inset: 0 !important; background: #ffffff !important; padding: 0 !important; display: block !important; }
-      body.printing-attendance-slip #att-monthly-slip-card { background: #ffffff !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; max-width: 100% !important; width: 100% !important; border-radius: 12px !important; padding: 16px 20px !important; }
+      body.printing-attendance-slip #att-monthly-slip-card { background: #ffffff !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; max-width: 100% !important; max-height: none !important; overflow: visible !important; width: 100% !important; border-radius: 12px !important; padding: 16px 20px !important; }
     }
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
     * { box-sizing: border-box; }
@@ -141,7 +141,7 @@
             <span id="cloud-sync-text" class="hidden sm:inline">Connecting...</span>
           </div>
 
-          <div id="session-user-pill" class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-800 text-xs max-w-[155px] sm:max-w-[220px] min-w-0">
+          <div id="session-user-pill" class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-800 text-xs max-w-[180px] sm:max-w-[260px] min-w-0">
             <span id="session-user-avatar" class="flex-shrink-0"></span>
             <span id="session-user-label" class="font-bold text-slate-200 truncate">Guest</span>
           </div>
@@ -546,24 +546,57 @@
       <div class="flex justify-end gap-2"><button onclick="closeSetOwnPasswordModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold">Cancel</button><button onclick="saveOwnPassword()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">Save</button></div>
     </div>
   </div>
+
   <div id="payslip-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-4">
-    <div id="payslip-card" class="glass-panel rounded-3xl max-w-lg w-full p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3"><h3 class="text-base font-extrabold text-white">Monthly Payslip</h3><button onclick="closePayslip()" class="no-print text-slate-400"><i class="fa-solid fa-xmark"></i></button></div>
-      <div id="payslip-content" class="space-y-3 text-sm"></div>
-      <div class="no-print flex justify-end gap-2"><button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold">Print</button><button onclick="closePayslip()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">Close</button></div>
+    <div id="payslip-card" class="glass-panel rounded-3xl max-w-2xl w-full p-6 sm:p-7 space-y-5 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="bg-white rounded-xl px-2.5 py-1.5 border border-slate-200 flex items-center justify-center flex-shrink-0">
+            <img src="logo.jpeg" alt="MRA Pro Team Logo" class="mra-brand-logo h-9 w-auto object-contain" onerror="handleLogoError(this)" />
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Official Payslip</p>
+            <h3 id="payslip-title" class="text-lg font-extrabold text-white">Monthly Payslip</h3>
+            <p id="payslip-subtitle" class="text-xs text-slate-400">MRA Pro Team Sdn. Bhd.</p>
+          </div>
+        </div>
+        <button type="button" onclick="closePayslip()" class="no-print text-slate-400 hover:text-white p-1.5"><i class="fa-solid fa-xmark text-base"></i></button>
+      </div>
+      <div id="payslip-content" class="space-y-4 text-xs sm:text-sm"></div>
+      <div class="no-print flex justify-end gap-2 pt-2 border-t border-slate-800/80">
+        <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold"><i class="fa-solid fa-print mr-1.5"></i>Print / Save PDF</button>
+        <button type="button" onclick="closePayslip()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">Close</button>
+      </div>
     </div>
   </div>
+
   <div id="receipt-lightbox-modal" onclick="closeReceiptModal()" class="no-print hidden fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="glass-panel rounded-3xl max-w-lg w-full p-5 space-y-3">
       <div class="flex items-center justify-between"><h3 id="receipt-lightbox-title" class="text-sm font-extrabold text-white">Receipt</h3><button onclick="closeReceiptModal()" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button></div>
       <img id="receipt-lightbox-img" class="max-h-[70vh] mx-auto rounded-xl" />
     </div>
   </div>
+
   <div id="att-monthly-slip-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-4">
-    <div id="att-monthly-slip-card" class="glass-panel rounded-3xl max-w-2xl w-full p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3"><h3 class="text-base font-extrabold text-white">Monthly Attendance Slip</h3><button onclick="closeAttendanceMonthlySlip()" class="no-print text-slate-400"><i class="fa-solid fa-xmark"></i></button></div>
-      <div id="att-monthly-slip-content" class="space-y-3 text-xs"></div>
-      <div class="no-print flex justify-end gap-2"><button onclick="printAttendanceMonthlySlip()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold">Print</button><button onclick="closeAttendanceMonthlySlip()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">Close</button></div>
+    <div id="att-monthly-slip-card" class="glass-panel rounded-3xl max-w-3xl w-full p-6 sm:p-7 space-y-5 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="bg-white rounded-xl px-2.5 py-1.5 border border-slate-200 flex items-center justify-center flex-shrink-0">
+            <img src="logo.jpeg" alt="MRA Pro Team Logo" class="mra-brand-logo h-9 w-auto object-contain" onerror="handleLogoError(this)" />
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Official Attendance Report</p>
+            <h3 class="text-lg font-extrabold text-white">Monthly Attendance Slip</h3>
+            <p class="text-xs text-slate-400">MRA Pro Team Sdn. Bhd. • Computer-Generated Statement</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAttendanceMonthlySlip()" class="no-print text-slate-400 hover:text-white p-1.5"><i class="fa-solid fa-xmark text-base"></i></button>
+      </div>
+      <div id="att-monthly-slip-content" class="space-y-4 text-xs"></div>
+      <div class="no-print flex justify-end gap-2 pt-2 border-t border-slate-800/80">
+        <button type="button" onclick="printAttendanceMonthlySlip()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold"><i class="fa-solid fa-print mr-1.5"></i>Print / Save PDF</button>
+        <button type="button" onclick="closeAttendanceMonthlySlip()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">Close</button>
+      </div>
     </div>
   </div>
 
@@ -583,6 +616,7 @@
     const HOURS_PER_DAY = 8;
     const BOSS_ID = 'admin-1';
     const SUBADMIN_IDS = new Set(['admin-2', 'admin-3', 'admin-4']);
+    const HR_ADMIN_NAME = 'rosmaina muhamad @ abd razak';
     const LOGO_CANDIDATES = ['logo.jpeg', 'logo.jpg', 'logo.png', 'MRA logo.jpeg', 'MRA logo.jpg', 'MRA logo.png'];
 
     const supabaseClient = (window.supabase && SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY)
@@ -603,7 +637,6 @@
     let state = loadState(), isAdminUnlocked = false, isStaffAuthenticated = false, loginRoleChoice = 'staff', currentTab = 'attendance';
     let capturedSelfieDataUrl = null, claimReceiptDataUrl = null, cameraStream = null, revealedPassIds = {};
 
-    // Notifications (In-app + Browser/PWA)
     function loadNotifs() { try { return JSON.parse(localStorage.getItem(NOTIF_STORAGE_KEY) || '[]'); } catch (e) { return []; } }
     function saveNotifs(list) { try { localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(list.slice(0, 30))); } catch (e) {} }
     function requestNotifPermissionManual() {
@@ -613,12 +646,8 @@
     function notifyUser(title, body, tone = 'emerald', targetActor = 'all') {
       const list = loadNotifs();
       list.unshift({ id: 'N' + Date.now() + Math.random().toString(36).slice(2, 5), title, body, tone, targetActor, unread: true, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
-      saveNotifs(list);
-      renderNotifBadge();
-      showInAppToast(title, body, tone);
-      if ('Notification' in window && Notification.permission === 'granted') {
-        try { new Notification(title, { body, icon: './icon-192.png' }); } catch (e) {}
-      }
+      saveNotifs(list); renderNotifBadge(); showInAppToast(title, body, tone);
+      if ('Notification' in window && Notification.permission === 'granted') { try { new Notification(title, { body, icon: './icon-192.png' }); } catch (e) {} }
     }
     function showInAppToast(title, body, tone) {
       let box = document.getElementById('my-hadir-toast');
@@ -634,9 +663,7 @@
       const badge = document.getElementById('notif-unread-badge');
       if (badge) { badge.textContent = String(unread); badge.classList.toggle('hidden', unread === 0); }
       const listEl = document.getElementById('notif-center-list');
-      if (listEl) {
-        listEl.innerHTML = items.map(n => `<div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800"><p class="font-bold text-white">${n.title}</p><p class="text-slate-300 mt-0.5">${n.body}</p><p class="text-[10px] text-slate-500 mt-1">${n.time}</p></div>`).join('') || '<p class="text-slate-500 text-center py-4">Tiada notifikasi.</p>';
-      }
+      if (listEl) listEl.innerHTML = items.map(n => `<div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800"><p class="font-bold text-white">${n.title}</p><p class="text-slate-300 mt-0.5">${n.body}</p><p class="text-[10px] text-slate-500 mt-1">${n.time}</p></div>`).join('') || '<p class="text-slate-500 text-center py-4">Tiada notifikasi.</p>';
     }
     function toggleNotifCenter() {
       const panel = document.getElementById('notif-center-panel'); if (!panel) return;
@@ -650,65 +677,61 @@
     }
     function clearNotifCenter() { saveNotifs([]); renderNotifBadge(); }
 
-    // Nav Badge Helpers (1, 2, 3)
     function setBadgeOnEl(el, count) {
-      if (!el) return;
-      el.querySelectorAll('.nav-count-badge').forEach(b => b.remove());
+      if (!el) return; el.querySelectorAll('.nav-count-badge').forEach(b => b.remove());
       if (!count || count <= 0) return;
-      const badge = document.createElement('span');
-      const isMobile = el.classList.contains('mobile-nav');
-      badge.className = isMobile
-        ? 'nav-count-badge absolute -top-0.5 right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center leading-none'
-        : 'nav-count-badge ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center leading-none';
+      const badge = document.createElement('span'); const isMobile = el.classList.contains('mobile-nav');
+      badge.className = isMobile ? 'nav-count-badge absolute -top-0.5 right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center leading-none' : 'nav-count-badge ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center leading-none';
       badge.textContent = count > 99 ? '99+' : String(count);
-      if (isMobile) el.classList.add('relative');
-      el.appendChild(badge);
+      if (isMobile) el.classList.add('relative'); el.appendChild(badge);
     }
-    function getSeenDecisionSet() {
-      try { return new Set(JSON.parse(localStorage.getItem(SEEN_DECISIONS_KEY) || '[]')); } catch (e) { return new Set(); }
-    }
+    function getSeenDecisionSet() { try { return new Set(JSON.parse(localStorage.getItem(SEEN_DECISIONS_KEY) || '[]')); } catch (e) { return new Set(); } }
     function markCurrentTabDecisionsSeen(tab) {
-      const actorKey = getCurrentActorKey();
-      if (actorKey === 'guest') return;
-      const set = getSeenDecisionSet();
+      const actorKey = getCurrentActorKey(); if (actorKey === 'guest') return; const set = getSeenDecisionSet();
       if (!isAdminUnlocked && state.activeStaffId) {
         if (tab === 'leave') {
           state.leaves.filter(l => l.empId === state.activeStaffId && (l.status === 'Approved' || l.status === 'Rejected')).forEach(l => set.add(`${actorKey}:lv:${l.id}:${l.status}`));
           state.ots.filter(o => o.empId === state.activeStaffId && (o.status === 'Approved' || o.status === 'Rejected')).forEach(o => set.add(`${actorKey}:ot:${o.id}:${o.status}`));
         }
-        if (tab === 'claims') {
-          state.claims.filter(c => c.empId === state.activeStaffId && (c.status === 'Approved' || c.status === 'Rejected')).forEach(c => set.add(`${actorKey}:cl:${c.id}:${c.status}`));
-        }
+        if (tab === 'claims') state.claims.filter(c => c.empId === state.activeStaffId && (c.status === 'Approved' || c.status === 'Rejected')).forEach(c => set.add(`${actorKey}:cl:${c.id}:${c.status}`));
       }
       try { localStorage.setItem(SEEN_DECISIONS_KEY, JSON.stringify(Array.from(set).slice(-300))); } catch (e) {}
     }
     function renderNavBadges() {
-      const logged = isAdminUnlocked || isStaffAuthenticated;
-      if (!logged) return;
-      const scopedIds = new Set(getScopedEmployeesForActiveUser().map(e => e.id));
-      const seen = getSeenDecisionSet();
-      const actorKey = getCurrentActorKey();
+      if (!(isAdminUnlocked || isStaffAuthenticated)) return;
+      const scopedIds = new Set(getScopedEmployeesForActiveUser().map(e => e.id)), seen = getSeenDecisionSet(), actorKey = getCurrentActorKey();
       let leaveBadge = 0, claimsBadge = 0;
-
       if (isAdminUnlocked) {
         const p = getAdminPermissions(getActiveAdmin());
-        if (p.canManageLeaves) leaveBadge += state.leaves.filter(l => scopedIds.has(l.empId) && l.status === 'Pending').length;
-        if (p.canManageOT) leaveBadge += state.ots.filter(o => scopedIds.has(o.empId) && o.status === 'Pending').length;
-        if (p.canManageClaims) claimsBadge += state.claims.filter(c => scopedIds.has(c.empId) && c.status === 'Pending').length;
+        if (p.canManageLeaves) leaveBadge += state.leaves.filter(l => (scopedIds.has(l.empId) || (SUBADMIN_IDS.has(l.empId) && isCurrentUserBoss())) && l.status === 'Pending').length;
+        if (p.canManageOT) leaveBadge += state.ots.filter(o => (scopedIds.has(o.empId) || (SUBADMIN_IDS.has(o.empId) && isCurrentUserBoss())) && o.status === 'Pending').length;
+        if (p.canManageClaims) claimsBadge += state.claims.filter(c => (scopedIds.has(c.empId) || (SUBADMIN_IDS.has(c.empId) && isCurrentUserBoss())) && c.status === 'Pending').length;
       } else {
         leaveBadge += state.leaves.filter(l => l.empId === state.activeStaffId && (l.status === 'Approved' || l.status === 'Rejected') && !seen.has(`${actorKey}:lv:${l.id}:${l.status}`)).length;
         leaveBadge += state.ots.filter(o => o.empId === state.activeStaffId && (o.status === 'Approved' || o.status === 'Rejected') && !seen.has(`${actorKey}:ot:${o.id}:${o.status}`)).length;
         claimsBadge += state.claims.filter(c => c.empId === state.activeStaffId && (c.status === 'Approved' || c.status === 'Rejected') && !seen.has(`${actorKey}:cl:${c.id}:${c.status}`)).length;
       }
-
-      setBadgeOnEl(document.getElementById('nav-leave'), leaveBadge);
-      setBadgeOnEl(document.getElementById('mnav-leave'), leaveBadge);
-      setBadgeOnEl(document.getElementById('nav-claims'), claimsBadge);
-      setBadgeOnEl(document.getElementById('mnav-claims'), claimsBadge);
+      setBadgeOnEl(document.getElementById('nav-leave'), leaveBadge); setBadgeOnEl(document.getElementById('mnav-leave'), leaveBadge);
+      setBadgeOnEl(document.getElementById('nav-claims'), claimsBadge); setBadgeOnEl(document.getElementById('mnav-claims'), claimsBadge);
     }
 
-    // Helpers
     function isSubAdminUser() { if (!isAdminUnlocked) return false; const adm = getActiveAdmin(); return !!(adm && adm.id !== BOSS_ID && SUBADMIN_IDS.has(adm.id)); }
+    function isHRUser() {
+      if (!isAdminUnlocked) return false;
+      const adm = getActiveAdmin();
+      if (!adm || adm.id === BOSS_ID) return false;
+      const normalizedName = String(adm.name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      return normalizedName === HR_ADMIN_NAME;
+    }
+    function renderHRBadge(adm) {
+      if (!adm || adm.id === BOSS_ID) return '';
+      const normalizedName = String(adm.name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      const roleText = String(adm.role || '').trim().toLowerCase();
+      const isHR = normalizedName === HR_ADMIN_NAME || roleText === 'hr';
+      return isHR
+        ? `<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30">HR</span>`
+        : '';
+    }
     function getActiveClockActorId() { return isSubAdminUser() ? getActiveAdmin().id : (document.getElementById('att-employee')?.value || state.activeStaffId || ''); }
     function getClockActorProfile(actorId) { if (actorId && SUBADMIN_IDS.has(actorId)) { const adm = state.admins.find(a => a.id === actorId); if (adm) return { id: adm.id, name: adm.name, role: adm.role || 'Admin', photo: adm.photo || '' }; } const emp = getEmployee(actorId); return { id: emp.id, name: emp.name, role: emp.role || 'Staff', photo: emp.photo || '' }; }
     function getScopedAttendanceIdsForActiveUser(scopedEmpIds) { const ids = new Set(scopedEmpIds); if (isSubAdminUser()) ids.add(getActiveAdmin().id); else if (isCurrentUserBoss()) SUBADMIN_IDS.forEach(id => ids.add(id)); return ids; }
@@ -717,14 +740,9 @@
     function formatHours(val) { const n = Math.round(Number(val || 0) * 100) / 100; return Number.isInteger(n) ? `${n}h` : `${n.toFixed(1)}h`; }
     function formatDaysAndHoursFromHours(hrs) {
       const totalHours = Math.max(0, Math.round(Number(hrs || 0) * 100) / 100);
-      const days = Math.floor(totalHours / HOURS_PER_DAY);
-      const remHours = Math.round((totalHours - days * HOURS_PER_DAY) * 100) / 100;
-      if (days === 0) return `0d ${formatHours(remHours)}`;
-      if (remHours === 0) return `${days}d 0h`;
-      return `${days}d ${formatHours(remHours)}`;
+      const days = Math.floor(totalHours / HOURS_PER_DAY), remHours = Math.round((totalHours - days * HOURS_PER_DAY) * 100) / 100;
+      if (days === 0) return `0d ${formatHours(remHours)}`; if (remHours === 0) return `${days}d 0h`; return `${days}d ${formatHours(remHours)}`;
     }
-
-    // MRA Pro Team Attendance Guideline
     function evaluateClockInPolicy(dateObj = new Date()) {
       const m = dateObj.getHours() * 60 + dateObj.getMinutes();
       if (m < 540) return { isLate: false, deductHours: 0, status: 'On Time (08:30-08:59am)' };
@@ -749,8 +767,7 @@
     function handleLogoError(imgEl) { const idx = parseInt(imgEl.dataset.logoIdx || '0', 10) + 1; if (idx < LOGO_CANDIDATES.length) { imgEl.dataset.logoIdx = String(idx); imgEl.src = LOGO_CANDIDATES[idx]; return; } if (imgEl.dataset.fallbackApplied) return; imgEl.dataset.fallbackApplied = '1'; const b = document.createElement('span'); b.innerHTML = `<span style="color:#0f172a;font-weight:900;font-size:15px;">MRA</span>`; imgEl.replaceWith(b); }
     function getInitials(name) { const p = String(name || 'U').trim().split(/\s+/).filter(Boolean); return p.length === 0 ? 'U' : p.length === 1 ? p[0].slice(0, 2).toUpperCase() : (p[0][0] + p[p.length - 1][0]).toUpperCase(); }
     function renderAvatarHTML(photo, name, sizeClass = 'w-8 h-8', tone = 'emerald') {
-      const initials = getInitials(name);
-      if (photo) return `<img src="${photo}" class="${sizeClass} rounded-full object-cover border border-slate-700 flex-shrink-0" />`;
+      const initials = getInitials(name); if (photo) return `<img src="${photo}" class="${sizeClass} rounded-full object-cover border border-slate-700 flex-shrink-0" />`;
       const tones = { emerald: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30', amber: 'bg-amber-500/20 text-amber-300 border-amber-500/30', sky: 'bg-sky-500/20 text-sky-300 border-sky-500/30' };
       return `<span class="${sizeClass} rounded-full border ${tones[tone] || tones.emerald} inline-flex items-center justify-center text-[11px] font-extrabold flex-shrink-0">${initials}</span>`;
     }
@@ -814,17 +831,12 @@
     function getSupervisorLabel(id) { return id ? (state.admins.find(a => a.id === id)?.name || 'Boss / General') : 'Boss / General'; }
     function normalizeEmployeeRecord(e) { const q = Number(e.annualLeaveQuota); return { ...e, photo: String(e.photo || ''), supervisorId: e.supervisorId || '', password: e.password || INITIAL_STAFF_PASS, annualLeaveQuota: (!isNaN(q) && q >= 0) ? q : DEFAULT_LEAVE_QUOTA, fuelAllowance: Number(e.fuelAllowance ?? 0), telephoneAllowance: Number(e.telephoneAllowance ?? 0), siteAllowance: Number(e.siteAllowance ?? 0), kwspDeduction: Number(e.kwspDeduction ?? 0), pcb: Number(e.pcb ?? 0), otherDeduction: Number(e.otherDeduction ?? 0) }; }
     function hydrateState(c) {
-      const base = JSON.parse(JSON.stringify(DEFAULT_DATA));
-      const m = (c && typeof c === 'object') ? { ...base, ...c } : base;
-      m.admins = normalizeAdminsList(m.admins);
-      if (!m.admins.some(a => a.id === m.activeAdminId)) m.activeAdminId = m.admins[0].id;
+      const base = JSON.parse(JSON.stringify(DEFAULT_DATA)); const m = (c && typeof c === 'object') ? { ...base, ...c } : base;
+      m.admins = normalizeAdminsList(m.admins); if (!m.admins.some(a => a.id === m.activeAdminId)) m.activeAdminId = m.admins[0].id;
       m.employees = Array.isArray(m.employees) ? m.employees.map(normalizeEmployeeRecord) : [];
-      m.attendance = Array.isArray(m.attendance) ? m.attendance : [];
-      m.leaves = Array.isArray(m.leaves) ? m.leaves : [];
-      m.ots = Array.isArray(m.ots) ? m.ots : [];
-      m.claims = Array.isArray(m.claims) ? m.claims : [];
-      m.otEnabled = typeof c?.otEnabled === 'boolean' ? c.otEnabled : false;
-      m.claimsEnabled = typeof c?.claimsEnabled === 'boolean' ? c.claimsEnabled : false;
+      m.attendance = Array.isArray(m.attendance) ? m.attendance : []; m.leaves = Array.isArray(m.leaves) ? m.leaves : [];
+      m.ots = Array.isArray(m.ots) ? m.ots : []; m.claims = Array.isArray(m.claims) ? m.claims : [];
+      m.otEnabled = typeof c?.otEnabled === 'boolean' ? c.otEnabled : false; m.claimsEnabled = typeof c?.claimsEnabled === 'boolean' ? c.claimsEnabled : false;
       return m;
     }
     function writeLocalCache() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
@@ -833,30 +845,21 @@
     async function pushStateToCloud(showAlert = false) {
       if (!supabaseClient) { setCloudSyncBadge('offline', 'Local Only'); return; }
       setCloudSyncBadge('syncing', 'Syncing...');
-      try {
-        const { error } = await supabaseClient.from('hr_system_state').upsert({ id: SUPABASE_STATE_ROW_ID, payload: state, updated_at: new Date().toISOString() }, { onConflict: 'id' });
-        if (error) throw error; setCloudSyncBadge('synced', 'Cloud Synced');
-      } catch (e) { setCloudSyncBadge('offline', 'Sync Retry'); if (showAlert) alert('Gagal hantar ke Supabase.'); }
+      try { const { error } = await supabaseClient.from('hr_system_state').upsert({ id: SUPABASE_STATE_ROW_ID, payload: state, updated_at: new Date().toISOString() }, { onConflict: 'id' }); if (error) throw error; setCloudSyncBadge('synced', 'Cloud Synced'); }
+      catch (e) { setCloudSyncBadge('offline', 'Sync Retry'); if (showAlert) alert('Gagal hantar ke Supabase.'); }
     }
     function scheduleCloudPush() { if (isApplyingCloudState) return; if (cloudPushTimer) clearTimeout(cloudPushTimer); cloudPushTimer = setTimeout(() => pushStateToCloud(false), 250); }
 
     function diffLeavesAndNotify(oldLeaves, newLeaves) {
-      const prevMap = new Map((oldLeaves || []).map(l => [l.id, l.status]));
-      const actor = getCurrentActorKey();
+      const prevMap = new Map((oldLeaves || []).map(l => [l.id, l.status])), actor = getCurrentActorKey();
       (newLeaves || []).forEach(lv => {
-        const oldStatus = prevMap.get(lv.id);
-        const empName = getEmployee(lv.empId).name;
-        if (!oldStatus && lv.status === 'Pending' && isAdminUnlocked) {
-          const perms = getAdminPermissions(getActiveAdmin());
-          if (perms.canManageLeaves && isEmployeeUnderActiveAdmin(lv.empId)) {
-            notifyUser('Permohonan Cuti Baharu', `${empName} mohon cuti ${lv.days}d (${formatLeaveDateRange(lv)})`, 'amber', actor);
-          }
+        const oldStatus = prevMap.get(lv.id), empName = getClockActorProfile(lv.empId).name;
+        if (!oldStatus && lv.status === 'Pending' && isAdminUnlocked && getAdminPermissions(getActiveAdmin()).canManageLeaves && (isEmployeeUnderActiveAdmin(lv.empId) || (SUBADMIN_IDS.has(lv.empId) && isCurrentUserBoss()))) {
+          notifyUser('Permohonan Cuti Baharu', `${empName} mohon cuti ${lv.days}d (${formatLeaveDateRange(lv)})`, 'amber', actor);
         }
-        if (oldStatus === 'Pending' && (lv.status === 'Approved' || lv.status === 'Rejected')) {
-          if (actor === `staff:${lv.empId}`) {
-            const ok = lv.status === 'Approved';
-            notifyUser(ok ? 'Cuti Diluluskan' : 'Cuti Ditolak', `Permohonan cuti ${formatLeaveDateRange(lv)} (${lv.days}d) telah ${lv.status.toLowerCase()}.`, ok ? 'emerald' : 'rose', actor);
-          }
+        if (oldStatus === 'Pending' && (lv.status === 'Approved' || lv.status === 'Rejected') && (actor === `staff:${lv.empId}` || actor === `admin:${lv.empId}`)) {
+          const ok = lv.status === 'Approved';
+          notifyUser(ok ? 'Cuti Diluluskan' : 'Cuti Ditolak', `Permohonan cuti ${formatLeaveDateRange(lv)} (${lv.days}d) telah ${lv.status.toLowerCase()}.`, ok ? 'emerald' : 'rose', actor);
         }
       });
     }
@@ -868,14 +871,9 @@
         const { data, error } = await supabaseClient.from('hr_system_state').select('payload').eq('id', SUPABASE_STATE_ROW_ID).maybeSingle();
         if (error) throw error;
         if (data?.payload && typeof data.payload === 'object') {
-          const oldLeaves = state.leaves.slice();
-          isApplyingCloudState = true;
-          state = hydrateState(data.payload);
-          writeLocalCache(); renderAll();
-          isApplyingCloudState = false;
-          diffLeavesAndNotify(oldLeaves, state.leaves);
-          setCloudSyncBadge('synced', 'Cloud Synced');
-          if (showFeedback) alert('Data berjaya diselaraskan!');
+          const oldLeaves = state.leaves.slice(); isApplyingCloudState = true; state = hydrateState(data.payload);
+          writeLocalCache(); renderAll(); isApplyingCloudState = false; diffLeavesAndNotify(oldLeaves, state.leaves);
+          setCloudSyncBadge('synced', 'Cloud Synced'); if (showFeedback) alert('Data berjaya diselaraskan!');
         } else await pushStateToCloud(false);
       } catch (e) { isApplyingCloudState = false; setCloudSyncBadge('offline', 'Offline'); }
     }
@@ -884,43 +882,34 @@
       try {
         supabaseClient.channel('hr-system-state-live').on('postgres_changes', { event: '*', schema: 'public', table: 'hr_system_state', filter: `id=eq.${SUPABASE_STATE_ROW_ID}` }, (payload) => {
           const next = payload?.new?.payload; if (!next || typeof next !== 'object') return;
-          const oldLeaves = state.leaves.slice();
-          isApplyingCloudState = true;
-          state = hydrateState(next);
-          writeLocalCache(); renderAll();
-          isApplyingCloudState = false;
-          diffLeavesAndNotify(oldLeaves, state.leaves);
+          const oldLeaves = state.leaves.slice(); isApplyingCloudState = true; state = hydrateState(next);
+          writeLocalCache(); renderAll(); isApplyingCloudState = false; diffLeavesAndNotify(oldLeaves, state.leaves);
           setCloudSyncBadge('synced', 'Cloud Synced');
         }).subscribe();
       } catch (e) {}
     }
     function saveState() { writeLocalCache(); scheduleCloudPush(); }
 
-    // Backup / CSV / Reset
     function backupSystemData() { if (!isCurrentUserBoss()) return; const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), data: state }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `my-hadir-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); }
     function triggerRestoreData() { if (!isCurrentUserBoss()) return; const i = document.getElementById('restore-json-input'); i.value = ''; i.click(); }
     function handleRestoreFile(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = async () => { const p = JSON.parse(String(r.result || '{}')); state = hydrateState(p?.data || p); writeLocalCache(); await pushStateToCloud(true); renderAll(); }; r.readAsText(f); }
     function downloadCSV(fn, rows) { const blob = new Blob(['\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fn; a.click(); }
     function exportAnnualCSV() { if (!isCurrentUserBoss()) return; const y = Number(document.getElementById('annual-year-select').value || ANNUAL_START_YEAR); const rows = [['Name', 'Logs', 'Late A/L (h)', 'Leave (h)', 'A/L Bal (d & h)', 'OT (h)']]; state.employees.forEach(e => { const b = getLeaveSummary(e.id, y); rows.push([e.name, 0, b.lateDeductHours, b.approvedLeaveHours, formatDaysAndHoursFromHours(b.remainingHours), 0]); }); downloadCSV(`annual-${y}.csv`, rows); }
-    function exportAttendanceCSV() { if (!isCurrentUserBoss()) return; downloadCSV('attendance.csv', [['Date', 'Name', 'In', 'Out', 'Status'], ...state.attendance.map(a => [a.date, getEmployee(a.empId).name, a.clockIn || '-', a.clockOut || '-', a.status || ''])]); }
+    function exportAttendanceCSV() { if (!isCurrentUserBoss()) return; downloadCSV('attendance.csv', [['Date', 'Name', 'In', 'Out', 'Status'], ...state.attendance.map(a => [a.date, getClockActorProfile(a.empId).name, a.clockIn || '-', a.clockOut || '-', a.status || ''])]); }
     async function resetDemoData() { if (!isCurrentUserBoss() || !confirm('Reset all records?')) return; const ka = normalizeAdminsList(state.admins); state = JSON.parse(JSON.stringify(DEFAULT_DATA)); state.admins = ka; isStaffAuthenticated = false; isAdminUnlocked = false; clearSessionState(); writeLocalCache(); await pushStateToCloud(false); renderAll(); }
 
-    // Leave & Payroll
     function getEmployee(id) { return normalizeEmployeeRecord(state.employees.find(e => e.id === id) || { id: id || '', name: 'No Staff Selected', role: '-', dept: '-', supervisorId: '', photo: '', password: INITIAL_STAFF_PASS, annualLeaveQuota: DEFAULT_LEAVE_QUOTA, basic: 0 }); }
     function getLeaveSummary(empId, year = new Date().getFullYear()) {
-      const emp = getEmployee(empId);
-      const quotaHours = Math.round(Number(emp.annualLeaveQuota ?? DEFAULT_LEAVE_QUOTA) * HOURS_PER_DAY * 100) / 100;
+      const emp = getEmployee(empId), quotaHours = Math.round(Number(emp.annualLeaveQuota ?? DEFAULT_LEAVE_QUOTA) * HOURS_PER_DAY * 100) / 100;
       const approvedLeaveHours = Math.round(state.leaves.filter(l => l.empId === empId && l.status === 'Approved' && extractYearMonth(l, 'date').year === year).reduce((s, l) => s + Number(l.days || 0) * HOURS_PER_DAY, 0) * 100) / 100;
       const lateDeductHours = Math.round(state.attendance.filter(a => a.empId === empId && extractYearMonth(a, 'date').year === year).reduce((s, a) => s + Number(a.lateDeductHours || 0), 0) * 100) / 100;
-      const remainingHours = Math.max(0, Math.round((quotaHours - (approvedLeaveHours + lateDeductHours)) * 100) / 100);
-      return { quotaHours, approvedLeaveHours, lateDeductHours, remainingHours };
+      return { quotaHours, approvedLeaveHours, lateDeductHours, remainingHours: Math.max(0, Math.round((quotaHours - (approvedLeaveHours + lateDeductHours)) * 100) / 100) };
     }
     function updateLeaveBalanceUI() {
       const b = document.getElementById('staff-leave-balance-badge'); if (!b) return;
       const empId = document.getElementById('leave-employee')?.value || state.activeStaffId;
-      if (!empId) { b.textContent = '- / - hrs'; return; }
-      const info = getLeaveSummary(empId);
-      b.textContent = `${formatDaysAndHoursFromHours(info.remainingHours)} left (${formatHours(info.remainingHours)} / ${formatHours(info.quotaHours)})`;
+      if (!empId || SUBADMIN_IDS.has(empId)) { b.textContent = 'Admin Leave'; return; }
+      const info = getLeaveSummary(empId); b.textContent = `${formatDaysAndHoursFromHours(info.remainingHours)} left (${formatHours(info.remainingHours)} / ${formatHours(info.quotaHours)})`;
     }
     function syncLeaveDaysFromDates() { const s = document.getElementById('leave-start-date'), e = document.getElementById('leave-end-date'), d = document.getElementById('leave-days'); if (!s?.value || !e?.value || !d) return; if (e.value < s.value) e.value = s.value; const sp = s.value.split('-').map(Number), ep = e.value.split('-').map(Number); const diff = Math.floor((Date.UTC(ep[0], ep[1] - 1, ep[2]) - Date.UTC(sp[0], sp[1] - 1, sp[2])) / 86400000) + 1; if (diff >= 1) d.value = String(diff); }
     function initLeaveDateInputs() { const t = new Date().toISOString().slice(0, 10); const s = document.getElementById('leave-start-date'), e = document.getElementById('leave-end-date'); if (s && !s.value) s.value = t; if (e && !e.value) e.value = s?.value || t; }
@@ -933,29 +922,21 @@
     function formatMonthKeyLabel(k) { if (!k || !/^\d{4}-\d{2}$/.test(k)) return ''; const [y, m] = k.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); }
     function getSelectedPayrollMonth() { const p = document.getElementById('payroll-month-picker'); if (!p.value) p.value = getCurrentMonthKey(); return p.value; }
     function getSelectedClaimMonth() { const p = document.getElementById('claim-month-filter'); if (!p.value) p.value = getCurrentMonthKey(); return p.value; }
-    function getSelectedAttendanceMonth() {
-      const p = document.getElementById('att-month-picker');
-      if (!p) return getCurrentMonthKey();
-      if (!p.value) p.value = getCurrentMonthKey();
-      return p.value;
-    }
+    function getSelectedAttendanceMonth() { const p = document.getElementById('att-month-picker'); if (!p) return getCurrentMonthKey(); if (!p.value) p.value = getCurrentMonthKey(); return p.value; }
     function extractYearMonth(r, f = 'date') { if (r?.year && r?.month) return { year: Number(r.year), month: Number(r.month) }; const m = String(r?.[f] || '').match(/^(\d{4})-(\d{2})-/); if (m) return { year: Number(m[1]), month: Number(m[2]) }; const n = new Date(); return { year: n.getFullYear(), month: n.getMonth() + 1 }; }
     function isAllowedAnnualPeriod(y, m) { return Number(y) >= ANNUAL_START_YEAR || (Number(y) === 2026 && Number(m) === 12); }
     function getAnnualRosterForActiveUser(scopedEmps) { const base = scopedEmps.map(e => ({ ...e, _isAdmin: false })); if (!isCurrentUserBoss()) return base; return [...base, ...state.admins.filter(a => a.id !== BOSS_ID && SUBADMIN_IDS.has(a.id)).map(a => ({ id: a.id, name: a.name, role: a.role || 'Admin', photo: a.photo || '', _isAdmin: true }))]; }
     function populateAnnualFilters() {
-      const ySel = document.getElementById('annual-year-select'), mSel = document.getElementById('annual-month-select'), sSel = document.getElementById('annual-staff-select'); if (!ySel || !sSel) return;
+      const ySel = document.getElementById('annual-year-select'), sSel = document.getElementById('annual-staff-select'); if (!ySel || !sSel) return;
       const roster = getAnnualRosterForActiveUser(getScopedEmployeesForActiveUser());
       ySel.innerHTML = `<option value="2026">2026 (Dec Only)</option><option value="2027">2027 Annual Report</option>`;
-      if (!ySel.value) ySel.value = '2026';
-      const prevS = sSel.value || 'all';
+      if (!ySel.value) ySel.value = '2026'; const prevS = sSel.value || 'all';
       sSel.innerHTML = `<option value="all">All Assigned Staff</option>` + roster.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
       sSel.value = ['all', ...roster.map(e => e.id)].includes(prevS) ? prevS : 'all';
     }
     function renderAnnualSummary() {
       populateAnnualFilters();
-      const y = Number(document.getElementById('annual-year-select').value || ANNUAL_START_YEAR);
-      const mVal = document.getElementById('annual-month-select').value, m = mVal === 'all' ? null : Number(mVal);
-      const s = document.getElementById('annual-staff-select').value || 'all';
+      const y = Number(document.getElementById('annual-year-select').value || ANNUAL_START_YEAR), mVal = document.getElementById('annual-month-select').value, m = mVal === 'all' ? null : Number(mVal), s = document.getElementById('annual-staff-select').value || 'all';
       const roster = getAnnualRosterForActiveUser(getScopedEmployeesForActiveUser()), ids = new Set(roster.map(e => e.id));
       const match = r => { if (!ids.has(r.empId)) return false; const ym = extractYearMonth(r, 'date'); return isAllowedAnnualPeriod(ym.year, ym.month) && ym.year === y && (m === null || ym.month === m) && (s === 'all' || r.empId === s); };
       const att = state.attendance.filter(match), lv = state.leaves.filter(l => l.status === 'Approved' && match(l)), ot = state.ots.filter(o => o.status === 'Approved' && match(o));
@@ -967,15 +948,12 @@
       const targets = s === 'all' ? roster : roster.filter(e => e.id === s);
       document.getElementById('annual-summary-body').innerHTML = targets.map(emp => {
         const eAtt = att.filter(a => a.empId === emp.id), dedHrs = eAtt.reduce((sum, a) => sum + Number(a.lateDeductHours || 0), 0);
-        const lvHrs = lv.filter(l => l.empId === emp.id).reduce((sum, l) => sum + Number(l.days || 0) * HOURS_PER_DAY, 0);
-        const otHrs = ot.filter(o => o.empId === emp.id).reduce((sum, o) => sum + Number(o.hours || 0), 0);
-        const bal = getLeaveSummary(emp.id, y);
+        const lvHrs = lv.filter(l => l.empId === emp.id).reduce((sum, l) => sum + Number(l.days || 0) * HOURS_PER_DAY, 0), otHrs = ot.filter(o => o.empId === emp.id).reduce((sum, o) => sum + Number(o.hours || 0), 0), bal = getLeaveSummary(emp.id, y);
         return `<tr><td class="py-3 px-4 font-bold text-white">${emp.name}</td><td class="py-3 px-4">${eAtt.length}</td><td class="py-3 px-4 text-orange-400">${eAtt.filter(a => Number(a.lateDeductHours || 0) > 0).length}</td><td class="py-3 px-4 text-rose-400">${dedHrs > 0 ? '-' + formatHours(dedHrs) : '0h'}</td><td class="py-3 px-4 text-sky-400">${formatHours(lvHrs)}</td><td class="py-3 px-4"><span class="font-bold text-emerald-300">${formatDaysAndHoursFromHours(bal.remainingHours)}</span><span class="block text-[11px] text-slate-400">${formatHours(bal.remainingHours)} / ${formatHours(bal.quotaHours)}</span></td><td class="py-3 px-4 text-emerald-400">${formatHours(otHrs)}</td></tr>`;
       }).join('') || `<tr><td colspan="7" class="py-6 text-center text-slate-500 text-xs">No records.</td></tr>`;
     }
     function computePayroll(rawEmp, mk) {
-      const emp = normalizeEmployeeRecord(rawEmp);
-      const basic = Number(emp.basic || 0), allow = Number(emp.fuelAllowance || 0) + Number(emp.telephoneAllowance || 0) + Number(emp.siteAllowance || 0);
+      const emp = normalizeEmployeeRecord(rawEmp), basic = Number(emp.basic || 0), allow = Number(emp.fuelAllowance || 0) + Number(emp.telephoneAllowance || 0) + Number(emp.siteAllowance || 0);
       const ot = state.ots.filter(o => o.empId === emp.id && o.status === 'Approved' && getRecordMonthKey(o, 'date') === mk).reduce((s, o) => s + calculateOTPay(emp, o.hours, o), 0);
       const cl = state.claims.filter(c => c.empId === emp.id && c.status === 'Approved' && getRecordMonthKey(c, 'date') === mk).reduce((s, c) => s + Number(c.amount || 0), 0);
       const ded = Number(emp.kwspDeduction || 0) + Number(emp.pcb || 0) + Number(emp.otherDeduction || 0);
@@ -983,17 +961,14 @@
     }
     function computeAdminPay(a) { const b = Number(a.basic || 0), al = Number(a.fuelAllowance || 0) + Number(a.telephoneAllowance || 0), d = Number(a.kwspDeduction || 0); return { basic: b, totalAllowances: al, kwspDeduction: d, netPay: Math.max(0, b + al - d) }; }
 
-    // Auth & actions
     function selectLoginRole(role) {
       loginRoleChoice = role === 'admin' ? 'admin' : 'staff'; const isAdm = loginRoleChoice === 'admin';
       document.getElementById('login-tab-staff').className = `py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-2 ${!isAdm ? 'font-extrabold bg-emerald-500 text-slate-950 shadow' : 'font-semibold text-slate-300'}`;
       document.getElementById('login-tab-admin').className = `py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-2 ${isAdm ? 'font-extrabold bg-emerald-500 text-slate-950 shadow' : 'font-semibold text-slate-300'}`;
-      document.getElementById('login-form-staff').classList.toggle('hidden', isAdm);
-      document.getElementById('login-form-admin').classList.toggle('hidden', !isAdm);
+      document.getElementById('login-form-staff').classList.toggle('hidden', isAdm); document.getElementById('login-form-admin').classList.toggle('hidden', !isAdm);
     }
     function verifyStaffLogin() {
-      const id = document.getElementById('login-staff-select').value, pass = document.getElementById('login-staff-password').value;
-      const emp = state.employees.find(e => e.id === id); if (!emp) return;
+      const id = document.getElementById('login-staff-select').value, pass = document.getElementById('login-staff-password').value, emp = state.employees.find(e => e.id === id); if (!emp) return;
       if (pass === (emp.password || INITIAL_STAFF_PASS)) {
         state.activeStaffId = emp.id; isStaffAuthenticated = true; isAdminUnlocked = false; currentTab = 'attendance';
         persistSessionState(); saveState(); renderAll();
@@ -1002,8 +977,7 @@
       } else document.getElementById('staff-login-error').classList.remove('hidden');
     }
     function verifyLoginAdminPin() {
-      const id = document.getElementById('login-admin-select').value, pin = document.getElementById('login-admin-pin').value.trim();
-      const adm = state.admins.find(a => a.id === id); if (!adm) return;
+      const id = document.getElementById('login-admin-select').value, pin = document.getElementById('login-admin-pin').value.trim(), adm = state.admins.find(a => a.id === id); if (!adm) return;
       if (pin === String(adm.pin || '1234')) {
         state.activeAdminId = adm.id; isAdminUnlocked = true; isStaffAuthenticated = false;
         const p = getAdminPermissions(adm); currentTab = (!p.viewAllStaff && !p.canManageClaims && !p.canViewPayslip) ? 'leave' : 'dashboard';
@@ -1020,11 +994,20 @@
       currentTab = tab; markTabBadgesSeen(currentTab); markCurrentTabDecisionsSeen(currentTab); persistSessionState(); renderAll();
     }
     function applyBossApproverLayout() {
-      const lf = document.getElementById('leave-form-col'), lt = document.getElementById('leave-table-col'), or = document.getElementById('ot-section-row'), of = document.getElementById('ot-form-col'), ot = document.getElementById('ot-table-col'), cf = document.getElementById('claim-form-col'), ct = document.getElementById('claim-table-col');
-      if (isAdminUnlocked) {
+      const lf = document.getElementById('leave-form-col'), lt = document.getElementById('leave-table-col'),
+            or = document.getElementById('ot-section-row'), of = document.getElementById('ot-form-col'), ot = document.getElementById('ot-table-col'),
+            cf = document.getElementById('claim-form-col'), ct = document.getElementById('claim-table-col');
+      const boss = isCurrentUserBoss();
+      const subAdm = isSubAdminUser();
+
+      if (boss) {
         lf.classList.add('hidden'); lt.className = 'lg:col-span-12 glass-panel rounded-2xl overflow-hidden';
         of.classList.add('hidden'); ot.className = 'lg:col-span-12 glass-panel rounded-2xl overflow-hidden';
         cf.classList.add('hidden'); ct.className = 'lg:col-span-12 glass-panel rounded-2xl overflow-hidden';
+      } else if (subAdm) {
+        lf.classList.remove('hidden'); lt.className = 'lg:col-span-7 glass-panel rounded-2xl overflow-hidden';
+        or.classList.remove('hidden'); of.classList.remove('hidden'); ot.className = 'lg:col-span-7 glass-panel rounded-2xl overflow-hidden';
+        cf.classList.remove('hidden'); ct.className = 'lg:col-span-7 glass-panel rounded-2xl overflow-hidden';
       } else {
         lf.classList.remove('hidden'); lt.className = 'lg:col-span-7 glass-panel rounded-2xl overflow-hidden';
         const otOn = getEffectiveOtEnabled(), clOn = getEffectiveClaimsEnabled();
@@ -1034,86 +1017,108 @@
     }
     function updateRoleUI() {
       const logged = isAdminUnlocked || isStaffAuthenticated;
-      document.getElementById('app-sidebar').classList.toggle('hidden', !logged);
-      document.getElementById('app-sidebar').classList.toggle('lg:flex', logged);
-      document.getElementById('main-shell').classList.toggle('lg:pl-64', logged);
-      document.getElementById('mobile-nav-bar').classList.toggle('hidden', !logged);
-      document.getElementById('role-banner-wrapper').classList.toggle('hidden', !logged);
-      document.getElementById('logout-session-btn').classList.toggle('hidden', !logged);
-      document.getElementById('session-user-pill').classList.toggle('hidden', !logged);
-      document.documentElement.classList.toggle('is-staff', isStaffAuthenticated && !isAdminUnlocked);
+      document.getElementById('app-sidebar').classList.toggle('hidden', !logged); document.getElementById('app-sidebar').classList.toggle('lg:flex', logged);
+      document.getElementById('main-shell').classList.toggle('lg:pl-64', logged); document.getElementById('mobile-nav-bar').classList.toggle('hidden', !logged);
+      document.getElementById('role-banner-wrapper').classList.toggle('hidden', !logged); document.getElementById('logout-session-btn').classList.toggle('hidden', !logged);
+      document.getElementById('session-user-pill').classList.toggle('hidden', !logged); document.documentElement.classList.toggle('is-staff', isStaffAuthenticated && !isAdminUnlocked);
       if (!logged) return;
       const boss = isCurrentUserBoss(), adm = isAdminUnlocked ? getActiveAdmin() : null, p = isAdminUnlocked ? getAdminPermissions(adm) : null;
-      document.querySelectorAll('.admin-only-nav').forEach(el => el.classList.toggle('hidden', !isAdminUnlocked));
-      document.querySelectorAll('.boss-only-nav').forEach(el => el.classList.toggle('hidden', !boss));
-      document.querySelectorAll('.staff-only-nav').forEach(el => el.classList.toggle('hidden', isAdminUnlocked));
-      document.querySelectorAll('.subadmin-only-nav').forEach(el => el.classList.toggle('hidden', !isSubAdminUser()));
+      document.querySelectorAll('.admin-only-nav').forEach(el => el.classList.toggle('hidden', !isAdminUnlocked)); document.querySelectorAll('.boss-only-nav').forEach(el => el.classList.toggle('hidden', !boss));
+      document.querySelectorAll('.staff-only-nav').forEach(el => el.classList.toggle('hidden', isAdminUnlocked)); document.querySelectorAll('.subadmin-only-nav').forEach(el => el.classList.toggle('hidden', !isSubAdminUser()));
       if (isAdminUnlocked) {
-        document.getElementById('nav-claims').classList.toggle('hidden', !p.canManageClaims); document.getElementById('mnav-claims').classList.toggle('hidden', !p.canManageClaims);
+        const showAdminClaimsTab = boss || p.canManageClaims || isSubAdminUser();
+        document.getElementById('nav-claims').classList.toggle('hidden', !showAdminClaimsTab); document.getElementById('mnav-claims').classList.toggle('hidden', !showAdminClaimsTab);
         document.getElementById('nav-payroll').classList.toggle('hidden', !p.canViewPayslip); document.getElementById('mnav-payroll').classList.toggle('hidden', !p.canViewPayslip);
-        document.getElementById('session-user-label').textContent = adm.name; document.getElementById('role-banner-text').innerHTML = `<strong>${adm.name}</strong>`;
+        document.getElementById('session-user-label').innerHTML = `${adm.name}${renderHRBadge(adm)}`;
+        document.getElementById('role-banner-text').innerHTML = `<strong>${adm.name}</strong>${renderHRBadge(adm)}`;
+        document.getElementById('sidebar-subtitle').innerHTML = `${adm.name}${renderHRBadge(adm)}`;
         document.getElementById('staff-set-pass-btn').classList.add('hidden'); document.getElementById('admin-dir-section').classList.remove('hidden');
       } else {
         const clVis = getEffectiveClaimsEnabled();
         document.getElementById('nav-claims').classList.toggle('hidden', !clVis); document.getElementById('mnav-claims').classList.toggle('hidden', !clVis);
         const emp = getEmployee(state.activeStaffId);
-        document.getElementById('session-user-label').textContent = emp.name; document.getElementById('role-banner-text').innerHTML = `Logged in as <strong>${emp.name}</strong>`;
+        document.getElementById('session-user-label').textContent = emp.name;
+        document.getElementById('role-banner-text').innerHTML = `Logged in as <strong>${emp.name}</strong>`;
+        document.getElementById('sidebar-subtitle').textContent = 'MRA Pro Team • Staff Portal';
         document.getElementById('staff-set-pass-btn').classList.remove('hidden'); document.getElementById('admin-dir-section').classList.add('hidden');
       }
       applyBossApproverLayout();
     }
 
-    async function startCamera() { cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } }); const v = document.getElementById('camera-video'); v.srcObject = cameraStream; v.classList.remove('hidden'); document.getElementById('camera-placeholder').classList.add('hidden'); }
-    function capturePhoto() { const v = document.getElementById('camera-video'); const c = document.getElementById('camera-canvas'); c.width = 480; c.height = 270; c.getContext('2d').drawImage(v, 0, 0, 480, 270); capturedSelfieDataUrl = c.toDataURL('image/jpeg', 0.65); const p = document.getElementById('selfie-preview'); p.src = capturedSelfieDataUrl; p.classList.remove('hidden'); v.classList.add('hidden'); cameraStream?.getTracks().forEach(t => t.stop()); }
+    async function startCamera() {
+      cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+      const v = document.getElementById('camera-video'); v.srcObject = cameraStream; v.classList.remove('hidden');
+      document.getElementById('selfie-preview').classList.add('hidden'); document.getElementById('camera-placeholder').classList.add('hidden');
+    }
+    function capturePhoto() {
+      const v = document.getElementById('camera-video'), c = document.getElementById('camera-canvas');
+      if (!v || !c || !v.videoWidth || !v.videoHeight) return;
+      const vw = v.videoWidth, vh = v.videoHeight, targetRatio = 16 / 9, srcRatio = vw / vh;
+      let sx = 0, sy = 0, sw = vw, sh = vh;
+      if (srcRatio > targetRatio) { sw = Math.round(vh * targetRatio); sx = Math.round((vw - sw) / 2); }
+      else if (srcRatio < targetRatio) { sh = Math.round(vw / targetRatio); sy = Math.round((vh - sh) / 2); }
+      c.width = 640; c.height = 360;
+      const ctx = c.getContext('2d');
+      ctx.save(); ctx.translate(c.width, 0); ctx.scale(-1, 1);
+      ctx.drawImage(v, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      ctx.restore();
+      capturedSelfieDataUrl = c.toDataURL('image/jpeg', 0.72);
+      const p = document.getElementById('selfie-preview'); p.src = capturedSelfieDataUrl; p.classList.remove('hidden');
+      v.classList.add('hidden'); cameraStream?.getTracks().forEach(t => t.stop());
+    }
     function getTodayLabel() { return new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); }
     function getCurrentTimeLabel(d = new Date()) { return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
     function submitClockIn() { const empId = getActiveClockActorId(); if (!capturedSelfieDataUrl) return alert('Snap selfie first.'); const now = new Date(), pol = evaluateClockInPolicy(now); state.attendance.unshift({ id: 'ATT' + Date.now(), empId, date: getTodayLabel(), year: now.getFullYear(), month: now.getMonth() + 1, clockIn: getCurrentTimeLabel(now), clockOut: null, lateDeductHours: pol.deductHours, status: pol.status, selfieIn: capturedSelfieDataUrl, selfieOut: null }); capturedSelfieDataUrl = null; saveState(); renderAll(); }
     function submitClockOut() {
-      const empId = getActiveClockActorId();
-      const sh = state.attendance.find(a => a.empId === empId && !a.clockOut);
+      const empId = getActiveClockActorId(), sh = state.attendance.find(a => a.empId === empId && !a.clockOut);
       if (!sh || !capturedSelfieDataUrl) return alert('Snap selfie first.');
       const now = new Date(), outPol = evaluateClockOutPolicy(now);
-      sh.clockOut = getCurrentTimeLabel(now);
-      sh.selfieOut = capturedSelfieDataUrl;
-      sh.clockOutStatus = outPol.status;
-      sh.otEligible = outPol.otEligible;
+      sh.clockOut = getCurrentTimeLabel(now); sh.selfieOut = capturedSelfieDataUrl; sh.clockOutStatus = outPol.status; sh.otEligible = outPol.otEligible;
       if (!sh.status || sh.status.startsWith('On Time')) sh.status = outPol.status;
       capturedSelfieDataUrl = null; saveState(); renderAll();
+    }
+    function completeClockOutByHR(attId) {
+      if (!isHRUser()) return alert('Hanya HR sahaja dibenarkan melengkapkan Clock Out.');
+      const sh = state.attendance.find(a => a.id === attId);
+      if (!sh || sh.clockOut) return;
+      const outTime = prompt('Masukkan masa Clock Out (contoh: 05:30 PM):', '05:30 PM');
+      if (!outTime || !outTime.trim()) return;
+      sh.clockOut = outTime.trim();
+      sh.clockOutByHR = true;
+      sh.status = 'Completed (by HR)';
+      saveState(); renderAll();
     }
 
     function submitLeave() {
       const empId = document.getElementById('leave-employee').value; if (!empId) return;
-      const sDate = document.getElementById('leave-start-date').value, eDate = document.getElementById('leave-end-date').value || sDate;
-      const days = Math.max(1, parseInt(document.getElementById('leave-days').value, 10) || 1);
-      const reason = document.getElementById('leave-reason').value.trim(); if (!reason) return alert('Enter reason.');
+      const sDate = document.getElementById('leave-start-date').value, eDate = document.getElementById('leave-end-date').value || sDate, days = Math.max(1, parseInt(document.getElementById('leave-days').value, 10) || 1), reason = document.getElementById('leave-reason').value.trim();
+      if (!reason) return alert('Enter reason.');
       const d = new Date((sDate || new Date().toISOString().slice(0, 10)) + 'T00:00:00');
-      const bal = getLeaveSummary(empId, d.getFullYear());
-      if (days * HOURS_PER_DAY > bal.remainingHours) return alert('Insufficient A/L balance.');
+      if (!SUBADMIN_IDS.has(empId)) {
+        const bal = getLeaveSummary(empId, d.getFullYear());
+        if (days * HOURS_PER_DAY > bal.remainingHours) return alert('Insufficient A/L balance.');
+      }
       state.leaves.unshift({ id: 'LV' + Date.now(), empId, date: sDate, startDate: sDate, endDate: eDate, year: d.getFullYear(), month: d.getMonth() + 1, days, reason, status: 'Pending' });
       document.getElementById('leave-reason').value = ''; saveState(); renderAll();
     }
     function decideLeave(id, decision) {
-      if (!isAdminUnlocked || !getAdminPermissions(getActiveAdmin()).canManageLeaves) return;
       const item = state.leaves.find(l => l.id === id); if (!item) return;
+      if (SUBADMIN_IDS.has(item.empId) ? !isCurrentUserBoss() : (!isAdminUnlocked || !getAdminPermissions(getActiveAdmin()).canManageLeaves)) return;
       item.status = decision; saveState(); renderAll();
-      notifyUser(decision === 'Approved' ? 'Cuti Diluluskan' : 'Cuti Ditolak', `${getEmployee(item.empId).name} (${item.days}d) — ${decision}.`, decision === 'Approved' ? 'emerald' : 'rose', `staff:${item.empId}`);
+      notifyUser(decision === 'Approved' ? 'Cuti Diluluskan' : 'Cuti Ditolak', `${getClockActorProfile(item.empId).name} (${item.days}d) — ${decision}.`, decision === 'Approved' ? 'emerald' : 'rose', SUBADMIN_IDS.has(item.empId) ? `admin:${item.empId}` : `staff:${item.empId}`);
     }
     function submitOT() {
-      const empId = document.getElementById('ot-employee').value;
-      const date = document.getElementById('ot-date').value || new Date().toISOString().slice(0, 10);
-      const hours = parseFloat(document.getElementById('ot-hours').value) || 0;
-      const rateType = document.getElementById('ot-rate-type').value;
-      const note = document.getElementById('ot-note').value.trim() || '-';
+      const empId = document.getElementById('ot-employee').value, date = document.getElementById('ot-date').value || new Date().toISOString().slice(0, 10), hours = parseFloat(document.getElementById('ot-hours').value) || 0, rateType = document.getElementById('ot-rate-type').value, note = document.getElementById('ot-note').value.trim() || '-';
       if (hours < 0.5) return alert('Minimum OT ialah 0.5 jam.');
       const now = new Date(), todayIso = now.toISOString().slice(0, 10);
-      if (rateType === '1.5' && date === todayIso && (now.getHours() * 60 + now.getMinutes()) <= 1080) {
-        return alert('Normal OT hanya layak selepas 06:00pm.');
-      }
-      const d = new Date(date);
-      state.ots.unshift({ id: 'OT' + Date.now(), empId, date, year: d.getFullYear(), month: d.getMonth() + 1, hours, rateType, note, status: 'Pending' });
-      saveState(); renderAll();
+      if (rateType === '1.5' && date === todayIso && (now.getHours() * 60 + now.getMinutes()) <= 1080) return alert('Normal OT hanya layak selepas 06:00pm.');
+      const d = new Date(date); state.ots.unshift({ id: 'OT' + Date.now(), empId, date, year: d.getFullYear(), month: d.getMonth() + 1, hours, rateType, note, status: 'Pending' }); saveState(); renderAll();
     }
-    function decideOT(id, decision) { const o = state.ots.find(x => x.id === id); if (o) { o.status = decision; saveState(); renderAll(); } }
+    function decideOT(id, decision) {
+      const o = state.ots.find(x => x.id === id); if (!o) return;
+      if (SUBADMIN_IDS.has(o.empId) ? !isCurrentUserBoss() : (!isAdminUnlocked || !getAdminPermissions(getActiveAdmin()).canManageOT)) return;
+      o.status = decision; saveState(); renderAll();
+    }
 
     function addClaimItemRow(name = '', price = '') { const c = document.getElementById('claim-items-container'); const row = document.createElement('div'); row.className = 'claim-item-row flex items-center gap-2'; row.innerHTML = `<input type="text" value="${name}" placeholder="Item" oninput="recalcClaimFormTotal()" class="claim-item-name dark-input flex-1 rounded-xl px-3 py-2 text-xs" /><input type="number" value="${price}" step="0.01" placeholder="0.00" oninput="recalcClaimFormTotal()" class="claim-item-price dark-input w-24 rounded-xl px-2.5 py-2 text-xs text-right" />`; c.appendChild(row); }
     function collectClaimItemsFromForm() { return Array.from(document.querySelectorAll('#claim-items-container .claim-item-row')).map(r => ({ name: r.querySelector('.claim-item-name').value.trim() || 'Item', price: parseFloat(r.querySelector('.claim-item-price').value) || 0 })).filter(i => i.price > 0); }
@@ -1123,7 +1128,11 @@
     function openReceiptModal(src, title) { document.getElementById('receipt-lightbox-title').textContent = title; document.getElementById('receipt-lightbox-img').src = src; document.getElementById('receipt-lightbox-modal').classList.remove('hidden'); }
     function closeReceiptModal() { document.getElementById('receipt-lightbox-modal').classList.add('hidden'); }
     function submitClaim() { const empId = document.getElementById('claim-employee').value, date = document.getElementById('claim-date').value || new Date().toISOString().slice(0, 10), items = collectClaimItemsFromForm(); if (!items.length) return alert('Add claim item.'); const total = items.reduce((s, i) => s + i.price, 0), d = new Date(date); state.claims.unshift({ id: 'CL' + Date.now(), empId, date, year: d.getFullYear(), month: d.getMonth() + 1, item: items.map(i => `${i.name} (${formatRM(i.price)})`).join(', '), amount: total, receiptPhoto: claimReceiptDataUrl, status: 'Pending' }); clearClaimReceiptPhoto(); document.getElementById('claim-items-container').innerHTML = ''; addClaimItemRow(); saveState(); renderAll(); }
-    function decideClaim(id, decision) { const c = state.claims.find(x => x.id === id); if (c) { c.status = decision; saveState(); renderAll(); } }
+    function decideClaim(id, decision) {
+      const c = state.claims.find(x => x.id === id); if (!c) return;
+      if (SUBADMIN_IDS.has(c.empId) ? !isCurrentUserBoss() : (!isAdminUnlocked || !getAdminPermissions(getActiveAdmin()).canManageClaims)) return;
+      c.status = decision; saveState(); renderAll();
+    }
 
     function openSetOwnPasswordModal() { const emp = getEmployee(state.activeStaffId); formStaffOwnPhotoDataUrl = emp.photo || null; syncStaffOwnPhotoPreview(); document.getElementById('staff-custom-password-input').value = emp.password || INITIAL_STAFF_PASS; document.getElementById('set-own-pass-modal').classList.remove('hidden'); }
     function closeSetOwnPasswordModal() { document.getElementById('set-own-pass-modal').classList.add('hidden'); }
@@ -1150,63 +1159,143 @@
     function saveAdminProfile() { const idx = state.admins.findIndex(a => a.id === state.activeAdminId); if (idx === -1) return; state.admins[idx] = { ...state.admins[idx], photo: formAdminProfPhotoDataUrl || '', name: document.getElementById('admin-prof-name').value, role: document.getElementById('admin-prof-role').value, company: document.getElementById('admin-prof-company').value, phone: document.getElementById('admin-prof-phone').value, location: document.getElementById('admin-prof-location').value, basic: parseFloat(document.getElementById('admin-prof-basic').value) || 0, fuelAllowance: parseFloat(document.getElementById('admin-prof-fuel-allow').value) || 0, telephoneAllowance: parseFloat(document.getElementById('admin-prof-tel-allow').value) || 0, kwspDeduction: parseFloat(document.getElementById('admin-prof-kwsp').value) || 0 }; saveState(); renderAll(); alert('Saved.'); }
     function saveAdminProfilePin() { const p = document.getElementById('admin-prof-new-pin').value.trim(); if (p.length < 4) return; state.admins.find(a => a.id === state.activeAdminId).pin = p; saveState(); alert('PIN updated.'); }
 
-    function openPayslip(empId, mk) { const p = computePayroll(getEmployee(empId), mk); document.getElementById('payslip-content').innerHTML = `<div class="space-y-1 text-xs"><div>Basic: ${formatRM(p.basic)}</div><div>Allowances: +${formatRM(p.totalAllowances)}</div><div>OT: +${formatRM(p.approvedOT)}</div><div>Claims: +${formatRM(p.approvedClaims)}</div><div>Ded: -${formatRM(p.totalDeductions)}</div><div class="font-bold text-emerald-400">Net: ${formatRM(p.netPay)}</div></div>`; document.getElementById('payslip-modal').classList.remove('hidden'); }
-    function openAdminPayslip(id) { const p = computeAdminPay(state.admins.find(a => a.id === id)); document.getElementById('payslip-content').innerHTML = `<div class="font-bold text-amber-300">Net: ${formatRM(p.netPay)}</div>`; document.getElementById('payslip-modal').classList.remove('hidden'); }
-    function closePayslip() { document.getElementById('payslip-modal').classList.add('hidden'); }
-    function openAttendanceMonthlySlip() {
-      const mk = getSelectedAttendanceMonth();
-      const modal = document.getElementById('att-monthly-slip-modal');
-      const box = document.getElementById('att-monthly-slip-content');
-      if (!modal || !box) return;
-
-      const scopedEmps = getScopedEmployeesForActiveUser();
-      const attIds = getScopedAttendanceIdsForActiveUser(new Set(scopedEmps.map(e => e.id)));
-      const targetActorId = (!isAdminUnlocked && state.activeStaffId) ? state.activeStaffId : null;
-
-      const rows = state.attendance.filter(a => {
-        const allowed = targetActorId ? (a.empId === targetActorId) : attIds.has(a.empId);
-        return allowed && getRecordMonthKey(a, 'date') === mk;
-      });
-
-      const totalLateHrs = rows.reduce((sum, r) => sum + Number(r.lateDeductHours || 0), 0);
-      const completedShifts = rows.filter(r => r.clockIn && r.clockOut).length;
-
-      const tableRows = rows.map(r => {
-        const prof = getClockActorProfile(r.empId);
-        return `
-          <tr class="border-b border-slate-800/70">
-            <td class="py-2 px-2">${r.date || '-'}</td>
-            <td class="py-2 px-2 font-semibold">${prof.name}</td>
-            <td class="py-2 px-2">${r.clockIn || '-'}</td>
-            <td class="py-2 px-2">${r.clockOut || '-'}</td>
-            <td class="py-2 px-2 text-rose-300">${Number(r.lateDeductHours || 0) > 0 ? '-' + formatHours(r.lateDeductHours) : '0h'}</td>
-            <td class="py-2 px-2">${r.status || '-'}</td>
-          </tr>
-        `;
-      }).join('') || `<tr><td colspan="6" class="py-4 text-center text-slate-400">Tiada rekod kehadiran untuk ${formatMonthKeyLabel(mk) || mk}.</td></tr>`;
-
-      box.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
-          <div>
-            <p class="text-sm font-extrabold text-white">MRA Pro Team — Attendance Report</p>
-            <p class="text-[11px] text-slate-400">Bulan: <strong>${formatMonthKeyLabel(mk) || mk}</strong> • Rekod: ${rows.length} • Lengkap In/Out: ${completedShifts}</p>
-          </div>
-          <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 font-bold">Late A/L: -${formatHours(totalLateHrs)}</span>
+    function buildPayslipSheetHTML({ title, subtitle, personName, personRole, personDept, refId, periodLabel, rowsEarnings, rowsDeductions, grossPay, totalDeductions, netPay }) {
+      const renderRows = (rows) => rows.map(([label, val, cls = '']) => `
+        <div class="flex items-center justify-between py-1.5 border-b border-slate-800/60 last:border-b-0">
+          <span class="text-slate-300">${label}</span>
+          <span class="font-semibold tabular-nums ${cls}">${val}</span>
         </div>
-        <div class="overflow-x-auto">
+      `).join('');
+
+      return `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-2xl bg-slate-950/70 border border-slate-800/90 p-4 text-xs">
+          <div class="space-y-1">
+            <p class="text-slate-400">Employee / Name</p>
+            <p class="font-extrabold text-white text-sm">${personName}</p>
+            <p class="text-slate-400">${personRole}${personDept ? ` • ${personDept}` : ''}</p>
+          </div>
+          <div class="sm:text-right space-y-1">
+            <p class="text-slate-400">Pay Period</p>
+            <p class="font-extrabold text-emerald-300 text-sm">${periodLabel}</p>
+            <p class="text-slate-500 font-mono text-[11px]">Ref: ${refId}</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="rounded-2xl border border-slate-800/90 bg-slate-950/45 p-4">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400 mb-2">Earnings</p>
+            ${renderRows(rowsEarnings)}
+            <div class="flex items-center justify-between pt-2.5 mt-2 border-t border-slate-700 font-bold text-white">
+              <span>Gross Earnings</span>
+              <span class="tabular-nums">${formatRM(grossPay)}</span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-800/90 bg-slate-950/45 p-4">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-rose-400 mb-2">Deductions</p>
+            ${renderRows(rowsDeductions)}
+            <div class="flex items-center justify-between pt-2.5 mt-2 border-t border-slate-700 font-bold text-white">
+              <span>Total Deductions</span>
+              <span class="tabular-nums text-rose-300">-${formatRM(totalDeductions)}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-emerald-500/15 border border-emerald-500/35 px-5 py-4 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">${title}</p>
+            <p class="text-xs text-slate-300">${subtitle}</p>
+          </div>
+          <p class="text-xl sm:text-2xl font-extrabold text-emerald-300 tabular-nums">${formatRM(netPay)}</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-8 pt-4 text-[11px] text-slate-400">
+          <div class="border-t border-slate-700 pt-2">Prepared / Issued By (MRA Pro Team)</div>
+          <div class="border-t border-slate-700 pt-2 text-right">Employee Acknowledgement</div>
+        </div>
+      `;
+    }
+
+    function openPayslip(empId, mk) {
+      const emp = getEmployee(empId), p = computePayroll(emp, mk);
+      const allow = Number(emp.fuelAllowance || 0) + Number(emp.telephoneAllowance || 0) + Number(emp.siteAllowance || 0);
+      const grossPay = p.basic + allow + p.approvedOT + p.approvedClaims;
+      document.getElementById('payslip-title').textContent = 'Monthly Payslip';
+      document.getElementById('payslip-subtitle').textContent = 'MRA Pro Team Sdn. Bhd. • Computer-Generated Statement';
+      document.getElementById('payslip-content').innerHTML = buildPayslipSheetHTML({
+        title: 'Net Pay Payable', subtitle: 'Includes approved OT & claims for selected month',
+        personName: emp.name, personRole: emp.role || 'Staff', personDept: emp.dept || '',
+        refId: `PS-${mk}-${emp.id.slice(-4).toUpperCase()}`, periodLabel: formatMonthKeyLabel(mk) || mk,
+        rowsEarnings: [
+          ['Basic Salary', formatRM(p.basic)], ['Fuel Allowance', formatRM(emp.fuelAllowance || 0)],
+          ['Telephone Allowance', formatRM(emp.telephoneAllowance || 0)], ['Site Allowance', formatRM(emp.siteAllowance || 0)],
+          ['Approved OT', `+${formatRM(p.approvedOT)}`, 'text-emerald-300'], ['Approved Claims', `+${formatRM(p.approvedClaims)}`, 'text-emerald-300']
+        ],
+        rowsDeductions: [['KWSP / EPF', formatRM(emp.kwspDeduction || 0)], ['PCB / Tax', formatRM(emp.pcb || 0)], ['Other Deductions', formatRM(emp.otherDeduction || 0)]],
+        grossPay, totalDeductions: p.totalDeductions, netPay: p.netPay
+      });
+      document.getElementById('payslip-modal').classList.remove('hidden');
+    }
+
+    function openAdminPayslip(id) {
+      const adm = state.admins.find(a => a.id === id); if (!adm) return;
+      const ap = computeAdminPay(adm), mk = getSelectedPayrollMonth(), grossPay = ap.basic + ap.totalAllowances;
+      document.getElementById('payslip-title').textContent = 'Management Payslip';
+      document.getElementById('payslip-subtitle').textContent = `${adm.company || 'MRA Pro Team Sdn. Bhd.'} • Admin / Management`;
+      document.getElementById('payslip-content').innerHTML = buildPayslipSheetHTML({
+        title: 'Net Pay Payable', subtitle: 'Management compensation summary',
+        personName: adm.name, personRole: adm.role || 'Admin', personDept: adm.location || '',
+        refId: `ADM-${mk}-${adm.id.slice(-2).toUpperCase()}`, periodLabel: formatMonthKeyLabel(mk) || mk,
+        rowsEarnings: [['Basic Salary', formatRM(ap.basic)], ['Fuel Allowance', formatRM(adm.fuelAllowance || 0)], ['Telephone Allowance', formatRM(adm.telephoneAllowance || 0)]],
+        rowsDeductions: [['KWSP / EPF', formatRM(ap.kwspDeduction || 0)]],
+        grossPay, totalDeductions: ap.kwspDeduction || 0, netPay: ap.netPay
+      });
+      document.getElementById('payslip-modal').classList.remove('hidden');
+    }
+    function closePayslip() { document.getElementById('payslip-modal').classList.add('hidden'); }
+
+    function openAttendanceMonthlySlip() {
+      const mk = getSelectedAttendanceMonth(), modal = document.getElementById('att-monthly-slip-modal'), box = document.getElementById('att-monthly-slip-content');
+      if (!modal || !box) return;
+      const scopedEmps = getScopedEmployeesForActiveUser(), attIds = getScopedAttendanceIdsForActiveUser(new Set(scopedEmps.map(e => e.id)));
+      const targetActorId = (!isAdminUnlocked && state.activeStaffId) ? state.activeStaffId : null;
+      const rows = state.attendance.filter(a => (targetActorId ? a.empId === targetActorId : attIds.has(a.empId)) && getRecordMonthKey(a, 'date') === mk);
+      const leaveRows = state.leaves.filter(l => l.status === 'Approved' && (targetActorId ? l.empId === targetActorId : attIds.has(l.empId)) && getRecordMonthKey(l, 'date') === mk);
+      const totalLateHrs = Math.round(rows.reduce((sum, r) => sum + Number(r.lateDeductHours || 0), 0) * 100) / 100;
+      const lateCount = rows.filter(r => Number(r.lateDeductHours || 0) > 0).length, completedShifts = rows.filter(r => r.clockIn && r.clockOut).length;
+      const periodLabel = formatMonthKeyLabel(mk) || mk, generatedDate = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      const scopeTitle = targetActorId ? getClockActorProfile(targetActorId).name : (isCurrentUserBoss() ? 'All Staff & Admins' : `${getActiveAdmin().name} (Assigned Team)`);
+      const scopeSub = targetActorId ? (getClockActorProfile(targetActorId).role || 'Staff') : 'Department / Team Attendance Summary';
+      const attTableRows = rows.map(r => {
+        const prof = getClockActorProfile(r.empId), lateVal = Number(r.lateDeductHours || 0);
+        const displayStatus = r.clockOutByHR ? 'Completed (by HR)' : (r.status || '-');
+        return `<tr class="border-b border-slate-800/70 last:border-b-0"><td class="py-2 px-3 whitespace-nowrap font-medium">${r.date || '-'}</td><td class="py-2 px-3 font-bold">${prof.name}</td><td class="py-2 px-3 whitespace-nowrap tabular-nums">${r.clockIn || '-'}</td><td class="py-2 px-3 whitespace-nowrap tabular-nums">${r.clockOut || 'On shift'}</td><td class="py-2 px-3 whitespace-nowrap tabular-nums ${lateVal > 0 ? 'text-rose-300 font-bold' : 'text-slate-400'}">${lateVal > 0 ? '-' + formatHours(lateVal) : '0h'}</td><td class="py-2 px-3">${displayStatus}</td></tr>`;
+      }).join('');
+      const leaveTableRows = leaveRows.map(l => {
+        const prof = getClockActorProfile(l.empId);
+        return `<tr class="border-b border-slate-800/70 last:border-b-0 bg-sky-500/5"><td class="py-2 px-3 whitespace-nowrap font-medium text-sky-300">${formatLeaveDateRange(l)}</td><td class="py-2 px-3 font-bold">${prof.name}</td><td class="py-2 px-3 whitespace-nowrap text-sky-300">LEAVE</td><td class="py-2 px-3 whitespace-nowrap text-sky-300">${l.days} day(s)</td><td class="py-2 px-3 whitespace-nowrap tabular-nums text-slate-400">-</td><td class="py-2 px-3 font-semibold text-sky-300">On Leave (Approved)${l.reason ? ` — ${l.reason}` : ''}</td></tr>`;
+      }).join('');
+      const tableRows = (attTableRows + leaveTableRows) || `<tr><td colspan="6" class="py-6 text-center text-slate-400">Tiada rekod kehadiran untuk ${periodLabel}.</td></tr>`;
+      box.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-2xl bg-slate-950/70 border border-slate-800/90 p-4">
+          <div class="space-y-1"><p class="text-slate-400 text-[11px]">Staff / Scope</p><p class="font-extrabold text-white text-sm">${scopeTitle}</p><p class="text-slate-400 text-[11px]">${scopeSub}</p></div>
+          <div class="sm:text-right space-y-1"><p class="text-slate-400 text-[11px]">Attendance Period</p><p class="font-extrabold text-sky-300 text-sm">${periodLabel}</p><p class="text-slate-500 font-mono text-[11px]">Printed: ${generatedDate}</p></div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="rounded-2xl bg-slate-950/55 border border-slate-800/90 p-3"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Logs</p><p class="text-lg font-extrabold text-white mt-1 tabular-nums">${rows.length}</p></div>
+          <div class="rounded-2xl bg-slate-950/55 border border-slate-800/90 p-3"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Complete In/Out</p><p class="text-lg font-extrabold text-emerald-300 mt-1 tabular-nums">${completedShifts}</p></div>
+          <div class="rounded-2xl bg-slate-950/55 border border-slate-800/90 p-3"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Late Days</p><p class="text-lg font-extrabold text-amber-300 mt-1 tabular-nums">${lateCount}</p></div>
+          <div class="rounded-2xl bg-rose-500/10 border border-rose-500/30 p-3"><p class="text-[10px] font-bold uppercase tracking-wider text-rose-300">Late A/L Ded.</p><p class="text-lg font-extrabold text-rose-300 mt-1 tabular-nums">${totalLateHrs > 0 ? '-' + formatHours(totalLateHrs) : '0h'}</p></div>
+        </div>
+        <div class="overflow-x-auto rounded-2xl border border-slate-800/90 bg-slate-950/40">
           <table class="w-full text-left border-collapse text-[11px]">
-            <thead>
-              <tr class="border-b border-slate-700 text-slate-400">
-                <th class="py-2 px-2">Date</th>
-                <th class="py-2 px-2">Name</th>
-                <th class="py-2 px-2">In</th>
-                <th class="py-2 px-2">Out</th>
-                <th class="py-2 px-2">Late A/L</th>
-                <th class="py-2 px-2">Status</th>
-              </tr>
-            </thead>
+            <thead><tr class="bg-slate-900/90 border-b border-slate-800 text-slate-400 uppercase tracking-wider text-[10px]"><th class="py-2.5 px-3">Date</th><th class="py-2.5 px-3">Name</th><th class="py-2.5 px-3">Clock In</th><th class="py-2.5 px-3">Clock Out</th><th class="py-2.5 px-3">Late A/L</th><th class="py-2.5 px-3">Status</th></tr></thead>
             <tbody>${tableRows}</tbody>
           </table>
+        </div>
+        <div class="grid grid-cols-2 gap-8 pt-6 text-[11px] text-slate-400">
+          <div class="border-t border-slate-700 pt-2">Prepared / Verified By (MRA Pro Team)</div>
+          <div class="border-t border-slate-700 pt-2 text-right">Employee / Supervisor Signature</div>
         </div>
       `;
       modal.classList.remove('hidden');
@@ -1216,7 +1305,6 @@
     function statusBadge(s) { return `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-200">${s || '-'}</span>`; }
     function selfiePairThumb(r) { return `<div class="flex gap-1">${r.selfieIn ? `<img src="${r.selfieIn}" class="w-8 h-8 rounded object-cover" />` : 'IN'}${r.selfieOut ? `<img src="${r.selfieOut}" class="w-8 h-8 rounded object-cover" />` : ''}</div>`; }
 
-    // Boss toggles (Staff sahaja)
     function getEffectiveOtEnabled() { return typeof state.otEnabled === 'boolean' ? state.otEnabled : false; }
     function toggleBossOtModule() { if (!isCurrentUserBoss()) return; state.otEnabled = !getEffectiveOtEnabled(); saveState(); renderAll(); }
     function getEffectiveClaimsEnabled() { return typeof state.claimsEnabled === 'boolean' ? state.claimsEnabled : false; }
@@ -1240,33 +1328,56 @@
       document.getElementById('page-title').textContent = TAB_TITLES[currentTab] || 'My Hadir';
       const mk = getSelectedPayrollMonth(), cmk = getSelectedClaimMonth(); getSelectedAttendanceMonth(); initLeaveDateInputs();
       if (!document.getElementById('claim-items-container').querySelector('.claim-item-row')) addClaimItemRow();
-      ['att-employee', 'leave-employee', 'ot-employee', 'claim-employee'].forEach(id => { const sel = document.getElementById(id); sel.innerHTML = (id === 'att-employee' && isSubAdminUser()) ? `<option value="${getActiveAdmin().id}">${getActiveAdmin().name}</option>` : `<option value="${state.activeStaffId}">${getEmployee(state.activeStaffId).name}</option>`; });
+      ['att-employee', 'leave-employee', 'ot-employee', 'claim-employee'].forEach(id => {
+        const sel = document.getElementById(id);
+        sel.innerHTML = isSubAdminUser()
+          ? `<option value="${getActiveAdmin().id}">${getActiveAdmin().name}</option>`
+          : `<option value="${state.activeStaffId}">${getEmployee(state.activeStaffId).name}</option>`;
+      });
       updateLeaveBalanceUI(); populateSupervisorDropdown();
       if (isAdminUnlocked && currentTab === 'admin-profile') populateAdminProfileForm();
 
-      const boss = isCurrentUserBoss(), p = isAdminUnlocked ? getAdminPermissions(getActiveAdmin()) : null;
+      const p = isAdminUnlocked ? getAdminPermissions(getActiveAdmin()) : null;
       const scopedEmps = getScopedEmployeesForActiveUser(), scopedIds = new Set(scopedEmps.map(e => e.id));
-      const attIds = getScopedAttendanceIdsForActiveUser(scopedIds);
-      const visAtt = state.attendance.filter(a => attIds.has(a.empId)), todayAtt = visAtt.filter(isRecordToday);
-      const visLv = state.leaves.filter(l => scopedIds.has(l.empId)), visOt = state.ots.filter(o => scopedIds.has(o.empId));
-      const visCl = state.claims.filter(c => scopedIds.has(c.empId) && (!cmk || getRecordMonthKey(c, 'date') === cmk));
+      const attIds = getScopedAttendanceIdsForActiveUser(scopedIds), visAtt = state.attendance.filter(a => attIds.has(a.empId)), todayAtt = visAtt.filter(isRecordToday);
+      const visLv = state.leaves.filter(l => attIds.has(l.empId)), visOt = state.ots.filter(o => attIds.has(o.empId));
+      const visCl = state.claims.filter(c => attIds.has(c.empId) && (!cmk || getRecordMonthKey(c, 'date') === cmk));
       document.getElementById('claim-monthly-total-badge').textContent = formatRM(visCl.reduce((s, c) => s + Number(c.amount || 0), 0));
-      document.getElementById('kpi-staff-count').textContent = scopedEmps.length;
-      document.getElementById('kpi-present-count').textContent = new Set(todayAtt.map(a => a.empId)).size;
+      document.getElementById('kpi-staff-count').textContent = scopedEmps.length; document.getElementById('kpi-present-count').textContent = new Set(todayAtt.map(a => a.empId)).size;
       document.getElementById('kpi-pending-count').textContent = visLv.filter(l => l.status === 'Pending').length;
       document.getElementById('kpi-payroll-total').textContent = formatRM(scopedEmps.reduce((s, e) => s + computePayroll(e, mk).netPay, 0));
 
       renderAnnualSummary();
-      const attRows = (showAllAttendanceHistory ? visAtt : todayAtt).map(a => `<tr><td class="py-3 px-4">${getClockActorProfile(a.empId).name}</td><td class="py-3 px-4">${selfiePairThumb(a)}</td><td class="py-3 px-4">${a.clockIn || '-'}</td><td class="py-3 px-4">${a.clockOut || 'On shift'}</td><td class="py-3 px-4">${statusBadge(a.status)}</td></tr>`).join('') || `<tr><td colspan="5" class="py-6 text-center text-slate-500 text-xs">No logs.</td></tr>`;
+      const attRows = (showAllAttendanceHistory ? visAtt : todayAtt).map(a => {
+        const displayStatus = a.clockOutByHR ? 'Completed (by HR)' : a.status;
+        const canHRComplete = isHRUser() && !a.clockOut && !isRecordToday(a);
+        const clockOutCell = a.clockOut ? a.clockOut : (canHRComplete ? `<button type="button" onclick="completeClockOutByHR('${a.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[11px] font-bold">Complete Out (HR)</button>` : 'On shift');
+        return `<tr><td class="py-3 px-4">${getClockActorProfile(a.empId).name}</td><td class="py-3 px-4">${selfiePairThumb(a)}</td><td class="py-3 px-4">${a.clockIn || '-'}</td><td class="py-3 px-4">${clockOutCell}</td><td class="py-3 px-4">${statusBadge(displayStatus)}</td></tr>`;
+      }).join('') || `<tr><td colspan="5" class="py-6 text-center text-slate-500 text-xs">No logs.</td></tr>`;
       document.getElementById('dash-attendance-body').innerHTML = attRows; document.getElementById('attendance-table-body').innerHTML = attRows;
 
-      document.getElementById('leave-table-body').innerHTML = visLv.map(l => `<tr><td class="py-3 px-4">${getEmployee(l.empId).name}</td><td class="py-3 px-4">${l.days}d</td><td class="py-3 px-4">${formatLeaveDateRange(l)}</td><td class="py-3 px-4">${l.reason}</td><td class="py-3 px-4">${statusBadge(l.status)}</td><td class="py-3 px-4 text-right">${isAdminUnlocked && p.canManageLeaves && l.status === 'Pending' ? `<button onclick="decideLeave('${l.id}','Approved')" class="px-2 py-1 rounded bg-emerald-500 text-slate-950 text-xs font-bold mr-1">Approve</button><button onclick="decideLeave('${l.id}','Rejected')" class="px-2 py-1 rounded bg-rose-500 text-white text-xs font-bold">Reject</button>` : '-'}</td></tr>`).join('') || `<tr><td colspan="6" class="py-6 text-center text-slate-500 text-xs">No leave requests.</td></tr>`;
-      document.getElementById('ot-table-body').innerHTML = visOt.map(o => `<tr><td class="py-3 px-4">${getEmployee(o.empId).name}</td><td class="py-3 px-4">${formatHours(o.hours)}</td><td class="py-3 px-4">${formatRM(calculateOTPay(getEmployee(o.empId), o.hours, o))}</td><td class="py-3 px-4">${statusBadge(o.status)}</td><td class="py-3 px-4 text-right">${isAdminUnlocked && p.canManageOT && o.status === 'Pending' ? `<button onclick="decideOT('${o.id}','Approved')" class="px-2 py-1 rounded bg-emerald-500 text-slate-950 text-xs font-bold mr-1">Approve</button><button onclick="decideOT('${o.id}','Rejected')" class="px-2 py-1 rounded bg-rose-500 text-white text-xs font-bold">Reject</button>` : '-'}</td></tr>`).join('') || `<tr><td colspan="5" class="py-6 text-center text-slate-500 text-xs">No OT.</td></tr>`;
-      document.getElementById('claim-table-body').innerHTML = visCl.map(c => `<tr><td class="py-3 px-4">${getEmployee(c.empId).name} (${c.date})</td><td class="py-3 px-4">${c.receiptPhoto ? `<button onclick="openReceiptModal('${c.receiptPhoto}','Receipt')" class="text-xs text-emerald-300 underline">View</button>` : '-'}</td><td class="py-3 px-4 text-xs">${c.item}</td><td class="py-3 px-4 font-bold text-emerald-300">${formatRM(c.amount)}</td><td class="py-3 px-4">${statusBadge(c.status)}</td><td class="py-3 px-4 text-right">${isAdminUnlocked && p.canManageClaims && c.status === 'Pending' ? `<button onclick="decideClaim('${c.id}','Approved')" class="px-2 py-1 rounded bg-emerald-500 text-slate-950 text-xs font-bold mr-1">Approve</button><button onclick="decideClaim('${c.id}','Rejected')" class="px-2 py-1 rounded bg-rose-500 text-white text-xs font-bold">Reject</button>` : '-'}</td></tr>`).join('') || `<tr><td colspan="6" class="py-6 text-center text-slate-500 text-xs">No claims.</td></tr>`;
+      document.getElementById('leave-table-body').innerHTML = visLv.map(l => {
+        const isAdmRec = SUBADMIN_IDS.has(l.empId);
+        const canApprove = l.status === 'Pending' && (isAdmRec ? isCurrentUserBoss() : (isAdminUnlocked && p.canManageLeaves));
+        return `<tr><td class="py-3 px-4">${getClockActorProfile(l.empId).name}</td><td class="py-3 px-4">${l.days}d</td><td class="py-3 px-4">${formatLeaveDateRange(l)}</td><td class="py-3 px-4">${l.reason}</td><td class="py-3 px-4">${statusBadge(l.status)}</td><td class="py-3 px-4 text-right">${canApprove ? `<button onclick="decideLeave('${l.id}','Approved')" class="px-2 py-1 rounded bg-emerald-500 text-slate-950 text-xs font-bold mr-1">Approve</button><button onclick="decideLeave('${l.id}','Rejected')" class="px-2 py-1 rounded bg-rose-500 text-white text-xs font-bold">Reject</button>` : '-'}</td></tr>`;
+      }).join('') || `<tr><td colspan="6" class="py-6 text-center text-slate-500 text-xs">No leave requests.</td></tr>`;
+
+      document.getElementById('ot-table-body').innerHTML = visOt.map(o => {
+        const isAdmRec = SUBADMIN_IDS.has(o.empId);
+        const canApprove = o.status === 'Pending' && (isAdmRec ? isCurrentUserBoss() : (isAdminUnlocked && p.canManageOT));
+        const prof = isAdmRec ? (state.admins.find(a => a.id === o.empId) || { basic: 0 }) : getEmployee(o.empId);
+        return `<tr><td class="py-3 px-4">${getClockActorProfile(o.empId).name}</td><td class="py-3 px-4">${formatHours(o.hours)}</td><td class="py-3 px-4">${formatRM(calculateOTPay(prof, o.hours, o))}</td><td class="py-3 px-4">${statusBadge(o.status)}</td><td class="py-3 px-4 text-right">${canApprove ? `<button onclick="decideOT('${o.id}','Approved')" class="px-2 py-1 rounded bg-emerald-500 text-slate-950 text-xs font-bold mr-1">Approve</button><button onclick="decideOT('${o.id}','Rejected')" class="px-2 py-1 rounded bg-rose-500 text-white text-xs font-bold">Reject</button>` : '-'}</td></tr>`;
+      }).join('') || `<tr><td colspan="5" class="py-6 text-center text-slate-500 text-xs">No OT.</td></tr>`;
+
+      document.getElementById('claim-table-body').innerHTML = visCl.map(c => {
+        const isAdmRec = SUBADMIN_IDS.has(c.empId);
+        const canApprove = c.status === 'Pending' && (isAdmRec ? isCurrentUserBoss() : (isAdminUnlocked && p.canManageClaims));
+        return `<tr><td class="py-3 px-4">${getClockActorProfile(c.empId).name} (${c.date})</td><td class="py-3 px-4">${c.receiptPhoto ? `<button onclick="openReceiptModal('${c.receiptPhoto}','Receipt')" class="text-xs text-emerald-300 underline">View</button>` : '-'}</td><td class="py-3 px-4 text-xs">${c.item}</td><td class="py-3 px-4 font-bold text-emerald-300">${formatRM(c.amount)}</td><td class="py-3 px-4">${statusBadge(c.status)}</td><td class="py-3 px-4 text-right">${canApprove ? `<button onclick="decideClaim('${c.id}','Approved')" class="px-2 py-1 rounded bg-emerald-500 text-slate-950 text-xs font-bold mr-1">Approve</button><button onclick="decideClaim('${c.id}','Rejected')" class="px-2 py-1 rounded bg-rose-500 text-white text-xs font-bold">Reject</button>` : '-'}</td></tr>`;
+      }).join('') || `<tr><td colspan="6" class="py-6 text-center text-slate-500 text-xs">No claims.</td></tr>`;
 
       document.getElementById('payroll-table-body').innerHTML = scopedEmps.map(e => { const pr = computePayroll(e, mk); return `<tr><td class="py-3 px-4 font-bold text-white">${e.name}</td><td class="py-3 px-4">${formatRM(pr.basic)}</td><td class="py-3 px-4">+${formatRM(pr.approvedOT)}</td><td class="py-3 px-4">+${formatRM(pr.approvedClaims)}</td><td class="py-3 px-4">-${formatRM(pr.totalDeductions)}</td><td class="py-3 px-4 font-extrabold text-emerald-400">${formatRM(pr.netPay)}</td><td class="py-3 px-4 text-right"><button onclick="openPayslip('${e.id}','${mk}')" class="px-3 py-1 rounded-xl bg-emerald-500/15 text-emerald-300 text-xs font-bold">View Slip</button></td></tr>`; }).join('') || `<tr><td colspan="7" class="py-6 text-center text-slate-500 text-xs">No payroll.</td></tr>`;
       document.getElementById('employee-table-body').innerHTML = state.employees.map(e => { const bal = getLeaveSummary(e.id); return `<tr><td class="py-3 px-4 font-bold text-white">${e.name}<span class="block text-[11px] text-slate-400 font-normal">Sup: ${getSupervisorLabel(e.supervisorId)}</span></td><td class="py-3 px-4 font-mono text-xs">${revealedPassIds[e.id] ? e.password : '••••••••'} <button onclick="toggleRevealStaffPass('${e.id}')"><i class="fa-solid fa-eye"></i></button> <button onclick="resetStaffPasswordDefault('${e.id}')" class="text-amber-300 text-[11px]">Reset</button></td><td class="py-3 px-4"><span class="font-bold text-emerald-300">${formatDaysAndHoursFromHours(bal.remainingHours)}</span><span class="block text-[11px] text-slate-400">${formatHours(bal.remainingHours)}</span></td><td class="py-3 px-4">${formatRM(e.basic)}</td><td class="py-3 px-4 text-right"><button onclick="startEditEmployee('${e.id}')" class="px-2 py-1 rounded bg-sky-500/15 text-sky-300 text-xs font-bold mr-1">Edit</button><button onclick="deleteEmployee('${e.id}')" class="px-2 py-1 rounded bg-rose-500/15 text-rose-300 text-xs font-bold">Delete</button></td></tr>`; }).join('') || `<tr><td colspan="5" class="py-6 text-center text-slate-500 text-xs">No employees.</td></tr>`;
-      document.getElementById('boss-admin-comp-body').innerHTML = state.admins.filter(a => a.id !== BOSS_ID).map(a => { const ap = computeAdminPay(a); return `<tr><td class="py-3 px-4 font-bold text-white">${a.name} <span class="text-xs font-mono text-amber-300">(PIN ${a.pin})</span></td><td class="py-3 px-4 text-xs">${a.viewAllStaff ? 'All Staff' : 'Assigned Only'}</td><td class="py-3 px-4">${formatRM(ap.basic)}</td><td class="py-3 px-4 font-extrabold text-emerald-400">${formatRM(ap.netPay)}</td><td class="py-3 px-4 text-right"><button onclick="openBossEditAdmin('${a.id}')" class="px-3 py-1 rounded-xl bg-amber-400/15 text-amber-300 text-xs font-bold">Edit</button></td></tr>`; }).join('');
+      document.getElementById('boss-admin-comp-body').innerHTML = state.admins.filter(a => a.id !== BOSS_ID).map(a => { const ap = computeAdminPay(a); return `<tr><td class="py-3 px-4 font-bold text-white">${a.name}${renderHRBadge(a)} <span class="text-xs font-mono text-amber-300">(PIN ${a.pin})</span></td><td class="py-3 px-4 text-xs">${a.viewAllStaff ? 'All Staff' : 'Assigned Only'}</td><td class="py-3 px-4">${formatRM(ap.basic)}</td><td class="py-3 px-4 font-extrabold text-emerald-400">${formatRM(ap.netPay)}</td><td class="py-3 px-4 text-right"><button onclick="openBossEditAdmin('${a.id}')" class="px-3 py-1 rounded-xl bg-amber-400/15 text-amber-300 text-xs font-bold">Edit</button></td></tr>`; }).join('');
       syncBossOtToggleUI(); syncBossClaimsToggleUI();
     }
 
