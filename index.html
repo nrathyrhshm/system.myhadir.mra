@@ -720,6 +720,13 @@
       }
       setBadgeOnEl(document.getElementById('nav-leave'), leaveBadge); setBadgeOnEl(document.getElementById('mnav-leave'), leaveBadge);
       setBadgeOnEl(document.getElementById('nav-claims'), claimsBadge); setBadgeOnEl(document.getElementById('mnav-claims'), claimsBadge);
+      const totalAppBadge = leaveBadge + claimsBadge;
+      try {
+        if ('setAppBadge' in navigator) {
+          if (totalAppBadge > 0) navigator.setAppBadge(totalAppBadge).catch(() => {});
+          else navigator.clearAppBadge().catch(() => {});
+        }
+      } catch (e) {}
     }
 
     function isSubAdminUser() { if (!isAdminUnlocked) return false; const adm = getActiveAdmin(); return !!(adm && adm.id !== BOSS_ID && SUBADMIN_IDS.has(adm.id)); }

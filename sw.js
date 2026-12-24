@@ -45,4 +45,25 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(req).then((cached) => cached || fetch(req))
   );
+  self.addEventListener('push', (event) => {
+  let data = { title: 'My Hadir — MRA Pro Team', body: 'Ada kemas kini baharu dalam sistem.' };
+  try {
+    if (event.data) data = event.data.json();
+  } catch (e) {
+    data.body = event.data ? event.data.text() : data.body;
+  }
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: './icon-192.png',
+      badge: './icon-192.png',
+      vibrate: [150, 80, 150]
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(clients.openWindow('./'));
+});
 });
