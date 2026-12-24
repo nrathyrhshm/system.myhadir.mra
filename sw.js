@@ -1,4 +1,4 @@
-const CACHE_NAME = 'my-hadir-mra-v12';
+const CACHE_NAME = 'my-hadir-mra-v13';
 const ASSETS = [
   './',
   './index.html',
@@ -45,7 +45,9 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(req).then((cached) => cached || fetch(req))
   );
-  self.addEventListener('push', (event) => {
+});
+
+self.addEventListener('push', (event) => {
   let data = { title: 'My Hadir — MRA Pro Team', body: 'Ada kemas kini baharu dalam sistem.' };
   try {
     if (event.data) data = event.data.json();
@@ -65,5 +67,4 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   event.waitUntil(clients.openWindow('./'));
-});
 });
