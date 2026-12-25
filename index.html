@@ -131,6 +131,10 @@
         </div>
 
         <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+          <button type="button" id="enable-phone-push-btn" onclick="subscribePhonePush()" class="hidden px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold transition flex-shrink-0" title="Aktifkan Noti Telefon">
+            <i class="fa-solid fa-mobile-screen-button sm:mr-1"></i><span class="hidden md:inline">Aktifkan Noti Telefon</span>
+          </button>
+
           <button type="button" id="notif-bell-btn" onclick="toggleNotifCenter()" class="relative px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-200 flex-shrink-0" title="Notifications">
             <i class="fa-solid fa-bell text-emerald-400"></i>
             <span id="notif-unread-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
@@ -1062,6 +1066,7 @@
       document.getElementById('main-shell').classList.toggle('lg:pl-64', logged); document.getElementById('mobile-nav-bar').classList.toggle('hidden', !logged);
       document.getElementById('role-banner-wrapper').classList.toggle('hidden', !logged); document.getElementById('logout-session-btn').classList.toggle('hidden', !logged);
       document.getElementById('session-user-pill').classList.toggle('hidden', !logged); document.documentElement.classList.toggle('is-staff', isStaffAuthenticated && !isAdminUnlocked);
+      document.getElementById('enable-phone-push-btn')?.classList.toggle('hidden', !logged);
       if (!logged) return;
       const boss = isCurrentUserBoss(), adm = isAdminUnlocked ? getActiveAdmin() : null, p = isAdminUnlocked ? getAdminPermissions(adm) : null;
       document.querySelectorAll('.admin-only-nav').forEach(el => el.classList.toggle('hidden', !isAdminUnlocked)); document.querySelectorAll('.boss-only-nav').forEach(el => el.classList.toggle('hidden', !boss));
@@ -1477,6 +1482,52 @@
       document.getElementById('employee-table-body').innerHTML = state.employees.map(e => { const bal = getLeaveSummary(e.id); return `<tr><td class="py-3 px-4 font-bold text-white">${e.name}<span class="block text-[11px] text-slate-400 font-normal">Sup: ${getSupervisorLabel(e.supervisorId)}</span></td><td class="py-3 px-4 font-mono text-xs">${revealedPassIds[e.id] ? e.password : '••••••••'} <button onclick="toggleRevealStaffPass('${e.id}')"><i class="fa-solid fa-eye"></i></button> <button onclick="resetStaffPasswordDefault('${e.id}')" class="text-amber-300 text-[11px]">Reset</button></td><td class="py-3 px-4"><span class="font-bold text-emerald-300">${formatDaysAndHoursFromHours(bal.remainingHours)}</span><span class="block text-[11px] text-slate-400">${formatHours(bal.remainingHours)}</span></td><td class="py-3 px-4">${formatRM(e.basic)}</td><td class="py-3 px-4 text-right"><button onclick="startEditEmployee('${e.id}')" class="px-2 py-1 rounded bg-sky-500/15 text-sky-300 text-xs font-bold mr-1">Edit</button><button onclick="deleteEmployee('${e.id}')" class="px-2 py-1 rounded bg-rose-500/15 text-rose-300 text-xs font-bold">Delete</button></td></tr>`; }).join('') || `<tr><td colspan="5" class="py-6 text-center text-slate-500 text-xs">No employees.</td></tr>`;
       document.getElementById('boss-admin-comp-body').innerHTML = state.admins.filter(a => a.id !== BOSS_ID).map(a => { const ap = computeAdminPay(a); return `<tr><td class="py-3 px-4 font-bold text-white">${a.name}${renderHRBadge(a)} <span class="text-xs font-mono text-amber-300">(PIN ${a.pin})</span></td><td class="py-3 px-4 text-xs">${a.viewAllStaff ? 'All Staff' : 'Assigned Only'}</td><td class="py-3 px-4">${formatRM(ap.basic)}</td><td class="py-3 px-4 font-extrabold text-emerald-400">${formatRM(ap.netPay)}</td><td class="py-3 px-4 text-right"><button onclick="openBossEditAdmin('${a.id}')" class="px-3 py-1 rounded-xl bg-amber-400/15 text-amber-300 text-xs font-bold">Edit</button></td></tr>`; }).join('');
       syncBossOtToggleUI(); syncBossClaimsToggleUI();
+    }
+
+    const VAPID_PUBLIC_KEY = 'BMhJmQJTVhiDN_xn2cJgp8csT5CPe1mVl0clFF9vbDtvTW9jFoWeJqyGYaBWYosM85N3GPvYMrsdp9G_-rvULVU';
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = atob(base64);
+      return Uint8Array.from([...rawData].map((ch) => ch.charCodeAt(0)));
+    }
+
+    async function subscribePhonePush() {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        return alert('Peranti/browser ini tidak menyokong Web Push.');
+      }
+      if (!supabaseClient) return alert('Supabase belum bersedia.');
+
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        return alert('Kebenaran notifikasi tidak dibenarkan.');
+      }
+
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+        });
+      }
+
+      const actorId = isAdminUnlocked ? getActiveAdmin().id : state.activeStaffId;
+      const actorRole = isCurrentUserBoss() ? 'boss' : (isAdminUnlocked ? 'admin' : 'staff');
+      if (!actorId) return alert('Sila login dahulu.');
+
+      const subJson = sub.toJSON();
+      const { error } = await supabaseClient.from('push_subscriptions').upsert({
+        actor_id: actorId,
+        actor_role: actorRole,
+        endpoint: subJson.endpoint,
+        subscription: subJson,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'endpoint' });
+
+      if (error) return alert('Gagal simpan subscription ke Supabase.');
+      alert('Noti telefon berjaya diaktifkan untuk akaun ini.');
     }
 
     (function init() {
