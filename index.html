@@ -18,6 +18,9 @@
     html.is-staff.claims-disabled #nav-claims,
     html.is-staff.claims-disabled #mnav-claims,
     html.is-staff.claims-disabled #tab-claims { display: none !important; }
+    html.is-staff.payslip-disabled #nav-payroll,
+    html.is-staff.payslip-disabled #mnav-payroll,
+    html.is-staff.payslip-disabled #tab-payroll { display: none !important; }
     @media print {
       body.printing-attendance-slip * { visibility: hidden !important; }
       body.printing-attendance-slip > *:not(#att-monthly-slip-modal) { display: none !important; }
@@ -105,6 +108,9 @@
         </button>
         <button type="button" id="boss-claims-toggle-btn" onclick="toggleBossClaimsModule()" class="boss-only-nav hidden w-full py-2 px-3 rounded-xl text-xs font-semibold text-amber-300 hover:text-amber-200 hover:bg-amber-950/40 border border-amber-500/30 transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-toggle-off text-amber-400"></i> Staff Claims: OFF
+        </button>
+        <button type="button" id="boss-payslip-toggle-btn" onclick="toggleBossPayslipModule()" class="boss-only-nav hidden w-full py-2 px-3 rounded-xl text-xs font-semibold text-amber-300 hover:text-amber-200 hover:bg-amber-950/40 border border-amber-500/30 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-toggle-off text-amber-400"></i> Staff Payslip: OFF
         </button>
         <button onclick="backupSystemData()" class="boss-only-nav hidden w-full py-2 px-3 rounded-xl text-xs font-semibold text-emerald-300 hover:text-emerald-200 hover:bg-emerald-950/40 border border-emerald-500/25 transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-download"></i> Backup Data (JSON)
@@ -335,13 +341,28 @@
               </div>
               <div>
                 <label for="leave-reason" class="block text-[11px] font-semibold text-slate-400 mb-1">Reason</label>
-                <input type="text" id="leave-reason" placeholder="Reason" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+                <input type="text" id="leave-reason" placeholder="Reason (e.g. MC / Demam)" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              </div>
+              <input type="file" id="leave-mc-camera-input" accept="image/*" capture="environment" onchange="handleLeaveMcChange(event)" class="hidden" />
+              <input type="file" id="leave-mc-input" accept="image/*" onchange="handleLeaveMcChange(event)" class="hidden" />
+              <div class="space-y-2 rounded-2xl bg-slate-950/65 border border-slate-800/90 p-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold text-slate-300">MC Photo Attachment (Optional)</span>
+                  <button type="button" id="clear-leave-mc-btn" onclick="clearLeaveMcPhoto()" class="hidden text-[11px] text-rose-300 hover:underline">Remove</button>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" onclick="triggerLeaveMcPicker(true)" class="py-2 px-3 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-bold"><i class="fa-solid fa-camera mr-1"></i>Snap MC</button>
+                  <button type="button" onclick="triggerLeaveMcPicker(false)" class="py-2 px-3 rounded-xl bg-slate-800 text-slate-100 border border-slate-700 text-xs font-bold"><i class="fa-solid fa-image mr-1"></i>Choose MC</button>
+                </div>
+                <div id="leave-mc-preview-wrap" class="hidden pt-1">
+                  <img id="leave-mc-preview" onclick="openReceiptModal(this.src, 'MC Preview')" alt="MC Preview" class="max-h-36 mx-auto rounded-lg border border-slate-700 cursor-pointer" />
+                </div>
               </div>
               <button type="button" onclick="submitLeave()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 text-xs font-extrabold">Submit Leave Request</button>
             </div>
             <div id="leave-table-col" class="lg:col-span-7 glass-panel rounded-2xl overflow-hidden">
               <div class="px-6 py-4 border-b border-slate-800/80"><h3 class="font-bold text-white text-base">Leave Requests</h3></div>
-              <div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="bg-slate-900/80 text-[11px] font-bold text-slate-400 border-b border-slate-800/80"><th class="py-3 px-4">Staff</th><th class="py-3 px-4">Days</th><th class="py-3 px-4">Dates</th><th class="py-3 px-4">Reason</th><th class="py-3 px-4">Status</th><th class="py-3 px-4 text-right">Action</th></tr></thead><tbody id="leave-table-body" class="divide-y divide-slate-800/60 text-sm"></tbody></table></div>
+              <div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="bg-slate-900/80 text-[11px] font-bold text-slate-400 border-b border-slate-800/80"><th class="py-3 px-4">Staff</th><th class="py-3 px-4">Days</th><th class="py-3 px-4">Dates</th><th class="py-3 px-4">Reason</th><th class="py-3 px-4">MC</th><th class="py-3 px-4">Status</th><th class="py-3 px-4 text-right">Action</th></tr></thead><tbody id="leave-table-body" class="divide-y divide-slate-800/60 text-sm"></tbody></table></div>
             </div>
           </div>
 
@@ -645,11 +666,11 @@
       { id: 'admin-3', isBoss: false, name: 'Admin 2', role: 'Admin', company: 'MRA Pro Team', phone: '', location: 'Kemaman, Terengganu', photo: '', basic: 0, fuelAllowance: 0, telephoneAllowance: 0, kwspDeduction: 0, pin: '1234', viewAllStaff: true, canManageLeaves: true, canManageOT: true, canManageClaims: true, canViewPayslip: true },
       { id: 'admin-4', isBoss: false, name: 'Admin 3', role: 'Admin', company: 'MRA Pro Team', phone: '', location: 'Kemaman, Terengganu', photo: '', basic: 0, fuelAllowance: 0, telephoneAllowance: 0, kwspDeduction: 0, pin: '1234', viewAllStaff: true, canManageLeaves: true, canManageOT: true, canManageClaims: true, canViewPayslip: false }
     ];
-    const DEFAULT_DATA = { admins: DEFAULT_ADMINS.map(a => ({ ...a })), activeAdminId: BOSS_ID, activeStaffId: '', employees: [], attendance: [], leaves: [], ots: [], claims: [], otEnabled: false, claimsEnabled: false };
+    const DEFAULT_DATA = { admins: DEFAULT_ADMINS.map(a => ({ ...a })), activeAdminId: BOSS_ID, activeStaffId: '', employees: [], attendance: [], leaves: [], ots: [], claims: [], otEnabled: false, claimsEnabled: false, payslipEnabled: false };
     const TAB_TITLES = { dashboard: 'Admin Overview', attendance: 'Selfie Attendance', leave: 'Leave & Overtime', claims: 'Expense Claims', payroll: 'Payroll & Payslips', employees: 'Manage Employees', 'admin-profile': 'My Profile' };
 
     let state = loadState(), isAdminUnlocked = false, isStaffAuthenticated = false, loginRoleChoice = 'staff', currentTab = 'attendance';
-    let capturedSelfieDataUrl = null, claimReceiptDataUrl = null, cameraStream = null, revealedPassIds = {};
+    let capturedSelfieDataUrl = null, claimReceiptDataUrl = null, leaveMcDataUrl = null, cameraStream = null, revealedPassIds = {};
 
     function loadNotifs() { try { return JSON.parse(localStorage.getItem(NOTIF_STORAGE_KEY) || '[]'); } catch (e) { return []; } }
     function saveNotifs(list) { try { localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(list.slice(0, 30))); } catch (e) {} }
@@ -882,6 +903,7 @@
       m.attendance = Array.isArray(m.attendance) ? m.attendance : []; m.leaves = Array.isArray(m.leaves) ? m.leaves : [];
       m.ots = Array.isArray(m.ots) ? m.ots : []; m.claims = Array.isArray(m.claims) ? m.claims : [];
       m.otEnabled = typeof c?.otEnabled === 'boolean' ? c.otEnabled : false; m.claimsEnabled = typeof c?.claimsEnabled === 'boolean' ? c.claimsEnabled : false;
+      m.payslipEnabled = typeof c?.payslipEnabled === 'boolean' ? c.payslipEnabled : false;
       return m;
     }
     function writeLocalCache() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
@@ -1082,6 +1104,7 @@
     function switchTab(tab) {
       if (!isAdminUnlocked && ['dashboard', 'employees', 'admin-profile'].includes(tab)) return;
       if (!isAdminUnlocked && tab === 'claims' && !getEffectiveClaimsEnabled()) return;
+      if (!isAdminUnlocked && tab === 'payroll' && !getEffectivePayslipEnabled()) return;
       if (tab === 'employees' && !isCurrentUserBoss()) tab = 'dashboard';
       currentTab = tab; markTabBadgesSeen(currentTab); markCurrentTabDecisionsSeen(currentTab); persistSessionState(); renderAll();
     }
@@ -1129,6 +1152,9 @@
       } else {
         const clVis = getEffectiveClaimsEnabled();
         document.getElementById('nav-claims').classList.toggle('hidden', !clVis); document.getElementById('mnav-claims').classList.toggle('hidden', !clVis);
+        const psVis = getEffectivePayslipEnabled();
+        document.getElementById('nav-payroll').classList.toggle('hidden', !psVis); document.getElementById('mnav-payroll').classList.toggle('hidden', !psVis);
+        if (!psVis && currentTab === 'payroll') currentTab = 'attendance';
         const emp = getEmployee(state.activeStaffId);
         document.getElementById('session-user-label').textContent = emp.name;
         document.getElementById('role-banner-text').innerHTML = `Logged in as <strong>${emp.name}</strong>`;
@@ -1183,6 +1209,27 @@
       saveState(); renderAll();
     }
 
+    function triggerLeaveMcPicker(useCamera = false) {
+      const input = document.getElementById(useCamera ? 'leave-mc-camera-input' : 'leave-mc-input');
+      if (!input) return;
+      input.value = '';
+      input.click();
+    }
+    async function handleLeaveMcChange(e) {
+      const f = e.target.files?.[0]; if (!f) return;
+      leaveMcDataUrl = await compressAvatarImage(f, 960, 0.72);
+      const img = document.getElementById('leave-mc-preview');
+      if (img) img.src = leaveMcDataUrl;
+      document.getElementById('leave-mc-preview-wrap')?.classList.remove('hidden');
+      document.getElementById('clear-leave-mc-btn')?.classList.remove('hidden');
+    }
+    function clearLeaveMcPhoto() {
+      leaveMcDataUrl = null;
+      ['leave-mc-input', 'leave-mc-camera-input'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+      document.getElementById('leave-mc-preview-wrap')?.classList.add('hidden');
+      document.getElementById('clear-leave-mc-btn')?.classList.add('hidden');
+    }
+
     function submitLeave() {
       const empId = document.getElementById('leave-employee').value; if (!empId) return;
       const sDate = document.getElementById('leave-start-date').value, eDate = document.getElementById('leave-end-date').value || sDate, days = Math.max(1, parseInt(document.getElementById('leave-days').value, 10) || 1), reason = document.getElementById('leave-reason').value.trim();
@@ -1192,8 +1239,8 @@
         const bal = getLeaveSummary(empId, d.getFullYear());
         if (days * HOURS_PER_DAY > bal.remainingHours) return alert('Insufficient A/L balance.');
       }
-      state.leaves.unshift({ id: 'LV' + Date.now(), empId, date: sDate, startDate: sDate, endDate: eDate, year: d.getFullYear(), month: d.getMonth() + 1, days, reason, status: 'Pending' });
-      document.getElementById('leave-reason').value = ''; saveState(); renderAll(); safeAutoSync('after-action');
+      state.leaves.unshift({ id: 'LV' + Date.now(), empId, date: sDate, startDate: sDate, endDate: eDate, year: d.getFullYear(), month: d.getMonth() + 1, days, reason, mcPhoto: leaveMcDataUrl || null, status: 'Pending' });
+      document.getElementById('leave-reason').value = ''; clearLeaveMcPhoto(); saveState(); renderAll(); safeAutoSync('after-action');
     }
     function decideLeave(id, decision) {
       const item = state.leaves.find(l => l.id === id); if (!item) return;
@@ -1227,6 +1274,12 @@
     function clearClaimReceiptPhoto() { claimReceiptDataUrl = null; ['claim-receipt-input', 'claim-receipt-camera-input'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; }); document.getElementById('claim-receipt-preview-wrap').classList.add('hidden'); document.getElementById('clear-claim-receipt-btn').classList.add('hidden'); }
     function openReceiptModal(src, title) { document.getElementById('receipt-lightbox-title').textContent = title; document.getElementById('receipt-lightbox-img').src = src; document.getElementById('receipt-lightbox-modal').classList.remove('hidden'); }
     function closeReceiptModal() { document.getElementById('receipt-lightbox-modal').classList.add('hidden'); }
+    function openLeaveMcLightbox(leaveId) {
+      const rec = state.leaves.find(l => l.id === leaveId);
+      if (!rec?.mcPhoto) return;
+      const who = getClockActorProfile(rec.empId).name;
+      openReceiptModal(rec.mcPhoto, `MC — ${who} (${formatLeaveDateRange(rec)})`);
+    }
     function submitClaim() { const empId = document.getElementById('claim-employee').value, date = document.getElementById('claim-date').value || new Date().toISOString().slice(0, 10), items = collectClaimItemsFromForm(); if (!items.length) return alert('Add claim item.'); const total = items.reduce((s, i) => s + i.price, 0), d = new Date(date); state.claims.unshift({ id: 'CL' + Date.now(), empId, date, year: d.getFullYear(), month: d.getMonth() + 1, item: items.map(i => `${i.name} (${formatRM(i.price)})`).join(', '), amount: total, receiptPhoto: claimReceiptDataUrl, status: 'Pending' }); clearClaimReceiptPhoto(); document.getElementById('claim-items-container').innerHTML = ''; addClaimItemRow(); saveState(); renderAll(); safeAutoSync('after-action'); }
     function decideClaim(id, decision) {
       const c = state.claims.find(x => x.id === id); if (!c) return;
@@ -1459,8 +1512,11 @@
     function toggleBossOtModule() { if (!isCurrentUserBoss()) return; state.otEnabled = !getEffectiveOtEnabled(); saveState(); renderAll(); }
     function getEffectiveClaimsEnabled() { return typeof state.claimsEnabled === 'boolean' ? state.claimsEnabled : false; }
     function toggleBossClaimsModule() { if (!isCurrentUserBoss()) return; state.claimsEnabled = !getEffectiveClaimsEnabled(); saveState(); renderAll(); }
+    function getEffectivePayslipEnabled() { return typeof state.payslipEnabled === 'boolean' ? state.payslipEnabled : false; }
+    function toggleBossPayslipModule() { if (!isCurrentUserBoss()) return; state.payslipEnabled = !getEffectivePayslipEnabled(); saveState(); renderAll(); }
     function syncBossOtToggleUI() { const b = document.getElementById('boss-ot-toggle-btn'); if (!b) return; const on = getEffectiveOtEnabled(); document.documentElement.classList.toggle('ot-disabled', !on); b.innerHTML = on ? '<i class="fa-solid fa-toggle-on text-emerald-400"></i> Staff OT: ON' : '<i class="fa-solid fa-toggle-off text-amber-400"></i> Staff OT: OFF'; }
     function syncBossClaimsToggleUI() { const b = document.getElementById('boss-claims-toggle-btn'); if (!b) return; const on = getEffectiveClaimsEnabled(); document.documentElement.classList.toggle('claims-disabled', !on); b.innerHTML = on ? '<i class="fa-solid fa-toggle-on text-emerald-400"></i> Staff Claims: ON' : '<i class="fa-solid fa-toggle-off text-amber-400"></i> Staff Claims: OFF'; }
+    function syncBossPayslipToggleUI() { const b = document.getElementById('boss-payslip-toggle-btn'); if (!b) return; const on = getEffectivePayslipEnabled(); document.documentElement.classList.toggle('payslip-disabled', !on); b.innerHTML = on ? '<i class="fa-solid fa-toggle-on text-emerald-400"></i> Staff Payslip: ON' : '<i class="fa-solid fa-toggle-off text-amber-400"></i> Staff Payslip: OFF'; }
 
     function renderAll() {
       if (state.employees.length && !state.employees.some(e => e.id === state.activeStaffId)) state.activeStaffId = state.employees[0].id;
@@ -1471,7 +1527,7 @@
         document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
         document.getElementById('login-staff-select').innerHTML = `<option value="" disabled selected>-- Select Staff --</option>` + state.employees.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
         document.getElementById('login-admin-select').innerHTML = `<option value="" disabled selected>-- Select Admin / Boss --</option>` + state.admins.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
-        selectLoginRole(loginRoleChoice); syncBossOtToggleUI(); syncBossClaimsToggleUI(); return;
+        selectLoginRole(loginRoleChoice); syncBossOtToggleUI(); syncBossClaimsToggleUI(); syncBossPayslipToggleUI(); return;
       }
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
       document.getElementById('tab-' + currentTab)?.classList.remove('hidden');
@@ -1509,8 +1565,11 @@
       document.getElementById('leave-table-body').innerHTML = visLv.map(l => {
         const isAdmRec = SUBADMIN_IDS.has(l.empId);
         const canApprove = l.status === 'Pending' && (isAdmRec ? canApproveAdminRecord(l.empId, 'leave') : (isAdminUnlocked && p.canManageLeaves));
-        return `<tr><td class="py-3 px-4">${getClockActorProfile(l.empId).name}</td><td class="py-3 px-4">${l.days}d</td><td class="py-3 px-4">${formatLeaveDateRange(l)}</td><td class="py-3 px-4">${l.reason}</td><td class="py-3 px-4">${statusBadge(l.status)}</td><td class="py-3 px-4 text-right">${canApprove ? `<button onclick="decideLeave('${l.id}','Approved')" class="px-2 py-1 rounded bg-emerald-500 text-slate-950 text-xs font-bold mr-1">Approve</button><button onclick="decideLeave('${l.id}','Rejected')" class="px-2 py-1 rounded bg-rose-500 text-white text-xs font-bold">Reject</button>` : '-'}</td></tr>`;
-      }).join('') || `<tr><td colspan="6" class="py-6 text-center text-slate-500 text-xs">No leave requests.</td></tr>`;
+        const mcCell = l.mcPhoto
+          ? `<button type="button" onclick="openLeaveMcLightbox('${l.id}')" title="Klik untuk besarkan MC" class="group relative rounded overflow-hidden border border-slate-700 hover:border-emerald-400 cursor-pointer flex-shrink-0 inline-block"><img src="${l.mcPhoto}" alt="MC" class="w-9 h-9 object-cover" /><span class="text-[9px] font-bold text-emerald-300 block px-1 bg-slate-950/80">MC</span></button>`
+          : `<span class="text-[11px] text-slate-500">-</span>`;
+        return `<tr><td class="py-3 px-4">${getClockActorProfile(l.empId).name}</td><td class="py-3 px-4">${l.days}d</td><td class="py-3 px-4">${formatLeaveDateRange(l)}</td><td class="py-3 px-4">${l.reason}</td><td class="py-3 px-4">${mcCell}</td><td class="py-3 px-4">${statusBadge(l.status)}</td><td class="py-3 px-4 text-right">${canApprove ? `<button onclick="decideLeave('${l.id}','Approved')" class="px-2 py-1 rounded bg-emerald-500 text-slate-950 text-xs font-bold mr-1">Approve</button><button onclick="decideLeave('${l.id}','Rejected')" class="px-2 py-1 rounded bg-rose-500 text-white text-xs font-bold">Reject</button>` : '-'}</td></tr>`;
+      }).join('') || `<tr><td colspan="7" class="py-6 text-center text-slate-500 text-xs">No leave requests.</td></tr>`;
 
       document.getElementById('ot-table-body').innerHTML = visOt.map(o => {
         const isAdmRec = SUBADMIN_IDS.has(o.empId);
@@ -1528,7 +1587,7 @@
       document.getElementById('payroll-table-body').innerHTML = scopedEmps.map(e => { const pr = computePayroll(e, mk); return `<tr><td class="py-3 px-4 font-bold text-white">${e.name}</td><td class="py-3 px-4">${formatRM(pr.basic)}</td><td class="py-3 px-4">+${formatRM(pr.approvedOT)}</td><td class="py-3 px-4">+${formatRM(pr.approvedClaims)}</td><td class="py-3 px-4">-${formatRM(pr.totalDeductions)}</td><td class="py-3 px-4 font-extrabold text-emerald-400">${formatRM(pr.netPay)}</td><td class="py-3 px-4 text-right"><button onclick="openPayslip('${e.id}','${mk}')" class="px-3 py-1 rounded-xl bg-emerald-500/15 text-emerald-300 text-xs font-bold">View Slip</button></td></tr>`; }).join('') || `<tr><td colspan="7" class="py-6 text-center text-slate-500 text-xs">No payroll.</td></tr>`;
       document.getElementById('employee-table-body').innerHTML = state.employees.map(e => { const bal = getLeaveSummary(e.id); return `<tr><td class="py-3 px-4 font-bold text-white">${e.name}<span class="block text-[11px] text-slate-400 font-normal">Sup: ${getSupervisorLabel(e.supervisorId)}</span></td><td class="py-3 px-4 font-mono text-xs">${revealedPassIds[e.id] ? e.password : '••••••••'} <button onclick="toggleRevealStaffPass('${e.id}')"><i class="fa-solid fa-eye"></i></button> <button onclick="resetStaffPasswordDefault('${e.id}')" class="text-amber-300 text-[11px]">Reset</button></td><td class="py-3 px-4"><span class="font-bold text-emerald-300">${formatDaysAndHoursFromHours(bal.remainingHours)}</span><span class="block text-[11px] text-slate-400">${formatHours(bal.remainingHours)}</span></td><td class="py-3 px-4">${formatRM(e.basic)}</td><td class="py-3 px-4 text-right"><button onclick="startEditEmployee('${e.id}')" class="px-2 py-1 rounded bg-sky-500/15 text-sky-300 text-xs font-bold mr-1">Edit</button><button onclick="deleteEmployee('${e.id}')" class="px-2 py-1 rounded bg-rose-500/15 text-rose-300 text-xs font-bold">Delete</button></td></tr>`; }).join('') || `<tr><td colspan="5" class="py-6 text-center text-slate-500 text-xs">No employees.</td></tr>`;
       document.getElementById('boss-admin-comp-body').innerHTML = state.admins.filter(a => a.id !== BOSS_ID).map(a => { const ap = computeAdminPay(a); return `<tr><td class="py-3 px-4 font-bold text-white">${a.name}${renderHRBadge(a)} <span class="text-xs font-mono text-amber-300">(PIN ${a.pin})</span></td><td class="py-3 px-4 text-xs">${a.viewAllStaff ? 'All Staff' : 'Assigned Only'}</td><td class="py-3 px-4">${formatRM(ap.basic)}</td><td class="py-3 px-4 font-extrabold text-emerald-400">${formatRM(ap.netPay)}</td><td class="py-3 px-4 text-right"><button onclick="openBossEditAdmin('${a.id}')" class="px-3 py-1 rounded-xl bg-amber-400/15 text-amber-300 text-xs font-bold">Edit</button></td></tr>`; }).join('');
-      syncBossOtToggleUI(); syncBossClaimsToggleUI();
+      syncBossOtToggleUI(); syncBossClaimsToggleUI(); syncBossPayslipToggleUI();
     }
 
     const VAPID_PUBLIC_KEY = 'BIcQAxIXW4Y2qu4TR654FqcuQ2_wag-gR7L5JDWtZ89m8pbVKQVQEmDeRKvnVzgo4vCdk6o83HtNrF0bkOw7URQ';
