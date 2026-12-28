@@ -935,6 +935,53 @@
     }
     function saveState() { writeLocalCache(); scheduleCloudPush(); }
 
+    let autoSyncTimer = null;
+    let lastAutoSyncAt = 0;
+
+    async function safeAutoSync(reason = 'auto') {
+      const now = Date.now();
+      if (now - lastAutoSyncAt < 8000) return;
+      if (typeof syncFromCloud !== 'function' || !supabaseClient) return;
+      lastAutoSyncAt = now;
+      try {
+        await syncFromCloud(false);
+      } catch (err) {
+        console.warn('Auto-sync skipped:', reason, err);
+      }
+    }
+
+    function startAutoSync() {
+      stopAutoSync();
+      autoSyncTimer = setInterval(() => {
+        if (document.visibilityState === 'visible' && navigator.onLine) {
+          safeAutoSync('interval');
+        }
+      }, 20000);
+    }
+
+    function stopAutoSync() {
+      if (autoSyncTimer) {
+        clearInterval(autoSyncTimer);
+        autoSyncTimer = null;
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        safeAutoSync('visible');
+        startAutoSync();
+      } else {
+        stopAutoSync();
+      }
+    });
+
+    window.addEventListener('focus', () => safeAutoSync('focus'));
+    window.addEventListener('online', () => safeAutoSync('online'));
+    window.addEventListener('DOMContentLoaded', () => {
+      safeAutoSync('init');
+      startAutoSync();
+    });
+
     function backupSystemData() { if (!isCurrentUserBoss()) return; const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), data: state }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `my-hadir-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); }
     function triggerRestoreData() { if (!isCurrentUserBoss()) return; const i = document.getElementById('restore-json-input'); i.value = ''; i.click(); }
     function handleRestoreFile(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = async () => { const p = JSON.parse(String(r.result || '{}')); state = hydrateState(p?.data || p); writeLocalCache(); await pushStateToCloud(true); renderAll(); }; r.readAsText(f); }
@@ -1115,14 +1162,14 @@
     }
     function getTodayLabel() { return new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); }
     function getCurrentTimeLabel(d = new Date()) { return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
-    function submitClockIn() { const empId = getActiveClockActorId(); if (!capturedSelfieDataUrl) return alert('Snap selfie first.'); const now = new Date(), pol = evaluateClockInPolicy(now); state.attendance.unshift({ id: 'ATT' + Date.now(), empId, date: getTodayLabel(), year: now.getFullYear(), month: now.getMonth() + 1, clockIn: getCurrentTimeLabel(now), clockOut: null, lateDeductHours: pol.deductHours, status: pol.status, selfieIn: capturedSelfieDataUrl, selfieOut: null }); capturedSelfieDataUrl = null; saveState(); renderAll(); }
+    function submitClockIn() { const empId = getActiveClockActorId(); if (!capturedSelfieDataUrl) return alert('Snap selfie first.'); const now = new Date(), pol = evaluateClockInPolicy(now); state.attendance.unshift({ id: 'ATT' + Date.now(), empId, date: getTodayLabel(), year: now.getFullYear(), month: now.getMonth() + 1, clockIn: getCurrentTimeLabel(now), clockOut: null, lateDeductHours: pol.deductHours, status: pol.status, selfieIn: capturedSelfieDataUrl, selfieOut: null }); capturedSelfieDataUrl = null; saveState(); renderAll(); safeAutoSync('after-action'); }
     function submitClockOut() {
       const empId = getActiveClockActorId(), sh = state.attendance.find(a => a.empId === empId && !a.clockOut);
       if (!sh || !capturedSelfieDataUrl) return alert('Snap selfie first.');
       const now = new Date(), outPol = evaluateClockOutPolicy(now);
       sh.clockOut = getCurrentTimeLabel(now); sh.selfieOut = capturedSelfieDataUrl; sh.clockOutStatus = outPol.status; sh.otEligible = outPol.otEligible;
       if (!sh.status || sh.status.startsWith('On Time')) sh.status = outPol.status;
-      capturedSelfieDataUrl = null; saveState(); renderAll();
+      capturedSelfieDataUrl = null; saveState(); renderAll(); safeAutoSync('after-action');
     }
     function completeClockOutByHR(attId) {
       if (!isHRUser()) return alert('Hanya HR sahaja dibenarkan melengkapkan Clock Out.');
@@ -1146,7 +1193,7 @@
         if (days * HOURS_PER_DAY > bal.remainingHours) return alert('Insufficient A/L balance.');
       }
       state.leaves.unshift({ id: 'LV' + Date.now(), empId, date: sDate, startDate: sDate, endDate: eDate, year: d.getFullYear(), month: d.getMonth() + 1, days, reason, status: 'Pending' });
-      document.getElementById('leave-reason').value = ''; saveState(); renderAll();
+      document.getElementById('leave-reason').value = ''; saveState(); renderAll(); safeAutoSync('after-action');
     }
     function decideLeave(id, decision) {
       const item = state.leaves.find(l => l.id === id); if (!item) return;
@@ -1159,7 +1206,7 @@
       if (hours < 0.5) return alert('Minimum OT ialah 0.5 jam.');
       const now = new Date(), todayIso = now.toISOString().slice(0, 10);
       if (rateType === '1.5' && date === todayIso && (now.getHours() * 60 + now.getMinutes()) <= 1080) return alert('Normal OT hanya layak selepas 06:00pm.');
-      const d = new Date(date); state.ots.unshift({ id: 'OT' + Date.now(), empId, date, year: d.getFullYear(), month: d.getMonth() + 1, hours, rateType, note, status: 'Pending' }); saveState(); renderAll();
+      const d = new Date(date); state.ots.unshift({ id: 'OT' + Date.now(), empId, date, year: d.getFullYear(), month: d.getMonth() + 1, hours, rateType, note, status: 'Pending' }); saveState(); renderAll(); safeAutoSync('after-action');
     }
     function decideOT(id, decision) {
       const o = state.ots.find(x => x.id === id); if (!o) return;
@@ -1180,7 +1227,7 @@
     function clearClaimReceiptPhoto() { claimReceiptDataUrl = null; ['claim-receipt-input', 'claim-receipt-camera-input'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; }); document.getElementById('claim-receipt-preview-wrap').classList.add('hidden'); document.getElementById('clear-claim-receipt-btn').classList.add('hidden'); }
     function openReceiptModal(src, title) { document.getElementById('receipt-lightbox-title').textContent = title; document.getElementById('receipt-lightbox-img').src = src; document.getElementById('receipt-lightbox-modal').classList.remove('hidden'); }
     function closeReceiptModal() { document.getElementById('receipt-lightbox-modal').classList.add('hidden'); }
-    function submitClaim() { const empId = document.getElementById('claim-employee').value, date = document.getElementById('claim-date').value || new Date().toISOString().slice(0, 10), items = collectClaimItemsFromForm(); if (!items.length) return alert('Add claim item.'); const total = items.reduce((s, i) => s + i.price, 0), d = new Date(date); state.claims.unshift({ id: 'CL' + Date.now(), empId, date, year: d.getFullYear(), month: d.getMonth() + 1, item: items.map(i => `${i.name} (${formatRM(i.price)})`).join(', '), amount: total, receiptPhoto: claimReceiptDataUrl, status: 'Pending' }); clearClaimReceiptPhoto(); document.getElementById('claim-items-container').innerHTML = ''; addClaimItemRow(); saveState(); renderAll(); }
+    function submitClaim() { const empId = document.getElementById('claim-employee').value, date = document.getElementById('claim-date').value || new Date().toISOString().slice(0, 10), items = collectClaimItemsFromForm(); if (!items.length) return alert('Add claim item.'); const total = items.reduce((s, i) => s + i.price, 0), d = new Date(date); state.claims.unshift({ id: 'CL' + Date.now(), empId, date, year: d.getFullYear(), month: d.getMonth() + 1, item: items.map(i => `${i.name} (${formatRM(i.price)})`).join(', '), amount: total, receiptPhoto: claimReceiptDataUrl, status: 'Pending' }); clearClaimReceiptPhoto(); document.getElementById('claim-items-container').innerHTML = ''; addClaimItemRow(); saveState(); renderAll(); safeAutoSync('after-action'); }
     function decideClaim(id, decision) {
       const c = state.claims.find(x => x.id === id); if (!c) return;
       if (SUBADMIN_IDS.has(c.empId) ? !canApproveAdminRecord(c.empId, 'claims') : (!isAdminUnlocked || !getAdminPermissions(getActiveAdmin()).canManageClaims)) return;
@@ -1541,3 +1588,4 @@
   </script>
 </body>
 </html>
+

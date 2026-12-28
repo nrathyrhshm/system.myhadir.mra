@@ -1,4 +1,4 @@
-const CACHE_NAME = 'my-hadir-mra-v15';
+const CACHE_NAME = 'my-hadir-mra-v16';
 const ASSETS = [
   './',
   './index.html',
