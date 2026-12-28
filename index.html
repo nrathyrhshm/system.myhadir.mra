@@ -1541,40 +1541,60 @@
     }
 
     async function subscribePhonePush() {
+      const btn = document.getElementById('enable-phone-push-btn');
+      const setBtnBusy = (busy) => {
+        if (!btn) return;
+        btn.disabled = busy;
+        btn.classList.toggle('opacity-60', busy);
+      };
+
       if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-        return alert('Peranti/browser ini tidak menyokong Web Push.');
+        return alert('Peranti/browser ini tidak menyokong Web Push. (Di iPhone/iPad, pastikan buka My Hadir dari Add to Home Screen).');
       }
       if (!supabaseClient) return alert('Supabase belum bersedia.');
-
-      const permission = await Notification.requestPermission();
-      if (permission !== 'granted') {
-        return alert('Kebenaran notifikasi tidak dibenarkan.');
-      }
-
-      const reg = await navigator.serviceWorker.ready;
-      let sub = await reg.pushManager.getSubscription();
-      if (!sub) {
-        sub = await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
-        });
-      }
 
       const actorId = isAdminUnlocked ? getActiveAdmin().id : state.activeStaffId;
       const actorRole = isCurrentUserBoss() ? 'boss' : (isAdminUnlocked ? 'admin' : 'staff');
       if (!actorId) return alert('Sila login dahulu.');
 
-      const subJson = sub.toJSON();
-      const { error } = await supabaseClient.from('push_subscriptions').upsert({
-        actor_id: actorId,
-        actor_role: actorRole,
-        endpoint: subJson.endpoint,
-        subscription: subJson,
-        updated_at: new Date().toISOString()
-      }, { onConflict: 'endpoint' });
+      setBtnBusy(true);
+      try {
+        const permission = await Notification.requestPermission();
+        if (permission !== 'granted') {
+          return alert('Kebenaran notifikasi tidak dibenarkan.');
+        }
 
-      if (error) return alert('Gagal simpan subscription ke Supabase.');
-      alert('Noti telefon berjaya diaktifkan untuk akaun ini.');
+        const reg = await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Service Worker belum aktif (semak sw.js).')), 8000))
+        ]);
+
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+          });
+        }
+
+        const subJson = sub.toJSON();
+        const { error } = await supabaseClient.from('push_subscriptions').upsert({
+          actor_id: actorId,
+          actor_role: actorRole,
+          endpoint: subJson.endpoint,
+          subscription: subJson,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'endpoint' });
+
+        if (error) {
+          return alert('Gagal simpan subscription ke Supabase: ' + (error.message || error.code || 'RLS/Policy'));
+        }
+        alert('Noti telefon berjaya diaktifkan untuk akaun ini.');
+      } catch (err) {
+        alert('Ralat Aktifkan Noti: ' + (err?.message || String(err)));
+      } finally {
+        setBtnBusy(false);
+      }
     }
 
     (function init() {
@@ -1588,4 +1608,3 @@
   </script>
 </body>
 </html>
-
