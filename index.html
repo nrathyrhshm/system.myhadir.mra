@@ -672,6 +672,30 @@
     let state = loadState(), isAdminUnlocked = false, isStaffAuthenticated = false, loginRoleChoice = 'staff', currentTab = 'attendance';
     let capturedSelfieDataUrl = null, claimReceiptDataUrl = null, leaveMcDataUrl = null, cameraStream = null, revealedPassIds = {};
 
+    let deviceSession = {
+      isAdminUnlocked: false,
+      isStaffAuthenticated: false,
+      activeAdminId: BOSS_ID,
+      activeStaffId: '',
+      currentTab: 'attendance'
+    };
+
+    function readSessionStorage() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+        if (!raw || typeof raw !== 'object') return null;
+        return {
+          isAdminUnlocked: !!raw.isAdminUnlocked,
+          isStaffAuthenticated: !!raw.isStaffAuthenticated,
+          activeAdminId: String(raw.activeAdminId || BOSS_ID),
+          activeStaffId: String(raw.activeStaffId || ''),
+          currentTab: TAB_TITLES[raw.currentTab] ? raw.currentTab : 'attendance'
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
     function loadNotifs() { try { return JSON.parse(localStorage.getItem(NOTIF_STORAGE_KEY) || '[]'); } catch (e) { return []; } }
     function saveNotifs(list) { try { localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(list.slice(0, 30))); } catch (e) {} }
     function requestNotifPermissionManual() {
@@ -868,18 +892,41 @@
     async function handleBossAdmPhotoChange(e) { const f = e.target.files?.[0]; if (!f) return; formBossAdmPhotoDataUrl = await compressAvatarImage(f); syncBossAdmPhotoPreview(); }
     function clearBossAdmPhoto() { formBossAdmPhotoDataUrl = null; syncBossAdmPhotoPreview(); }
 
-    function persistSessionState() { try { localStorage.setItem(SESSION_KEY, JSON.stringify({ isAdminUnlocked, isStaffAuthenticated, currentTab, activeAdminId: state.activeAdminId, activeStaffId: state.activeStaffId })); } catch (e) {} }
+    function persistSessionState() {
+      deviceSession = {
+        isAdminUnlocked,
+        isStaffAuthenticated,
+        currentTab,
+        activeAdminId: isAdminUnlocked ? (getActiveAdmin()?.id || BOSS_ID) : BOSS_ID,
+        activeStaffId: (!isAdminUnlocked && isStaffAuthenticated) ? (state.activeStaffId || '') : ''
+      };
+      try { localStorage.setItem(SESSION_KEY, JSON.stringify(deviceSession)); } catch (e) {}
+    }
     function restoreSessionState() {
       try {
-        const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); if (!s) return;
-        if (s.activeAdminId && state.admins.some(a => a.id === s.activeAdminId)) state.activeAdminId = s.activeAdminId;
-        if (s.activeStaffId && state.employees.some(e => e.id === s.activeStaffId)) state.activeStaffId = s.activeStaffId;
-        if (s.isAdminUnlocked) { isAdminUnlocked = true; isStaffAuthenticated = false; }
-        else if (s.isStaffAuthenticated && s.activeStaffId) { isStaffAuthenticated = true; isAdminUnlocked = false; }
-        if (s.currentTab && TAB_TITLES[s.currentTab]) currentTab = s.currentTab;
+        const s = readSessionStorage(); if (!s) return;
+        deviceSession = s;
+        if (s.isAdminUnlocked && state.admins.some(a => a.id === s.activeAdminId)) {
+          state.activeAdminId = s.activeAdminId;
+          isAdminUnlocked = true;
+          isStaffAuthenticated = false;
+          currentTab = s.currentTab;
+        } else if (s.isStaffAuthenticated && s.activeStaffId && state.employees.some(e => e.id === s.activeStaffId)) {
+          state.activeStaffId = s.activeStaffId;
+          isStaffAuthenticated = true;
+          isAdminUnlocked = false;
+          currentTab = s.currentTab === 'dashboard' ? 'attendance' : s.currentTab;
+        } else {
+          isAdminUnlocked = false;
+          isStaffAuthenticated = false;
+          currentTab = 'attendance';
+        }
       } catch (e) {}
     }
-    function clearSessionState() { try { localStorage.removeItem(SESSION_KEY); } catch (e) {} }
+    function clearSessionState() {
+      deviceSession = { isAdminUnlocked: false, isStaffAuthenticated: false, activeAdminId: BOSS_ID, activeStaffId: '', currentTab: 'attendance' };
+      try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+    }
     function getCurrentActorKey() { return isAdminUnlocked ? `admin:${getActiveAdmin().id}` : (isStaffAuthenticated && state.activeStaffId) ? `staff:${state.activeStaffId}` : 'guest'; }
     function markTabBadgesSeen(tab) { const k = getCurrentActorKey(); if (k === 'guest') return; try { const s = JSON.parse(localStorage.getItem(SEEN_BADGE_KEY) || '{}'); s[k] = s[k] || {}; s[k][tab] = Date.now(); localStorage.setItem(SEEN_BADGE_KEY, JSON.stringify(s)); } catch (e) {} }
 
@@ -909,11 +956,22 @@
     function writeLocalCache() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
     function loadState() { try { const r = localStorage.getItem(STORAGE_KEY); return r ? hydrateState(JSON.parse(r)) : JSON.parse(JSON.stringify(DEFAULT_DATA)); } catch (e) { return JSON.parse(JSON.stringify(DEFAULT_DATA)); } }
 
+    function buildSharedCloudPayload() {
+      const { activeStaffId, activeAdminId, ...shared } = state;
+      return shared;
+    }
+
     async function pushStateToCloud(showAlert = false) {
       if (!supabaseClient) { setCloudSyncBadge('offline', 'Local Only'); return; }
       setCloudSyncBadge('syncing', 'Syncing...');
-      try { const { error } = await supabaseClient.from('hr_system_state').upsert({ id: SUPABASE_STATE_ROW_ID, payload: state, updated_at: new Date().toISOString() }, { onConflict: 'id' }); if (error) throw error; setCloudSyncBadge('synced', 'Cloud Synced'); }
-      catch (e) { setCloudSyncBadge('offline', 'Sync Retry'); if (showAlert) alert('Gagal hantar ke Supabase.'); }
+      try {
+        const { error } = await supabaseClient.from('hr_system_state').upsert({ id: SUPABASE_STATE_ROW_ID, payload: buildSharedCloudPayload(), updated_at: new Date().toISOString() }, { onConflict: 'id' });
+        if (error) throw error;
+        setCloudSyncBadge('synced', 'Cloud Synced');
+      } catch (e) {
+        setCloudSyncBadge('offline', 'Sync Retry');
+        if (showAlert) alert('Gagal hantar ke Supabase.');
+      }
     }
     function scheduleCloudPush() { if (isApplyingCloudState) return; if (cloudPushTimer) clearTimeout(cloudPushTimer); cloudPushTimer = setTimeout(() => pushStateToCloud(false), 250); }
 
@@ -931,6 +989,30 @@
       });
     }
 
+    function applyCloudPayload(payload, oldLeavesSnapshot = null) {
+      const prevLeaves = Array.isArray(oldLeavesSnapshot) ? oldLeavesSnapshot : state.leaves.slice();
+      const pinnedSession = readSessionStorage() || deviceSession;
+
+      isApplyingCloudState = true;
+      const hydrated = hydrateState(payload);
+
+      if (pinnedSession?.isAdminUnlocked && hydrated.admins.some(a => a.id === pinnedSession.activeAdminId)) {
+        hydrated.activeAdminId = pinnedSession.activeAdminId;
+        isAdminUnlocked = true;
+        isStaffAuthenticated = false;
+      } else if (pinnedSession?.isStaffAuthenticated && pinnedSession.activeStaffId && hydrated.employees.some(e => e.id === pinnedSession.activeStaffId)) {
+        hydrated.activeStaffId = pinnedSession.activeStaffId;
+        isStaffAuthenticated = true;
+        isAdminUnlocked = false;
+      }
+
+      state = hydrated;
+      writeLocalCache();
+      renderAll();
+      isApplyingCloudState = false;
+      diffLeavesAndNotify(prevLeaves, state.leaves);
+    }
+
     async function syncFromCloud(showFeedback = false) {
       if (!supabaseClient) { setCloudSyncBadge('offline', 'Local Only'); return; }
       setCloudSyncBadge('syncing', 'Loading Cloud...');
@@ -938,9 +1020,9 @@
         const { data, error } = await supabaseClient.from('hr_system_state').select('payload').eq('id', SUPABASE_STATE_ROW_ID).maybeSingle();
         if (error) throw error;
         if (data?.payload && typeof data.payload === 'object') {
-          const oldLeaves = state.leaves.slice(); isApplyingCloudState = true; state = hydrateState(data.payload);
-          writeLocalCache(); renderAll(); isApplyingCloudState = false; diffLeavesAndNotify(oldLeaves, state.leaves);
-          setCloudSyncBadge('synced', 'Cloud Synced'); if (showFeedback) alert('Data berjaya diselaraskan!');
+          applyCloudPayload(data.payload, state.leaves.slice());
+          setCloudSyncBadge('synced', 'Cloud Synced');
+          if (showFeedback) alert('Data berjaya diselaraskan!');
         } else await pushStateToCloud(false);
       } catch (e) { isApplyingCloudState = false; setCloudSyncBadge('offline', 'Offline'); }
     }
@@ -949,8 +1031,7 @@
       try {
         supabaseClient.channel('hr-system-state-live').on('postgres_changes', { event: '*', schema: 'public', table: 'hr_system_state', filter: `id=eq.${SUPABASE_STATE_ROW_ID}` }, (payload) => {
           const next = payload?.new?.payload; if (!next || typeof next !== 'object') return;
-          const oldLeaves = state.leaves.slice(); isApplyingCloudState = true; state = hydrateState(next);
-          writeLocalCache(); renderAll(); isApplyingCloudState = false; diffLeavesAndNotify(oldLeaves, state.leaves);
+          applyCloudPayload(next, state.leaves.slice());
           setCloudSyncBadge('synced', 'Cloud Synced');
         }).subscribe();
       } catch (e) {}
@@ -1004,7 +1085,7 @@
       startAutoSync();
     });
 
-    function backupSystemData() { if (!isCurrentUserBoss()) return; const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), data: state }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `my-hadir-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); }
+    function backupSystemData() { if (!isCurrentUserBoss()) return; const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), data: buildSharedCloudPayload() }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `my-hadir-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); }
     function triggerRestoreData() { if (!isCurrentUserBoss()) return; const i = document.getElementById('restore-json-input'); i.value = ''; i.click(); }
     function handleRestoreFile(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = async () => { const p = JSON.parse(String(r.result || '{}')); state = hydrateState(p?.data || p); writeLocalCache(); await pushStateToCloud(true); renderAll(); }; r.readAsText(f); }
     function downloadCSV(fn, rows) { const blob = new Blob(['\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fn; a.click(); }
@@ -1084,8 +1165,9 @@
     function verifyStaffLogin() {
       const id = document.getElementById('login-staff-select').value, pass = document.getElementById('login-staff-password').value, emp = state.employees.find(e => e.id === id); if (!emp) return;
       if (pass === (emp.password || INITIAL_STAFF_PASS)) {
+        document.getElementById('staff-login-error').classList.add('hidden');
         state.activeStaffId = emp.id; isStaffAuthenticated = true; isAdminUnlocked = false; currentTab = 'attendance';
-        persistSessionState(); saveState(); renderAll();
+        persistSessionState(); writeLocalCache(); renderAll();
         if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
         if ((emp.password || INITIAL_STAFF_PASS) === INITIAL_STAFF_PASS) openSetOwnPasswordModal();
       } else document.getElementById('staff-login-error').classList.remove('hidden');
@@ -1093,9 +1175,10 @@
     function verifyLoginAdminPin() {
       const id = document.getElementById('login-admin-select').value, pin = document.getElementById('login-admin-pin').value.trim(), adm = state.admins.find(a => a.id === id); if (!adm) return;
       if (pin === String(adm.pin || '1234')) {
+        document.getElementById('login-admin-error').classList.add('hidden');
         state.activeAdminId = adm.id; isAdminUnlocked = true; isStaffAuthenticated = false;
         const p = getAdminPermissions(adm); currentTab = (!p.viewAllStaff && !p.canManageClaims && !p.canViewPayslip) ? 'leave' : 'dashboard';
-        markTabBadgesSeen(currentTab); markCurrentTabDecisionsSeen(currentTab); persistSessionState(); saveState(); renderAll();
+        markTabBadgesSeen(currentTab); markCurrentTabDecisionsSeen(currentTab); persistSessionState(); writeLocalCache(); renderAll();
         if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
       } else document.getElementById('login-admin-error').classList.remove('hidden');
     }
