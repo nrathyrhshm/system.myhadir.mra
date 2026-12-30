@@ -1095,7 +1095,6 @@
     function exportAnnualCSV() { if (!isCurrentUserBoss()) return; const y = Number(document.getElementById('annual-year-select').value || ANNUAL_START_YEAR); const rows = [['Name', 'Logs', 'Late A/L (h)', 'Leave (h)', 'A/L Bal (d & h)', 'OT (h)']]; state.employees.forEach(e => { const b = getLeaveSummary(e.id, y); rows.push([e.name, 0, b.lateDeductHours, b.approvedLeaveHours, formatDaysAndHoursFromHours(b.remainingHours), 0]); }); downloadCSV(`annual-${y}.csv`, rows); }
     function exportAttendanceCSV() { if (!isCurrentUserBoss()) return; downloadCSV('attendance.csv', [['Date', 'Name', 'In', 'Out', 'Status'], ...state.attendance.map(a => [a.date, getClockActorProfile(a.empId).name, a.clockIn || '-', a.clockOut || '-', a.status || ''])]); }
 
-    // FIX 1: Reset All Records — cancel pending push, push clean payload, clear session & alert clearly
     async function resetDemoData() {
       if (!isCurrentUserBoss()) return;
       if (!confirm('Reset all records?')) return;
@@ -1281,7 +1280,6 @@
       document.getElementById('selfie-preview').classList.add('hidden'); document.getElementById('camera-placeholder').classList.add('hidden');
     }
 
-    // FIX 2: Snap selfie — alert if not ready + clear visual reset after submit
     function capturePhoto() {
       const v = document.getElementById('camera-video'), c = document.getElementById('camera-canvas');
       if (!v || !c || !v.videoWidth || !v.videoHeight) {
@@ -1412,7 +1410,19 @@
     function closeSetOwnPasswordModal() { document.getElementById('set-own-pass-modal').classList.add('hidden'); }
     function saveOwnPassword() { const p = document.getElementById('staff-custom-password-input').value.trim(); if (p.length < 4) return alert('Min 4 chars.'); const idx = state.employees.findIndex(e => e.id === state.activeStaffId); if (idx !== -1) { state.employees[idx].password = p; state.employees[idx].photo = formStaffOwnPhotoDataUrl || ''; saveState(); closeSetOwnPasswordModal(); renderAll(); } }
     function toggleRevealStaffPass(id) { revealedPassIds[id] = !revealedPassIds[id]; renderAll(); }
-    function resetStaffPasswordDefault(id) { const idx = state.employees.findIndex(e => e.id === id); if (idx !== -1) { state.employees[idx].password = INITIAL_STAFF_PASS; saveState(); renderAll(); } }
+    function resetStaffPasswordDefault(id) {
+      if (!isCurrentUserBoss()) return alert('Hanya Boss sahaja boleh reset password staf.');
+      const idx = state.employees.findIndex(e => String(e.id) === String(id));
+      if (idx === -1) return alert('Rekod staf tidak dijumpai.');
+      const emp = state.employees[idx];
+      if (!confirm(`Reset password ${emp.name} kepada "${INITIAL_STAFF_PASS}"?`)) return;
+      state.employees[idx] = { ...emp, password: INITIAL_STAFF_PASS };
+      revealedPassIds[emp.id] = true;
+      writeLocalCache();
+      pushStateToCloud(false);
+      renderAll();
+      notifyUser('Password Direset', `Password ${emp.name} telah direset kepada ${INITIAL_STAFF_PASS}.`, 'emerald', `staff:${emp.id}`);
+    }
     function populateSupervisorDropdown() { const sel = document.getElementById('emp-supervisor'); if (!sel) return; const others = state.admins.filter(a => a.id !== BOSS_ID); sel.innerHTML = `<option value="">Boss / General</option>` + others.map(a => `<option value="${a.id}">${a.name}</option>`).join(''); }
     function saveEmployee() {
       if (!isCurrentUserBoss()) return; const name = document.getElementById('emp-name').value.trim(); if (!name) return alert('Enter name.');
@@ -1646,7 +1656,6 @@
       document.getElementById('portal-login-gate').classList.toggle('hidden', logged);
       if (!logged) {
         document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-        // FIX 3: Preserve selected staff/admin dropdown value & avoid overwriting when focused
         const sSel = document.getElementById('login-staff-select');
         const aSel = document.getElementById('login-admin-select');
         const prevStaff = sSel?.value || '';
@@ -1719,7 +1728,7 @@
       }).join('') || `<tr><td colspan="6" class="py-6 text-center text-slate-500 text-xs">No claims.</td></tr>`;
 
       document.getElementById('payroll-table-body').innerHTML = scopedEmps.map(e => { const pr = computePayroll(e, mk); return `<tr><td class="py-3 px-4 font-bold text-white">${e.name}</td><td class="py-3 px-4">${formatRM(pr.basic)}</td><td class="py-3 px-4">+${formatRM(pr.approvedOT)}</td><td class="py-3 px-4">+${formatRM(pr.approvedClaims)}</td><td class="py-3 px-4">-${formatRM(pr.totalDeductions)}</td><td class="py-3 px-4 font-extrabold text-emerald-400">${formatRM(pr.netPay)}</td><td class="py-3 px-4 text-right"><button onclick="openPayslip('${e.id}','${mk}')" class="px-3 py-1 rounded-xl bg-emerald-500/15 text-emerald-300 text-xs font-bold">View Slip</button></td></tr>`; }).join('') || `<tr><td colspan="7" class="py-6 text-center text-slate-500 text-xs">No payroll.</td></tr>`;
-      document.getElementById('employee-table-body').innerHTML = state.employees.map(e => { const bal = getLeaveSummary(e.id); return `<tr><td class="py-3 px-4 font-bold text-white">${e.name}<span class="block text-[11px] text-slate-400 font-normal">Sup: ${getSupervisorLabel(e.supervisorId)}</span></td><td class="py-3 px-4 font-mono text-xs">${revealedPassIds[e.id] ? e.password : '••••••••'} <button onclick="toggleRevealStaffPass('${e.id}')"><i class="fa-solid fa-eye"></i></button> <button onclick="resetStaffPasswordDefault('${e.id}')" class="text-amber-300 text-[11px]">Reset</button></td><td class="py-3 px-4"><span class="font-bold text-emerald-300">${formatDaysAndHoursFromHours(bal.remainingHours)}</span><span class="block text-[11px] text-slate-400">${formatHours(bal.remainingHours)}</span></td><td class="py-3 px-4">${formatRM(e.basic)}</td><td class="py-3 px-4 text-right"><button onclick="startEditEmployee('${e.id}')" class="px-2 py-1 rounded bg-sky-500/15 text-sky-300 text-xs font-bold mr-1">Edit</button><button onclick="deleteEmployee('${e.id}')" class="px-2 py-1 rounded bg-rose-500/15 text-rose-300 text-xs font-bold">Delete</button></td></tr>`; }).join('') || `<tr><td colspan="5" class="py-6 text-center text-slate-500 text-xs">No employees.</td></tr>`;
+      document.getElementById('employee-table-body').innerHTML = state.employees.map(e => { const bal = getLeaveSummary(e.id); return `<tr><td class="py-3 px-4 font-bold text-white">${e.name}<span class="block text-[11px] text-slate-400 font-normal">Sup: ${getSupervisorLabel(e.supervisorId)}</span></td><td class="py-3 px-4 font-mono text-xs">${revealedPassIds[e.id] ? e.password : '••••••••'} <button type="button" onclick="toggleRevealStaffPass('${e.id}')" title="Tunjuk/Sembunyi Password"><i class="fa-solid fa-eye"></i></button> <button type="button" onclick="resetStaffPasswordDefault('${e.id}')" class="text-amber-300 text-[11px] font-bold underline">Reset</button></td><td class="py-3 px-4"><span class="font-bold text-emerald-300">${formatDaysAndHoursFromHours(bal.remainingHours)}</span><span class="block text-[11px] text-slate-400">${formatHours(bal.remainingHours)}</span></td><td class="py-3 px-4">${formatRM(e.basic)}</td><td class="py-3 px-4 text-right"><button onclick="startEditEmployee('${e.id}')" class="px-2 py-1 rounded bg-sky-500/15 text-sky-300 text-xs font-bold mr-1">Edit</button><button onclick="deleteEmployee('${e.id}')" class="px-2 py-1 rounded bg-rose-500/15 text-rose-300 text-xs font-bold">Delete</button></td></tr>`; }).join('') || `<tr><td colspan="5" class="py-6 text-center text-slate-500 text-xs">No employees.</td></tr>`;
       document.getElementById('boss-admin-comp-body').innerHTML = state.admins.filter(a => a.id !== BOSS_ID).map(a => { const ap = computeAdminPay(a); return `<tr><td class="py-3 px-4 font-bold text-white">${a.name}${renderHRBadge(a)} <span class="text-xs font-mono text-amber-300">(PIN ${a.pin})</span></td><td class="py-3 px-4 text-xs">${a.viewAllStaff ? 'All Staff' : 'Assigned Only'}</td><td class="py-3 px-4">${formatRM(ap.basic)}</td><td class="py-3 px-4 font-extrabold text-emerald-400">${formatRM(ap.netPay)}</td><td class="py-3 px-4 text-right"><button onclick="openBossEditAdmin('${a.id}')" class="px-3 py-1 rounded-xl bg-amber-400/15 text-amber-300 text-xs font-bold">Edit</button></td></tr>`; }).join('');
       syncBossOtToggleUI(); syncBossClaimsToggleUI(); syncBossPayslipToggleUI();
     }
