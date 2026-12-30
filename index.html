@@ -39,10 +39,15 @@
     .dark-input:focus { outline: none; border-color: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18); }
     .nav-item.active { background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(20, 184, 166, 0.08)); color: #34d399; border-left: 3px solid #10b981; font-weight: 700; }
     .mobile-nav.active { color: #34d399; font-weight: 700; }
+    .att-table { width: 100%; border-collapse: collapse; }
     @media (max-width: 1023px) {
       #app-sidebar { display: none !important; }
       #main-shell { padding-left: 0 !important; width: 100% !important; max-width: 100vw !important; }
       .tab-content .grid { grid-template-columns: minmax(0, 1fr) !important; }
+    }
+    @media (max-width: 639px) {
+      .att-table { table-layout: fixed; min-width: 560px; font-size: 12px; }
+      #dash-attendance-body, #attendance-table-body { font-size: 12px; }
     }
     @media print {
       @page { size: A4 portrait; margin: 12mm; }
@@ -230,7 +235,7 @@
 
           <div class="glass-panel rounded-2xl p-6 space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
-              <div><h3 class="font-bold text-white text-base">Annual Attendance & Yearly Summary</h3><p class="text-xs text-slate-400 mt-0.5">Normal: 08:30am–05:30pm (8h excl. 1h break) • In: 08:30–08:59am OK, 09:00 -0.5h, 09:30 -1h, 10:00 -1.5h A/L</p></div>
+              <div><h3 class="font-bold text-white text-base">Annual Attendance & Yearly Summary</h3><p class="text-xs text-slate-400 mt-0.5">Normal: 08:30–17:30 (8h excl. 1h break) • In: 08:30–08:59 OK, 09:00 -0.5h, 09:30 -1h, 10:00 -1.5h A/L</p></div>
               <div class="flex flex-wrap items-center gap-2">
                 <select id="annual-year-select" onchange="renderAnnualSummary()" class="dark-input rounded-xl px-3 py-1.5 text-xs font-bold"></select>
                 <select id="annual-month-select" onchange="renderAnnualSummary()" class="dark-input rounded-xl px-3 py-1.5 text-xs font-semibold">
@@ -266,7 +271,27 @@
                 <button onclick="exportAttendanceCSV()" class="boss-only-nav hidden px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 border border-slate-700 text-xs font-bold">Export Logs</button>
               </div>
             </div>
-            <div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="bg-slate-900/80 text-[11px] font-bold text-slate-400 border-b border-slate-800/80"><th class="py-3 px-4">Staff</th><th class="py-3 px-4">Selfie</th><th class="py-3 px-4">Clock In</th><th class="py-3 px-4">Clock Out</th><th class="py-3 px-4">Status</th></tr></thead><tbody id="dash-attendance-body" class="divide-y divide-slate-800/60 text-sm"></tbody></table></div>
+            <div class="overflow-x-auto">
+              <table class="att-table text-left">
+                <colgroup>
+                  <col class="w-[155px] sm:w-[30%]" />
+                  <col class="w-[92px] sm:w-[14%]" />
+                  <col class="w-[74px] sm:w-[12%]" />
+                  <col class="w-[82px] sm:w-[14%]" />
+                  <col class="w-[157px] sm:w-[30%]" />
+                </colgroup>
+                <thead>
+                  <tr class="bg-slate-900/80 text-[11px] font-bold text-slate-400 border-b border-slate-800/80">
+                    <th class="py-3 px-2.5 sm:px-4">Staff</th>
+                    <th class="py-3 px-2 sm:px-4">Selfie</th>
+                    <th class="py-3 px-2 sm:px-4">Clock In</th>
+                    <th class="py-3 px-2 sm:px-4">Clock Out</th>
+                    <th class="py-3 px-2 sm:px-4">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-attendance-body" class="divide-y divide-slate-800/60 text-sm"></tbody>
+              </table>
+            </div>
           </div>
         </section>
 
@@ -276,7 +301,7 @@
             <div class="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
               <div>
                 <h2 class="text-base font-bold text-white">Selfie Clock-In & Clock-Out</h2>
-                <p class="text-[11px] text-slate-400 mt-0.5">In: 08:30–08:59am OK • Out: 05:30–05:59pm Flex • OT: &gt;06:00pm (min 0.5h)</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">In: 08:30–08:59 OK • Out: 17:30–17:59 Flex • OT: &gt;18:00 (min 0.5h)</p>
               </div>
               <select id="att-employee" disabled class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm opacity-90"></select>
               <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 aspect-video flex items-center justify-center">
@@ -308,7 +333,27 @@
                   </button>
                 </div>
               </div>
-              <div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="bg-slate-900/80 text-[11px] font-bold text-slate-400 border-b border-slate-800/80"><th class="py-3 px-4">Staff</th><th class="py-3 px-4">Selfie</th><th class="py-3 px-4">Clock In</th><th class="py-3 px-4">Clock Out</th><th class="py-3 px-4">Status</th></tr></thead><tbody id="attendance-table-body" class="divide-y divide-slate-800/60 text-sm"></tbody></table></div>
+              <div class="overflow-x-auto">
+                <table class="att-table text-left">
+                  <colgroup>
+                    <col class="w-[155px] sm:w-[30%]" />
+                    <col class="w-[92px] sm:w-[14%]" />
+                    <col class="w-[74px] sm:w-[12%]" />
+                    <col class="w-[82px] sm:w-[14%]" />
+                    <col class="w-[157px] sm:w-[30%]" />
+                  </colgroup>
+                  <thead>
+                    <tr class="bg-slate-900/80 text-[11px] font-bold text-slate-400 border-b border-slate-800/80">
+                      <th class="py-3 px-2.5 sm:px-4">Staff</th>
+                      <th class="py-3 px-2 sm:px-4">Selfie</th>
+                      <th class="py-3 px-2 sm:px-4">Clock In</th>
+                      <th class="py-3 px-2 sm:px-4">Clock Out</th>
+                      <th class="py-3 px-2 sm:px-4">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="attendance-table-body" class="divide-y divide-slate-800/60 text-sm"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </section>
@@ -370,7 +415,7 @@
             <div id="ot-form-col" class="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
               <div>
                 <h2 class="text-base font-bold text-white">Log Overtime (OT)</h2>
-                <p class="text-[11px] text-slate-400 mt-0.5">Normal OT: &gt;06:00pm (min 0.5h) × 1.5 • Off Day × 1.5 • Public × 2.0</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">Normal OT: &gt;18:00 (min 0.5h) × 1.5 • Off Day × 1.5 • Public × 2.0</p>
               </div>
               <div>
                 <label for="ot-employee" class="block text-[11px] font-semibold text-slate-400 mb-1">Staff</label>
@@ -388,7 +433,7 @@
               </div>
               <div>
                 <label for="ot-rate-type" class="block text-[11px] font-semibold text-slate-400 mb-1">Rate Type</label>
-                <select id="ot-rate-type" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm"><option value="1.5">Normal (&gt;06:00pm) — 1.5x</option><option value="1.5_off">Off Day — 1.5x</option><option value="2.0">Public Holiday — 2.0x</option></select>
+                <select id="ot-rate-type" class="dark-input w-full rounded-xl px-3.5 py-2 text-sm"><option value="1.5">Normal (&gt;18:00) — 1.5x</option><option value="1.5_off">Off Day — 1.5x</option><option value="2.0">Public Holiday — 2.0x</option></select>
               </div>
               <div>
                 <label for="ot-note" class="block text-[11px] font-semibold text-slate-400 mb-1">Task / Note</label>
@@ -681,6 +726,21 @@
       currentTab: 'attendance'
     };
 
+    function normalizeTime24(raw) {
+      if (!raw) return '-';
+      let s = String(raw).trim();
+      const isPM = /\b(ptg|pm|p\.m\.)\b/i.test(s);
+      const isAM = /\b(pg|am|a\.m\.)\b/i.test(s);
+      s = s.replace(/\b(pg|ptg|am|pm|a\.m\.|p\.m\.)\b/gi, '').trim();
+      const m = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+      if (!m) return s || '-';
+      let h = parseInt(m[1], 10);
+      const min = m[2];
+      if (isPM && h < 12) h += 12;
+      if (isAM && h === 12) h = 0;
+      return `${String(h).padStart(2, '0')}:${min}`;
+    }
+
     function readSessionStorage() {
       try {
         const raw = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
@@ -705,7 +765,7 @@
     }
     function notifyUser(title, body, tone = 'emerald', targetActor = 'all') {
       const list = loadNotifs();
-      list.unshift({ id: 'N' + Date.now() + Math.random().toString(36).slice(2, 5), title, body, tone, targetActor, unread: true, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+      list.unshift({ id: 'N' + Date.now() + Math.random().toString(36).slice(2, 5), title, body, tone, targetActor, unread: true, time: getCurrentTimeLabel(new Date()) });
       saveNotifs(list); renderNotifBadge(); showInAppToast(title, body, tone);
       if ('Notification' in window && Notification.permission === 'granted') { try { new Notification(title, { body, icon: './icon-192.png' }); } catch (e) {} }
     }
@@ -723,7 +783,7 @@
       const badge = document.getElementById('notif-unread-badge');
       if (badge) { badge.textContent = String(unread); badge.classList.toggle('hidden', unread === 0); }
       const listEl = document.getElementById('notif-center-list');
-      if (listEl) listEl.innerHTML = items.map(n => `<div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800"><p class="font-bold text-white">${n.title}</p><p class="text-slate-300 mt-0.5">${n.body}</p><p class="text-[10px] text-slate-500 mt-1">${n.time}</p></div>`).join('') || '<p class="text-slate-500 text-center py-4">Tiada notifikasi.</p>';
+      if (listEl) listEl.innerHTML = items.map(n => `<div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800"><p class="font-bold text-white">${n.title}</p><p class="text-slate-300 mt-0.5">${n.body}</p><p class="text-[10px] text-slate-500 mt-1">${normalizeTime24(n.time)}</p></div>`).join('') || '<p class="text-slate-500 text-center py-4">Tiada notifikasi.</p>';
     }
     function toggleNotifCenter() {
       const panel = document.getElementById('notif-center-panel'); if (!panel) return;
@@ -836,17 +896,17 @@
     }
     function evaluateClockInPolicy(dateObj = new Date()) {
       const m = dateObj.getHours() * 60 + dateObj.getMinutes();
-      if (m < 540) return { isLate: false, deductHours: 0, status: 'On Time (08:30-08:59am)' };
-      if (m < 570) return { isLate: true, deductHours: 0.5, status: 'Late 09:00-09:29am (-0.5h A/L)' };
-      if (m < 600) return { isLate: true, deductHours: 1.0, status: 'Late 09:30-09:59am (-1.0h A/L)' };
-      if (m < 630) return { isLate: true, deductHours: 1.5, status: 'Late 10:00-10:29am (-1.5h A/L)' };
-      return { isLate: true, deductHours: 1.5, status: 'Late >=10:30am (-1.5h A/L)' };
+      if (m < 540) return { isLate: false, deductHours: 0, status: 'On Time (08:30-08:59)' };
+      if (m < 570) return { isLate: true, deductHours: 0.5, status: 'Late 09:00-09:29 (-0.5h A/L)' };
+      if (m < 600) return { isLate: true, deductHours: 1.0, status: 'Late 09:30-09:59 (-1.0h A/L)' };
+      if (m < 630) return { isLate: true, deductHours: 1.5, status: 'Late 10:00-10:29 (-1.5h A/L)' };
+      return { isLate: true, deductHours: 1.5, status: 'Late >=10:30 (-1.5h A/L)' };
     }
     function evaluateClockOutPolicy(dateObj = new Date()) {
       const m = dateObj.getHours() * 60 + dateObj.getMinutes();
-      if (m < 1050) return { status: 'Early Out (<05:30pm)', otEligible: false };
-      if (m <= 1079) return { status: 'On Time (Flex 05:30-05:59pm)', otEligible: false };
-      return { status: 'Clocked Out (OT Eligible >=06:00pm)', otEligible: true };
+      if (m < 1050) return { status: 'Early Out (<17:30)', otEligible: false };
+      if (m <= 1079) return { status: 'On Time (Flex 17:30-17:59)', otEligible: false };
+      return { status: 'Clocked Out (OT >=18:00)', otEligible: true };
     }
 
     function setCloudSyncBadge(stateKey, label) {
@@ -1093,7 +1153,7 @@
     function handleRestoreFile(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = async () => { const p = JSON.parse(String(r.result || '{}')); state = hydrateState(p?.data || p); writeLocalCache(); await pushStateToCloud(true); renderAll(); }; r.readAsText(f); }
     function downloadCSV(fn, rows) { const blob = new Blob(['\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fn; a.click(); }
     function exportAnnualCSV() { if (!isCurrentUserBoss()) return; const y = Number(document.getElementById('annual-year-select').value || ANNUAL_START_YEAR); const rows = [['Name', 'Logs', 'Late A/L (h)', 'Leave (h)', 'A/L Bal (d & h)', 'OT (h)']]; state.employees.forEach(e => { const b = getLeaveSummary(e.id, y); rows.push([e.name, 0, b.lateDeductHours, b.approvedLeaveHours, formatDaysAndHoursFromHours(b.remainingHours), 0]); }); downloadCSV(`annual-${y}.csv`, rows); }
-    function exportAttendanceCSV() { if (!isCurrentUserBoss()) return; downloadCSV('attendance.csv', [['Date', 'Name', 'In', 'Out', 'Status'], ...state.attendance.map(a => [a.date, getClockActorProfile(a.empId).name, a.clockIn || '-', a.clockOut || '-', a.status || ''])]); }
+    function exportAttendanceCSV() { if (!isCurrentUserBoss()) return; downloadCSV('attendance.csv', [['Date', 'Name', 'In', 'Out', 'Status'], ...state.attendance.map(a => [a.date, getClockActorProfile(a.empId).name, normalizeTime24(a.clockIn), a.clockOut ? normalizeTime24(a.clockOut) : '-', a.status || ''])]); }
 
     async function resetDemoData() {
       if (!isCurrentUserBoss()) return;
@@ -1318,7 +1378,9 @@
       document.getElementById('camera-placeholder')?.classList.remove('hidden');
     }
     function getTodayLabel() { return new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); }
-    function getCurrentTimeLabel(d = new Date()) { return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+    function getCurrentTimeLabel(d = new Date()) {
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
     function submitClockIn() {
       const empId = getActiveClockActorId();
       const selfie = getValidSelfieDataUrl();
@@ -1341,9 +1403,9 @@
       if (!isHRUser()) return alert('Hanya HR sahaja dibenarkan melengkapkan Clock Out.');
       const sh = state.attendance.find(a => a.id === attId);
       if (!sh || sh.clockOut) return;
-      const outTime = prompt('Masukkan masa Clock Out (contoh: 05:30 PM):', '05:30 PM');
+      const outTime = prompt('Masukkan masa Clock Out (24-jam, contoh: 17:30):', '17:30');
       if (!outTime || !outTime.trim()) return;
-      sh.clockOut = outTime.trim();
+      sh.clockOut = normalizeTime24(outTime.trim());
       sh.clockOutByHR = true;
       sh.status = 'Completed (by HR)';
       saveState(); renderAll();
@@ -1392,7 +1454,7 @@
       const empId = document.getElementById('ot-employee').value, date = document.getElementById('ot-date').value || new Date().toISOString().slice(0, 10), hours = parseFloat(document.getElementById('ot-hours').value) || 0, rateType = document.getElementById('ot-rate-type').value, note = document.getElementById('ot-note').value.trim() || '-';
       if (hours < 0.5) return alert('Minimum OT ialah 0.5 jam.');
       const now = new Date(), todayIso = now.toISOString().slice(0, 10);
-      if (rateType === '1.5' && date === todayIso && (now.getHours() * 60 + now.getMinutes()) <= 1080) return alert('Normal OT hanya layak selepas 06:00pm.');
+      if (rateType === '1.5' && date === todayIso && (now.getHours() * 60 + now.getMinutes()) <= 1080) return alert('Normal OT hanya layak selepas 18:00.');
       const d = new Date(date); state.ots.unshift({ id: 'OT' + Date.now(), empId, date, year: d.getFullYear(), month: d.getMonth() + 1, hours, rateType, note, status: 'Pending' }); saveState(); renderAll(); safeAutoSync('after-action');
     }
     function decideOT(id, decision) {
@@ -1588,7 +1650,7 @@
       const attTableRows = rows.map(r => {
         const prof = getClockActorProfile(r.empId), lateVal = Number(r.lateDeductHours || 0);
         const displayStatus = r.clockOutByHR ? 'Completed (by HR)' : (r.status || '-');
-        return `<tr class="border-b border-slate-800/70 last:border-b-0"><td class="py-2 px-3 whitespace-nowrap font-medium">${r.date || '-'}</td><td class="py-2 px-3 font-bold">${prof.name}</td><td class="py-2 px-3 whitespace-nowrap tabular-nums">${r.clockIn || '-'}</td><td class="py-2 px-3 whitespace-nowrap tabular-nums">${r.clockOut || 'On shift'}</td><td class="py-2 px-3 whitespace-nowrap tabular-nums ${lateVal > 0 ? 'text-rose-300 font-bold' : 'text-slate-400'}">${lateVal > 0 ? '-' + formatHours(lateVal) : '0h'}</td><td class="py-2 px-3">${displayStatus}</td></tr>`;
+        return `<tr class="border-b border-slate-800/70 last:border-b-0"><td class="py-2 px-3 whitespace-nowrap font-medium">${r.date || '-'}</td><td class="py-2 px-3 font-bold">${prof.name}</td><td class="py-2 px-3 whitespace-nowrap tabular-nums">${normalizeTime24(r.clockIn)}</td><td class="py-2 px-3 whitespace-nowrap tabular-nums">${r.clockOut ? normalizeTime24(r.clockOut) : 'On shift'}</td><td class="py-2 px-3 whitespace-nowrap tabular-nums ${lateVal > 0 ? 'text-rose-300 font-bold' : 'text-slate-400'}">${lateVal > 0 ? '-' + formatHours(lateVal) : '0h'}</td><td class="py-2 px-3">${displayStatus}</td></tr>`;
       }).join('');
       const leaveTableRows = leaveRows.map(l => {
         const prof = getClockActorProfile(l.empId);
@@ -1639,7 +1701,7 @@
     }
     function closeAttendanceMonthlySlip() { document.getElementById('att-monthly-slip-modal').classList.add('hidden'); }
     function printAttendanceMonthlySlip() { document.body.classList.add('printing-attendance-slip'); window.print(); setTimeout(() => document.body.classList.remove('printing-attendance-slip'), 1500); }
-    function statusBadge(s) { return `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-200">${s || '-'}</span>`; }
+    function statusBadge(s) { return `<span class="inline-block max-w-full truncate px-2 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold bg-slate-800 text-slate-200 align-middle" title="${s || '-'}">${s || '-'}</span>`; }
     function openSelfieLightbox(attId, kind) {
       const rec = state.attendance.find(a => a.id === attId);
       if (!rec) return;
@@ -1647,17 +1709,17 @@
       const src = isOut ? rec.selfieOut : rec.selfieIn;
       if (!src) return;
       const who = getClockActorProfile(rec.empId).name;
-      const timeLabel = isOut ? (rec.clockOut || '-') : (rec.clockIn || '-');
+      const timeLabel = isOut ? normalizeTime24(rec.clockOut) : normalizeTime24(rec.clockIn);
       openReceiptModal(src, `${who} — ${isOut ? 'Clock Out' : 'Clock In'} (${rec.date || ''} ${timeLabel})`);
     }
     function selfiePairThumb(r) {
       const inEl = r.selfieIn
-        ? `<button type="button" onclick="openSelfieLightbox('${r.id}','in')" title="Klik untuk besarkan Selfie Clock In" class="group relative rounded overflow-hidden border border-slate-700 hover:border-emerald-400 cursor-pointer flex-shrink-0"><img src="${r.selfieIn}" alt="Selfie In" class="w-9 h-9 object-cover" /><span class="absolute inset-x-0 bottom-0 bg-slate-950/80 text-[8px] font-bold text-emerald-300 text-center leading-tight">IN</span></button>`
+        ? `<button type="button" onclick="openSelfieLightbox('${r.id}','in')" title="Klik untuk besarkan Selfie Clock In" class="group relative rounded overflow-hidden border border-slate-700 hover:border-emerald-400 cursor-pointer flex-shrink-0"><img src="${r.selfieIn}" alt="Selfie In" class="w-8 h-8 object-cover" /><span class="absolute inset-x-0 bottom-0 bg-slate-950/80 text-[8px] font-bold text-emerald-300 text-center leading-tight">IN</span></button>`
         : `<span class="text-[10px] text-slate-500">IN</span>`;
       const outEl = r.selfieOut
-        ? `<button type="button" onclick="openSelfieLightbox('${r.id}','out')" title="Klik untuk besarkan Selfie Clock Out" class="group relative rounded overflow-hidden border border-slate-700 hover:border-sky-400 cursor-pointer flex-shrink-0"><img src="${r.selfieOut}" alt="Selfie Out" class="w-9 h-9 object-cover" /><span class="absolute inset-x-0 bottom-0 bg-slate-950/80 text-[8px] font-bold text-sky-300 text-center leading-tight">OUT</span></button>`
+        ? `<button type="button" onclick="openSelfieLightbox('${r.id}','out')" title="Klik untuk besarkan Selfie Clock Out" class="group relative rounded overflow-hidden border border-slate-700 hover:border-sky-400 cursor-pointer flex-shrink-0"><img src="${r.selfieOut}" alt="Selfie Out" class="w-8 h-8 object-cover" /><span class="absolute inset-x-0 bottom-0 bg-slate-950/80 text-[8px] font-bold text-sky-300 text-center leading-tight">OUT</span></button>`
         : '';
-      return `<div class="flex items-center gap-1.5">${inEl}${outEl}</div>`;
+      return `<div class="flex items-center gap-1">${inEl}${outEl}</div>`;
     }
 
     function getEffectiveOtEnabled() { return typeof state.otEnabled === 'boolean' ? state.otEnabled : false; }
@@ -1721,8 +1783,13 @@
       const attRows = (showAllAttendanceHistory ? visAtt : todayAtt).map(a => {
         const displayStatus = a.clockOutByHR ? 'Completed (by HR)' : a.status;
         const canHRComplete = isHRUser() && !a.clockOut && !isRecordToday(a);
-        const clockOutCell = a.clockOut ? a.clockOut : (canHRComplete ? `<button type="button" onclick="completeClockOutByHR('${a.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[11px] font-bold">Complete Out (HR)</button>` : 'On shift');
-        return `<tr><td class="py-3 px-4">${getClockActorProfile(a.empId).name}</td><td class="py-3 px-4">${selfiePairThumb(a)}</td><td class="py-3 px-4">${a.clockIn || '-'}</td><td class="py-3 px-4">${clockOutCell}</td><td class="py-3 px-4">${statusBadge(displayStatus)}</td></tr>`;
+        const inTime = normalizeTime24(a.clockIn);
+        const outTime = a.clockOut
+          ? normalizeTime24(a.clockOut)
+          : (canHRComplete
+              ? `<button type="button" onclick="completeClockOutByHR('${a.id}')" class="px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-bold whitespace-nowrap">Complete</button>`
+              : '<span class="text-slate-400 text-xs">On shift</span>');
+        return `<tr class="align-middle"><td class="py-2.5 px-2.5 sm:px-4 font-semibold text-white text-xs sm:text-sm leading-snug break-words">${getClockActorProfile(a.empId).name}</td><td class="py-2.5 px-2 sm:px-4">${selfiePairThumb(a)}</td><td class="py-2.5 px-2 sm:px-4 tabular-nums text-xs sm:text-sm whitespace-nowrap">${inTime}</td><td class="py-2.5 px-2 sm:px-4 tabular-nums text-xs sm:text-sm whitespace-nowrap">${outTime}</td><td class="py-2.5 px-2 sm:px-4 whitespace-nowrap">${statusBadge(displayStatus)}</td></tr>`;
       }).join('') || `<tr><td colspan="5" class="py-6 text-center text-slate-500 text-xs">No logs.</td></tr>`;
       document.getElementById('dash-attendance-body').innerHTML = attRows; document.getElementById('attendance-table-body').innerHTML = attRows;
 
