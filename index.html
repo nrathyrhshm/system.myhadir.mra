@@ -663,9 +663,9 @@
 
     const DEFAULT_ADMINS = [
       { id: 'admin-1', isBoss: true, name: 'Boss / Managing Director', role: 'Boss', company: 'MRA Pro Team', phone: '', location: 'Kemaman, Terengganu', photo: '', basic: 0, fuelAllowance: 0, telephoneAllowance: 0, kwspDeduction: 0, pin: '1234', viewAllStaff: true, canManageLeaves: true, canManageOT: true, canManageClaims: true, canViewPayslip: true },
-      { id: 'admin-2', isBoss: false, name: 'Admin 1', role: 'Supervisor', company: 'MRA Pro Team', phone: '', location: 'Kemaman, Terengganu', photo: '', basic: 0, fuelAllowance: 0, telephoneAllowance: 0, kwspDeduction: 0, pin: '1234', viewAllStaff: false, canManageLeaves: true, canManageOT: true, canManageClaims: false, canViewPayslip: false },
+      { id: 'admin-2', isBoss: false, name: 'Admin 1', role: 'Supervisor', company: 'MRA Pro Team', phone: '', location: 'Kemaman, Terengganu', photo: '', basic: 0, fuelAllowance: 0, telephoneAllowance: 0, kwspDeduction: 0, pin: '1234', viewAllStaff: false, canManageLeaves: true, canManageOT: true, canManageClaims: false, canViewPayslip: true },
       { id: 'admin-3', isBoss: false, name: 'Admin 2', role: 'Admin', company: 'MRA Pro Team', phone: '', location: 'Kemaman, Terengganu', photo: '', basic: 0, fuelAllowance: 0, telephoneAllowance: 0, kwspDeduction: 0, pin: '1234', viewAllStaff: true, canManageLeaves: true, canManageOT: true, canManageClaims: true, canViewPayslip: true },
-      { id: 'admin-4', isBoss: false, name: 'Admin 3', role: 'Admin', company: 'MRA Pro Team', phone: '', location: 'Kemaman, Terengganu', photo: '', basic: 0, fuelAllowance: 0, telephoneAllowance: 0, kwspDeduction: 0, pin: '1234', viewAllStaff: true, canManageLeaves: true, canManageOT: true, canManageClaims: true, canViewPayslip: false }
+      { id: 'admin-4', isBoss: false, name: 'Admin 3', role: 'Admin', company: 'MRA Pro Team', phone: '', location: 'Kemaman, Terengganu', photo: '', basic: 0, fuelAllowance: 0, telephoneAllowance: 0, kwspDeduction: 0, pin: '1234', viewAllStaff: true, canManageLeaves: true, canManageOT: true, canManageClaims: true, canViewPayslip: true }
     ];
     const DEFAULT_DATA = { admins: DEFAULT_ADMINS.map(a => ({ ...a })), activeAdminId: BOSS_ID, activeStaffId: '', employees: [], attendance: [], leaves: [], ots: [], claims: [], otEnabled: false, claimsEnabled: false, payslipEnabled: false };
     const TAB_TITLES = { dashboard: 'Admin Overview', attendance: 'Selfie Attendance', leave: 'Leave & Overtime', claims: 'Expense Claims', payroll: 'Payroll & Payslips', employees: 'Manage Employees', 'admin-profile': 'My Profile' };
@@ -934,12 +934,12 @@
     function normalizeAdminsList(rawAdmins) {
       return DEFAULT_ADMINS.map((def, i) => {
         const f = Array.isArray(rawAdmins) ? (rawAdmins.find(a => a?.id === def.id) || rawAdmins[i]) : null;
-        return { ...def, name: f?.name || def.name, role: f?.role || def.role, photo: String(f?.photo || ''), basic: Number(f?.basic ?? 0), fuelAllowance: Number(f?.fuelAllowance ?? 0), telephoneAllowance: Number(f?.telephoneAllowance ?? 0), kwspDeduction: Number(f?.kwspDeduction ?? 0), pin: String(f?.pin || def.pin), viewAllStaff: def.id === BOSS_ID ? true : (typeof f?.viewAllStaff === 'boolean' ? f.viewAllStaff : def.viewAllStaff), canManageLeaves: def.id === BOSS_ID ? true : (f?.canManageLeaves !== false), canManageOT: def.id === BOSS_ID ? true : (f?.canManageOT !== false), canManageClaims: def.id === BOSS_ID ? true : (f?.canManageClaims === true), canViewPayslip: def.id === BOSS_ID ? true : (f?.canViewPayslip === true) };
+        return { ...def, name: f?.name || def.name, role: f?.role || def.role, photo: String(f?.photo || ''), basic: Number(f?.basic ?? 0), fuelAllowance: Number(f?.fuelAllowance ?? 0), telephoneAllowance: Number(f?.telephoneAllowance ?? 0), kwspDeduction: Number(f?.kwspDeduction ?? 0), pin: String(f?.pin || def.pin), viewAllStaff: def.id === BOSS_ID ? true : (typeof f?.viewAllStaff === 'boolean' ? f.viewAllStaff : def.viewAllStaff), canManageLeaves: def.id === BOSS_ID ? true : (f?.canManageLeaves !== false), canManageOT: def.id === BOSS_ID ? true : (f?.canManageOT !== false), canManageClaims: def.id === BOSS_ID ? true : (f?.canManageClaims === true), canViewPayslip: def.id === BOSS_ID ? true : (typeof f?.canViewPayslip === 'boolean' ? f.canViewPayslip : true) };
       });
     }
     function getActiveAdmin() { return state.admins.find(a => a.id === state.activeAdminId) || state.admins[0]; }
     function isCurrentUserBoss() { return isAdminUnlocked && getActiveAdmin().id === BOSS_ID; }
-    function getAdminPermissions(adm) { if (!adm) return {}; if (adm.id === BOSS_ID) return { viewAllStaff: true, canManageLeaves: true, canManageOT: true, canManageClaims: true, canViewPayslip: true }; return { viewAllStaff: adm.viewAllStaff === true, canManageLeaves: adm.canManageLeaves !== false, canManageOT: adm.canManageOT !== false, canManageClaims: adm.canManageClaims === true, canViewPayslip: adm.canViewPayslip === true }; }
+    function getAdminPermissions(adm) { if (!adm) return {}; if (adm.id === BOSS_ID) return { viewAllStaff: true, canManageLeaves: true, canManageOT: true, canManageClaims: true, canViewPayslip: true }; return { viewAllStaff: adm.viewAllStaff === true, canManageLeaves: adm.canManageLeaves !== false, canManageOT: adm.canManageOT !== false, canManageClaims: adm.canManageClaims === true, canViewPayslip: adm.canViewPayslip !== false }; }
     function getScopedEmployeesForActiveUser() { if (!isAdminUnlocked) return state.employees.filter(e => e.id === state.activeStaffId); const adm = getActiveAdmin(); return getAdminPermissions(adm).viewAllStaff ? state.employees : state.employees.filter(e => (e.supervisorId || '') === adm.id); }
     function isEmployeeUnderActiveAdmin(empId) { if (!isAdminUnlocked) return false; const adm = getActiveAdmin(); return getAdminPermissions(adm).viewAllStaff || state.employees.some(e => e.id === empId && (e.supervisorId || '') === adm.id); }
     function getSupervisorLabel(id) { return id ? (state.admins.find(a => a.id === id)?.name || 'Boss / General') : 'Boss / General'; }
@@ -1294,9 +1294,21 @@
       ctx.save(); ctx.translate(c.width, 0); ctx.scale(-1, 1);
       ctx.drawImage(v, sx, sy, sw, sh, 0, 0, c.width, c.height);
       ctx.restore();
-      capturedSelfieDataUrl = c.toDataURL('image/jpeg', 0.72);
+      const shot = c.toDataURL('image/jpeg', 0.72);
+      if (!shot || !shot.startsWith('data:image/')) return alert('Gagal tangkap gambar selfie. Cuba semula.');
+      capturedSelfieDataUrl = shot;
       const p = document.getElementById('selfie-preview'); p.src = capturedSelfieDataUrl; p.classList.remove('hidden');
       v.classList.add('hidden'); cameraStream?.getTracks().forEach(t => t.stop());
+    }
+    function getValidSelfieDataUrl() {
+      if (typeof capturedSelfieDataUrl === 'string' && capturedSelfieDataUrl.startsWith('data:image/')) return capturedSelfieDataUrl;
+      const p = document.getElementById('selfie-preview');
+      const src = p?.getAttribute('src') || '';
+      if (p && !p.classList.contains('hidden') && src.startsWith('data:image/')) {
+        capturedSelfieDataUrl = src;
+        return src;
+      }
+      return null;
     }
     function resetSelfiePreviewUI() {
       capturedSelfieDataUrl = null;
@@ -1307,12 +1319,21 @@
     }
     function getTodayLabel() { return new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); }
     function getCurrentTimeLabel(d = new Date()) { return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
-    function submitClockIn() { const empId = getActiveClockActorId(); if (!capturedSelfieDataUrl) return alert('Snap selfie first.'); const now = new Date(), pol = evaluateClockInPolicy(now); state.attendance.unshift({ id: 'ATT' + Date.now(), empId, date: getTodayLabel(), year: now.getFullYear(), month: now.getMonth() + 1, clockIn: getCurrentTimeLabel(now), clockOut: null, lateDeductHours: pol.deductHours, status: pol.status, selfieIn: capturedSelfieDataUrl, selfieOut: null }); resetSelfiePreviewUI(); saveState(); renderAll(); safeAutoSync('after-action'); }
+    function submitClockIn() {
+      const empId = getActiveClockActorId();
+      const selfie = getValidSelfieDataUrl();
+      if (!selfie) return alert('Snap selfie first.');
+      const now = new Date(), pol = evaluateClockInPolicy(now);
+      state.attendance.unshift({ id: 'ATT' + Date.now(), empId, date: getTodayLabel(), year: now.getFullYear(), month: now.getMonth() + 1, clockIn: getCurrentTimeLabel(now), clockOut: null, lateDeductHours: pol.deductHours, status: pol.status, selfieIn: selfie, selfieOut: null });
+      resetSelfiePreviewUI(); saveState(); renderAll(); safeAutoSync('after-action');
+    }
     function submitClockOut() {
       const empId = getActiveClockActorId(), sh = state.attendance.find(a => a.empId === empId && !a.clockOut);
-      if (!sh || !capturedSelfieDataUrl) return alert('Snap selfie first.');
+      if (!sh) return alert('Tiada rekod Clock In aktif untuk akaun ini.');
+      const selfie = getValidSelfieDataUrl();
+      if (!selfie) return alert('Snap selfie first.');
       const now = new Date(), outPol = evaluateClockOutPolicy(now);
-      sh.clockOut = getCurrentTimeLabel(now); sh.selfieOut = capturedSelfieDataUrl; sh.clockOutStatus = outPol.status; sh.otEligible = outPol.otEligible;
+      sh.clockOut = getCurrentTimeLabel(now); sh.selfieOut = selfie; sh.clockOutStatus = outPol.status; sh.otEligible = outPol.otEligible;
       if (!sh.status || sh.status.startsWith('On Time')) sh.status = outPol.status;
       resetSelfiePreviewUI(); saveState(); renderAll(); safeAutoSync('after-action');
     }
@@ -1436,7 +1457,7 @@
     function cancelEditEmployee() { document.getElementById('emp-editing-id').value = ''; document.getElementById('cancel-edit-btn').classList.add('hidden'); }
     function deleteEmployee(id) { if (!confirm('Delete?')) return; state.employees = state.employees.filter(e => e.id !== id); saveState(); renderAll(); }
 
-    function openBossEditAdmin(id) { const adm = state.admins.find(a => a.id === id); if (!adm) return; formBossAdmPhotoDataUrl = adm.photo || null; syncBossAdmPhotoPreview(); document.getElementById('boss-edit-admin-id').value = adm.id; document.getElementById('boss-adm-name').value = adm.name; document.getElementById('boss-adm-role').value = adm.role; document.getElementById('boss-adm-pin').value = adm.pin; document.getElementById('boss-adm-view-all').checked = adm.viewAllStaff; document.getElementById('boss-adm-perm-leave').checked = adm.canManageLeaves; document.getElementById('boss-adm-perm-ot').checked = adm.canManageOT; document.getElementById('boss-adm-perm-claims').checked = adm.canManageClaims; document.getElementById('boss-adm-perm-payslip').checked = adm.canViewPayslip; document.getElementById('boss-adm-basic').value = adm.basic; document.getElementById('boss-adm-fuel').value = adm.fuelAllowance; document.getElementById('boss-adm-tel').value = adm.telephoneAllowance; document.getElementById('boss-adm-kwsp').value = adm.kwspDeduction; document.getElementById('boss-edit-admin-panel').classList.remove('hidden'); }
+    function openBossEditAdmin(id) { const adm = state.admins.find(a => a.id === id); if (!adm) return; formBossAdmPhotoDataUrl = adm.photo || null; syncBossAdmPhotoPreview(); document.getElementById('boss-edit-admin-id').value = adm.id; document.getElementById('boss-adm-name').value = adm.name; document.getElementById('boss-adm-role').value = adm.role; document.getElementById('boss-adm-pin').value = adm.pin; document.getElementById('boss-adm-view-all').checked = adm.viewAllStaff; document.getElementById('boss-adm-perm-leave').checked = adm.canManageLeaves; document.getElementById('boss-adm-perm-ot').checked = adm.canManageOT; document.getElementById('boss-adm-perm-claims').checked = adm.canManageClaims; document.getElementById('boss-adm-perm-payslip').checked = adm.canViewPayslip !== false; document.getElementById('boss-adm-basic').value = adm.basic; document.getElementById('boss-adm-fuel').value = adm.fuelAllowance; document.getElementById('boss-adm-tel').value = adm.telephoneAllowance; document.getElementById('boss-adm-kwsp').value = adm.kwspDeduction; document.getElementById('boss-edit-admin-panel').classList.remove('hidden'); }
     function closeBossEditAdmin() { document.getElementById('boss-edit-admin-panel').classList.add('hidden'); }
     function saveBossEditedAdmin() { const id = document.getElementById('boss-edit-admin-id').value, idx = state.admins.findIndex(a => a.id === id); if (idx === -1) return; state.admins[idx] = { ...state.admins[idx], photo: formBossAdmPhotoDataUrl || '', name: document.getElementById('boss-adm-name').value, role: document.getElementById('boss-adm-role').value, pin: document.getElementById('boss-adm-pin').value, viewAllStaff: document.getElementById('boss-adm-view-all').checked, canManageLeaves: document.getElementById('boss-adm-perm-leave').checked, canManageOT: document.getElementById('boss-adm-perm-ot').checked, canManageClaims: document.getElementById('boss-adm-perm-claims').checked, canViewPayslip: document.getElementById('boss-adm-perm-payslip').checked, basic: parseFloat(document.getElementById('boss-adm-basic').value) || 0, fuelAllowance: parseFloat(document.getElementById('boss-adm-fuel').value) || 0, telephoneAllowance: parseFloat(document.getElementById('boss-adm-tel').value) || 0, kwspDeduction: parseFloat(document.getElementById('boss-adm-kwsp').value) || 0 }; closeBossEditAdmin(); saveState(); renderAll(); }
     function populateAdminProfileForm() { const adm = getActiveAdmin(); formAdminProfPhotoDataUrl = adm.photo || null; syncAdminProfPhotoPreview(); document.getElementById('admin-prof-name').value = adm.name; document.getElementById('admin-prof-role').value = adm.role; document.getElementById('admin-prof-company').value = adm.company; document.getElementById('admin-prof-phone').value = adm.phone; document.getElementById('admin-prof-location').value = adm.location; document.getElementById('admin-prof-basic').value = adm.basic; document.getElementById('admin-prof-fuel-allow').value = adm.fuelAllowance; document.getElementById('admin-prof-tel-allow').value = adm.telephoneAllowance; document.getElementById('admin-prof-kwsp').value = adm.kwspDeduction; }
@@ -1727,7 +1748,15 @@
         return `<tr><td class="py-3 px-4">${getClockActorProfile(c.empId).name} (${c.date})</td><td class="py-3 px-4">${c.receiptPhoto ? `<button onclick="openReceiptModal('${c.receiptPhoto}','Receipt')" class="text-xs text-emerald-300 underline">View</button>` : '-'}</td><td class="py-3 px-4 text-xs">${c.item}</td><td class="py-3 px-4 font-bold text-emerald-300">${formatRM(c.amount)}</td><td class="py-3 px-4">${statusBadge(c.status)}</td><td class="py-3 px-4 text-right">${canApprove ? `<button onclick="decideClaim('${c.id}','Approved')" class="px-2 py-1 rounded bg-emerald-500 text-slate-950 text-xs font-bold mr-1">Approve</button><button onclick="decideClaim('${c.id}','Rejected')" class="px-2 py-1 rounded bg-rose-500 text-white text-xs font-bold">Reject</button>` : '-'}</td></tr>`;
       }).join('') || `<tr><td colspan="6" class="py-6 text-center text-slate-500 text-xs">No claims.</td></tr>`;
 
-      document.getElementById('payroll-table-body').innerHTML = scopedEmps.map(e => { const pr = computePayroll(e, mk); return `<tr><td class="py-3 px-4 font-bold text-white">${e.name}</td><td class="py-3 px-4">${formatRM(pr.basic)}</td><td class="py-3 px-4">+${formatRM(pr.approvedOT)}</td><td class="py-3 px-4">+${formatRM(pr.approvedClaims)}</td><td class="py-3 px-4">-${formatRM(pr.totalDeductions)}</td><td class="py-3 px-4 font-extrabold text-emerald-400">${formatRM(pr.netPay)}</td><td class="py-3 px-4 text-right"><button onclick="openPayslip('${e.id}','${mk}')" class="px-3 py-1 rounded-xl bg-emerald-500/15 text-emerald-300 text-xs font-bold">View Slip</button></td></tr>`; }).join('') || `<tr><td colspan="7" class="py-6 text-center text-slate-500 text-xs">No payroll.</td></tr>`;
+      const fullPayAccess = isCurrentUserBoss() || isHRUser();
+      const payrollStaffList = fullPayAccess ? state.employees : scopedEmps;
+      const payrollAdminList = fullPayAccess
+        ? state.admins.filter(a => a.id !== BOSS_ID && SUBADMIN_IDS.has(a.id))
+        : (isSubAdminUser() && getAdminPermissions(getActiveAdmin()).canViewPayslip ? [getActiveAdmin()] : []);
+      const staffPayHtml = payrollStaffList.map(e => { const pr = computePayroll(e, mk); return `<tr><td class="py-3 px-4 font-bold text-white">${e.name}</td><td class="py-3 px-4">${formatRM(pr.basic)}</td><td class="py-3 px-4">+${formatRM(pr.approvedOT)}</td><td class="py-3 px-4">+${formatRM(pr.approvedClaims)}</td><td class="py-3 px-4">-${formatRM(pr.totalDeductions)}</td><td class="py-3 px-4 font-extrabold text-emerald-400">${formatRM(pr.netPay)}</td><td class="py-3 px-4 text-right"><button onclick="openPayslip('${e.id}','${mk}')" class="px-3 py-1 rounded-xl bg-emerald-500/15 text-emerald-300 text-xs font-bold">View Slip</button></td></tr>`; }).join('');
+      const adminPayHtml = payrollAdminList.map(a => { const ap = computeAdminPay(a); return `<tr><td class="py-3 px-4 font-bold text-white">${a.name}${renderHRBadge(a)}</td><td class="py-3 px-4">${formatRM(ap.basic)}</td><td class="py-3 px-4">RM 0.00</td><td class="py-3 px-4">RM 0.00</td><td class="py-3 px-4">-${formatRM(ap.kwspDeduction)}</td><td class="py-3 px-4 font-extrabold text-emerald-400">${formatRM(ap.netPay)}</td><td class="py-3 px-4 text-right"><button onclick="openAdminPayslip('${a.id}')" class="px-3 py-1 rounded-xl bg-amber-400/15 text-amber-300 text-xs font-bold">Admin Slip</button></td></tr>`; }).join('');
+      document.getElementById('payroll-table-body').innerHTML = (staffPayHtml + adminPayHtml) || `<tr><td colspan="7" class="py-6 text-center text-slate-500 text-xs">No payroll.</td></tr>`;
+
       document.getElementById('employee-table-body').innerHTML = state.employees.map(e => { const bal = getLeaveSummary(e.id); return `<tr><td class="py-3 px-4 font-bold text-white">${e.name}<span class="block text-[11px] text-slate-400 font-normal">Sup: ${getSupervisorLabel(e.supervisorId)}</span></td><td class="py-3 px-4 font-mono text-xs">${revealedPassIds[e.id] ? e.password : '••••••••'} <button type="button" onclick="toggleRevealStaffPass('${e.id}')" title="Tunjuk/Sembunyi Password"><i class="fa-solid fa-eye"></i></button> <button type="button" onclick="resetStaffPasswordDefault('${e.id}')" class="text-amber-300 text-[11px] font-bold underline">Reset</button></td><td class="py-3 px-4"><span class="font-bold text-emerald-300">${formatDaysAndHoursFromHours(bal.remainingHours)}</span><span class="block text-[11px] text-slate-400">${formatHours(bal.remainingHours)}</span></td><td class="py-3 px-4">${formatRM(e.basic)}</td><td class="py-3 px-4 text-right"><button onclick="startEditEmployee('${e.id}')" class="px-2 py-1 rounded bg-sky-500/15 text-sky-300 text-xs font-bold mr-1">Edit</button><button onclick="deleteEmployee('${e.id}')" class="px-2 py-1 rounded bg-rose-500/15 text-rose-300 text-xs font-bold">Delete</button></td></tr>`; }).join('') || `<tr><td colspan="5" class="py-6 text-center text-slate-500 text-xs">No employees.</td></tr>`;
       document.getElementById('boss-admin-comp-body').innerHTML = state.admins.filter(a => a.id !== BOSS_ID).map(a => { const ap = computeAdminPay(a); return `<tr><td class="py-3 px-4 font-bold text-white">${a.name}${renderHRBadge(a)} <span class="text-xs font-mono text-amber-300">(PIN ${a.pin})</span></td><td class="py-3 px-4 text-xs">${a.viewAllStaff ? 'All Staff' : 'Assigned Only'}</td><td class="py-3 px-4">${formatRM(ap.basic)}</td><td class="py-3 px-4 font-extrabold text-emerald-400">${formatRM(ap.netPay)}</td><td class="py-3 px-4 text-right"><button onclick="openBossEditAdmin('${a.id}')" class="px-3 py-1 rounded-xl bg-amber-400/15 text-amber-300 text-xs font-bold">Edit</button></td></tr>`; }).join('');
       syncBossOtToggleUI(); syncBossClaimsToggleUI(); syncBossPayslipToggleUI();
