@@ -274,11 +274,11 @@
             <div class="overflow-x-auto">
               <table class="att-table text-left">
                 <colgroup>
-                  <col class="w-[155px] sm:w-[30%]" />
-                  <col class="w-[92px] sm:w-[14%]" />
-                  <col class="w-[74px] sm:w-[12%]" />
-                  <col class="w-[82px] sm:w-[14%]" />
-                  <col class="w-[157px] sm:w-[30%]" />
+                  <col class="w-[155px] sm:w-[27%]" />
+                  <col class="w-[92px] sm:w-[13%]" />
+                  <col class="w-[74px] sm:w-[11%]" />
+                  <col class="w-[82px] sm:w-[13%]" />
+                  <col class="w-[157px] sm:w-[36%]" />
                 </colgroup>
                 <thead>
                   <tr class="bg-slate-900/80 text-[11px] font-bold text-slate-400 border-b border-slate-800/80">
@@ -336,11 +336,11 @@
               <div class="overflow-x-auto">
                 <table class="att-table text-left">
                   <colgroup>
-                    <col class="w-[155px] sm:w-[30%]" />
-                    <col class="w-[92px] sm:w-[14%]" />
-                    <col class="w-[74px] sm:w-[12%]" />
-                    <col class="w-[82px] sm:w-[14%]" />
-                    <col class="w-[157px] sm:w-[30%]" />
+                    <col class="w-[155px] sm:w-[27%]" />
+                    <col class="w-[92px] sm:w-[13%]" />
+                    <col class="w-[74px] sm:w-[11%]" />
+                    <col class="w-[82px] sm:w-[13%]" />
+                    <col class="w-[157px] sm:w-[36%]" />
                   </colgroup>
                   <thead>
                     <tr class="bg-slate-900/80 text-[11px] font-bold text-slate-400 border-b border-slate-800/80">
@@ -704,7 +704,7 @@
 
     let cloudSyncStatus = { state: 'connecting', text: 'Connecting...' };
     let cloudPushTimer = null, isApplyingCloudState = false, showAllAttendanceHistory = false;
-    let isResettingCloud = false;
+    let isResettingCloud = false, isCloudSyncInFlight = false, pendingLocalClockSave = false;
 
     const DEFAULT_ADMINS = [
       { id: 'admin-1', isBoss: true, name: 'Boss / Managing Director', role: 'Boss', company: 'MRA Pro Team', phone: '', location: 'Kemaman, Terengganu', photo: '', basic: 0, fuelAllowance: 0, telephoneAllowance: 0, kwspDeduction: 0, pin: '1234', viewAllStaff: true, canManageLeaves: true, canManageOT: true, canManageClaims: true, canViewPayslip: true },
@@ -1058,6 +1058,19 @@
       isApplyingCloudState = true;
       const hydrated = hydrateState(payload);
 
+      // Lindungi rekod clockOut tempatan supaya tidak tertimpa semasa sync
+      const localPendingOut = state.attendance.filter(a => a.clockOut && a.selfieOut);
+      if (pendingLocalClockSave && localPendingOut.length) {
+        const cloudMap = new Map((hydrated.attendance || []).map(a => [a.id, a]));
+        localPendingOut.forEach(localRec => {
+          const cloudRec = cloudMap.get(localRec.id);
+          if (!cloudRec || !cloudRec.clockOut) {
+            cloudMap.set(localRec.id, localRec);
+          }
+        });
+        hydrated.attendance = Array.from(cloudMap.values());
+      }
+
       if (pinnedSession?.isAdminUnlocked && hydrated.admins.some(a => a.id === pinnedSession.activeAdminId)) {
         hydrated.activeAdminId = pinnedSession.activeAdminId;
         isAdminUnlocked = true;
@@ -1107,7 +1120,7 @@
     async function safeAutoSync(reason = 'auto') {
       const now = Date.now();
       if (now - lastAutoSyncAt < 8000) return;
-      if (typeof syncFromCloud !== 'function' || !supabaseClient || isResettingCloud) return;
+      if (typeof syncFromCloud !== 'function' || !supabaseClient || isResettingCloud || pendingLocalClockSave) return;
       lastAutoSyncAt = now;
       try {
         await syncFromCloud(false);
@@ -1119,7 +1132,7 @@
     function startAutoSync() {
       stopAutoSync();
       autoSyncTimer = setInterval(() => {
-        if (document.visibilityState === 'visible' && navigator.onLine && !isResettingCloud) {
+        if (document.visibilityState === 'visible' && navigator.onLine && !isResettingCloud && !pendingLocalClockSave) {
           safeAutoSync('interval');
         }
       }, 20000);
@@ -1210,8 +1223,11 @@
     function populateAnnualFilters() {
       const ySel = document.getElementById('annual-year-select'), sSel = document.getElementById('annual-staff-select'); if (!ySel || !sSel) return;
       const roster = getAnnualRosterForActiveUser(getScopedEmployeesForActiveUser());
+      const prevY = ySel.value;
+      const defaultYear = String(Math.max(ANNUAL_START_YEAR, new Date().getFullYear()));
       ySel.innerHTML = `<option value="2026">2026 (Dec Only)</option><option value="2027">2027 Annual Report</option>`;
-      if (!ySel.value) ySel.value = '2026'; const prevS = sSel.value || 'all';
+      ySel.value = (prevY === '2026' || prevY === '2027') ? prevY : defaultYear;
+      const prevS = sSel.value || 'all';
       sSel.innerHTML = `<option value="all">All Assigned Staff</option>` + roster.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
       sSel.value = ['all', ...roster.map(e => e.id)].includes(prevS) ? prevS : 'all';
     }
@@ -1381,23 +1397,81 @@
     function getCurrentTimeLabel(d = new Date()) {
       return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     }
-    function submitClockIn() {
+    async function submitClockIn() {
       const empId = getActiveClockActorId();
       const selfie = getValidSelfieDataUrl();
       if (!selfie) return alert('Snap selfie first.');
       const now = new Date(), pol = evaluateClockInPolicy(now);
       state.attendance.unshift({ id: 'ATT' + Date.now(), empId, date: getTodayLabel(), year: now.getFullYear(), month: now.getMonth() + 1, clockIn: getCurrentTimeLabel(now), clockOut: null, lateDeductHours: pol.deductHours, status: pol.status, selfieIn: selfie, selfieOut: null });
-      resetSelfiePreviewUI(); saveState(); renderAll(); safeAutoSync('after-action');
+      if (cloudPushTimer) { clearTimeout(cloudPushTimer); cloudPushTimer = null; }
+      resetSelfiePreviewUI(); writeLocalCache(); renderAll();
+      await pushStateToCloud(false);
+      lastAutoSyncAt = Date.now();
     }
-    function submitClockOut() {
-      const empId = getActiveClockActorId(), sh = state.attendance.find(a => a.empId === empId && !a.clockOut);
-      if (!sh) return alert('Tiada rekod Clock In aktif untuk akaun ini.');
+    async function submitClockOut() {
+      const empId = getActiveClockActorId();
       const selfie = getValidSelfieDataUrl();
       if (!selfie) return alert('Snap selfie first.');
+
+      if (supabaseClient && navigator.onLine && !isCloudSyncInFlight) {
+        try {
+          isCloudSyncInFlight = true;
+          const { data } = await supabaseClient
+            .from('hr_system_state')
+            .select('payload')
+            .eq('id', SUPABASE_STATE_ROW_ID)
+            .maybeSingle();
+          if (data?.payload && typeof data.payload === 'object') {
+            const cloudAtt = Array.isArray(data.payload.attendance) ? data.payload.attendance : [];
+            const localIds = new Set(state.attendance.map(x => x.id));
+            const merged = [...state.attendance];
+            cloudAtt.forEach(ca => {
+              if (!localIds.has(ca.id)) merged.push(ca);
+            });
+            state.attendance = merged;
+          }
+        } catch (e) {} finally {
+          isCloudSyncInFlight = false;
+        }
+      }
+
+      const sh = state.attendance.find(a => a.empId === empId && !a.clockOut);
+      if (!sh) return alert('Tiada rekod Clock In aktif untuk akaun ini.');
+
       const now = new Date(), outPol = evaluateClockOutPolicy(now);
-      sh.clockOut = getCurrentTimeLabel(now); sh.selfieOut = selfie; sh.clockOutStatus = outPol.status; sh.otEligible = outPol.otEligible;
+      sh.clockOut = getCurrentTimeLabel(now);
+      sh.selfieOut = selfie;
+      sh.clockOutStatus = outPol.status;
+      sh.otEligible = outPol.otEligible;
       if (!sh.status || sh.status.startsWith('On Time')) sh.status = outPol.status;
-      resetSelfiePreviewUI(); saveState(); renderAll(); safeAutoSync('after-action');
+
+      if (cloudPushTimer) { clearTimeout(cloudPushTimer); cloudPushTimer = null; }
+      pendingLocalClockSave = true;
+      resetSelfiePreviewUI();
+      writeLocalCache();
+      renderAll();
+
+      await pushStateToCloud(false);
+      pendingLocalClockSave = false;
+      lastAutoSyncAt = Date.now();
+    }
+    async function deleteAttendanceLog(attId) {
+      if (!isAdminUnlocked) return;
+      const p = getAdminPermissions(getActiveAdmin());
+      if (!(isCurrentUserBoss() || isHRUser() || p?.viewAllStaff)) {
+        return alert('Tiada kebenaran untuk memadam rekod kehadiran.');
+      }
+      const rec = state.attendance.find(a => a.id === attId);
+      if (!rec) return;
+      const who = getClockActorProfile(rec.empId).name;
+      if (!confirm(`Padam rekod kehadiran ${who} (${rec.date || '-'} | In: ${normalizeTime24(rec.clockIn)} | Out: ${rec.clockOut ? normalizeTime24(rec.clockOut) : '-'})?`)) return;
+
+      if (cloudPushTimer) { clearTimeout(cloudPushTimer); cloudPushTimer = null; }
+      state.attendance = state.attendance.filter(a => a.id !== attId);
+      writeLocalCache();
+      renderAll();
+      await pushStateToCloud(false);
+      lastAutoSyncAt = Date.now();
     }
     function completeClockOutByHR(attId) {
       if (!isHRUser()) return alert('Hanya HR sahaja dibenarkan melengkapkan Clock Out.');
@@ -1780,6 +1854,7 @@
       document.getElementById('kpi-payroll-total').textContent = formatRM(scopedEmps.reduce((s, e) => s + computePayroll(e, mk).netPay, 0));
 
       renderAnnualSummary();
+      const canDeleteAtt = isAdminUnlocked && (isCurrentUserBoss() || isHRUser() || p?.viewAllStaff);
       const attRows = (showAllAttendanceHistory ? visAtt : todayAtt).map(a => {
         const displayStatus = a.clockOutByHR ? 'Completed (by HR)' : a.status;
         const canHRComplete = isHRUser() && !a.clockOut && !isRecordToday(a);
@@ -1789,7 +1864,10 @@
           : (canHRComplete
               ? `<button type="button" onclick="completeClockOutByHR('${a.id}')" class="px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-bold whitespace-nowrap">Complete</button>`
               : '<span class="text-slate-400 text-xs">On shift</span>');
-        return `<tr class="align-middle"><td class="py-2.5 px-2.5 sm:px-4 font-semibold text-white text-xs sm:text-sm leading-snug break-words">${getClockActorProfile(a.empId).name}</td><td class="py-2.5 px-2 sm:px-4">${selfiePairThumb(a)}</td><td class="py-2.5 px-2 sm:px-4 tabular-nums text-xs sm:text-sm whitespace-nowrap">${inTime}</td><td class="py-2.5 px-2 sm:px-4 tabular-nums text-xs sm:text-sm whitespace-nowrap">${outTime}</td><td class="py-2.5 px-2 sm:px-4 whitespace-nowrap">${statusBadge(displayStatus)}</td></tr>`;
+        const delBtn = canDeleteAtt
+          ? `<button type="button" onclick="deleteAttendanceLog('${a.id}')" title="Delete record" class="ml-1.5 px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-[10px] font-bold align-middle"><i class="fa-solid fa-trash"></i></button>`
+          : '';
+        return `<tr class="align-middle"><td class="py-2.5 px-2.5 sm:px-4 font-semibold text-white text-xs sm:text-sm leading-snug break-words">${getClockActorProfile(a.empId).name}</td><td class="py-2.5 px-2 sm:px-4">${selfiePairThumb(a)}</td><td class="py-2.5 px-2 sm:px-4 tabular-nums text-xs sm:text-sm whitespace-nowrap">${inTime}</td><td class="py-2.5 px-2 sm:px-4 tabular-nums text-xs sm:text-sm whitespace-nowrap">${outTime}</td><td class="py-2.5 px-2 sm:px-4 whitespace-nowrap">${statusBadge(displayStatus)}${delBtn}</td></tr>`;
       }).join('') || `<tr><td colspan="5" class="py-6 text-center text-slate-500 text-xs">No logs.</td></tr>`;
       document.getElementById('dash-attendance-body').innerHTML = attRows; document.getElementById('attendance-table-body').innerHTML = attRows;
 
@@ -1906,3 +1984,4 @@
   </script>
 </body>
 </html>
+
