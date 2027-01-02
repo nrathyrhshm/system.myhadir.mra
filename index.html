@@ -707,7 +707,7 @@
 
     let cloudSyncStatus = { state: 'connecting', text: 'Connecting...' };
     let cloudPushTimer = null, isApplyingCloudState = false, showAllAttendanceHistory = false;
-    let isResettingCloud = false, isCloudSyncInFlight = false, pendingLocalClockSave = false;
+    let isResettingCloud = false, isDeletingAttendance = false, isCloudSyncInFlight = false, pendingLocalClockSave = false;
 
     const DEFAULT_ADMINS = [
       { id: 'admin-1', isBoss: true, name: 'Boss / Managing Director', role: 'Boss', company: 'MRA Pro Team', phone: '', location: 'Kemaman, Terengganu', photo: '', basic: 0, fuelAllowance: 0, telephoneAllowance: 0, kwspDeduction: 0, pin: '1234', viewAllStaff: true, canManageLeaves: true, canManageOT: true, canManageClaims: true, canViewPayslip: true },
@@ -715,7 +715,7 @@
       { id: 'admin-3', isBoss: false, name: 'Admin 2', role: 'Admin', company: 'MRA Pro Team', phone: '', location: 'Kemaman, Terengganu', photo: '', basic: 0, fuelAllowance: 0, telephoneAllowance: 0, kwspDeduction: 0, pin: '1234', viewAllStaff: true, canManageLeaves: true, canManageOT: true, canManageClaims: true, canViewPayslip: true },
       { id: 'admin-4', isBoss: false, name: 'Admin 3', role: 'Admin', company: 'MRA Pro Team', phone: '', location: 'Kemaman, Terengganu', photo: '', basic: 0, fuelAllowance: 0, telephoneAllowance: 0, kwspDeduction: 0, pin: '1234', viewAllStaff: true, canManageLeaves: true, canManageOT: true, canManageClaims: true, canViewPayslip: true }
     ];
-    const DEFAULT_DATA = { admins: DEFAULT_ADMINS.map(a => ({ ...a })), activeAdminId: BOSS_ID, activeStaffId: '', employees: [], attendance: [], leaves: [], ots: [], claims: [], otEnabled: false, claimsEnabled: false, payslipEnabled: false };
+    const DEFAULT_DATA = { admins: DEFAULT_ADMINS.map(a => ({ ...a })), activeAdminId: BOSS_ID, activeStaffId: '', employees: [], attendance: [], deletedAttendanceIds: [], leaves: [], ots: [], claims: [], otEnabled: false, claimsEnabled: false, payslipEnabled: false };
     const TAB_TITLES = { dashboard: 'Admin Overview', attendance: 'Selfie Attendance', leave: 'Leave & Overtime', claims: 'Expense Claims', payroll: 'Payroll & Payslips', employees: 'Manage Employees', 'admin-profile': 'My Profile' };
 
     let state = loadState(), isAdminUnlocked = false, isStaffAuthenticated = false, loginRoleChoice = 'staff', currentTab = 'attendance';
@@ -1025,7 +1025,9 @@
       const base = JSON.parse(JSON.stringify(DEFAULT_DATA)); const m = (c && typeof c === 'object') ? { ...base, ...c } : base;
       m.admins = normalizeAdminsList(m.admins); if (!m.admins.some(a => a.id === m.activeAdminId)) m.activeAdminId = m.admins[0].id;
       m.employees = Array.isArray(m.employees) ? m.employees.map(normalizeEmployeeRecord) : [];
-      m.attendance = Array.isArray(m.attendance) ? m.attendance : []; m.leaves = Array.isArray(m.leaves) ? m.leaves : [];
+      m.attendance = Array.isArray(m.attendance) ? m.attendance : [];
+      m.deletedAttendanceIds = Array.isArray(c?.deletedAttendanceIds) ? c.deletedAttendanceIds.map(String).slice(-500) : [];
+      m.leaves = Array.isArray(m.leaves) ? m.leaves : [];
       m.ots = Array.isArray(m.ots) ? m.ots : []; m.claims = Array.isArray(m.claims) ? m.claims : [];
       m.otEnabled = typeof c?.otEnabled === 'boolean' ? c.otEnabled : false; m.claimsEnabled = typeof c?.claimsEnabled === 'boolean' ? c.claimsEnabled : false;
       m.payslipEnabled = typeof c?.payslipEnabled === 'boolean' ? c.payslipEnabled : false;
@@ -1039,14 +1041,20 @@
       return shared;
     }
 
-    function mergeAttendanceRecords(localList = [], cloudList = []) {
+    function getDeletedAttendanceSet(extraIds = []) {
+      const list = Array.isArray(state.deletedAttendanceIds) ? state.deletedAttendanceIds : [];
+      return new Set([...list, ...(Array.isArray(extraIds) ? extraIds : [])].map(String));
+    }
+
+    function mergeAttendanceRecords(localList = [], cloudList = [], extraDeletedIds = []) {
+      const deletedIds = getDeletedAttendanceSet(extraDeletedIds);
       const map = new Map();
       (Array.isArray(cloudList) ? cloudList : []).forEach((rec) => {
-        if (rec?.id) map.set(rec.id, { ...rec });
+        if (rec?.id && !deletedIds.has(String(rec.id))) map.set(rec.id, { ...rec });
       });
 
       (Array.isArray(localList) ? localList : []).forEach((loc) => {
-        if (!loc?.id) return;
+        if (!loc?.id || deletedIds.has(String(loc.id))) return;
         const cur = map.get(loc.id);
         if (!cur) {
           map.set(loc.id, { ...loc });
@@ -1116,18 +1124,23 @@
     }
 
     function applyCloudPayload(payload, oldLeavesSnapshot = null) {
-      if (isResettingCloud) return;
+      if (isResettingCloud || isDeletingAttendance) return;
       const prevLeaves = Array.isArray(oldLeavesSnapshot) ? oldLeavesSnapshot : state.leaves.slice();
       const pinnedSession = readSessionStorage() || deviceSession;
 
       isApplyingCloudState = true;
       const hydrated = hydrateState(payload);
+      const mergedDeletedIds = Array.from(new Set([
+        ...(Array.isArray(state.deletedAttendanceIds) ? state.deletedAttendanceIds : []),
+        ...(Array.isArray(hydrated.deletedAttendanceIds) ? hydrated.deletedAttendanceIds : [])
+      ])).slice(-500);
+      hydrated.deletedAttendanceIds = mergedDeletedIds;
 
       const localPendingOut = state.attendance.filter(a => a.clockOut && a.selfieOut);
       if (pendingLocalClockSave && localPendingOut.length) {
-        hydrated.attendance = mergeAttendanceRecords(localPendingOut, hydrated.attendance);
+        hydrated.attendance = mergeAttendanceRecords(localPendingOut, hydrated.attendance, mergedDeletedIds);
       } else {
-        hydrated.attendance = mergeAttendanceRecords(state.attendance, hydrated.attendance);
+        hydrated.attendance = mergeAttendanceRecords(state.attendance, hydrated.attendance, mergedDeletedIds);
       }
 
       if (pinnedSession?.isAdminUnlocked && hydrated.admins.some(a => a.id === pinnedSession.activeAdminId)) {
@@ -1148,7 +1161,7 @@
     }
 
     async function syncFromCloud(showFeedback = false) {
-      if (!supabaseClient || isResettingCloud) { if (!supabaseClient) setCloudSyncBadge('offline', 'Local Only'); return; }
+      if (!supabaseClient || isResettingCloud || isDeletingAttendance) { if (!supabaseClient) setCloudSyncBadge('offline', 'Local Only'); return; }
       setCloudSyncBadge('syncing', 'Loading Cloud...');
       try {
         const { data, error } = await supabaseClient.from('hr_system_state').select('payload').eq('id', SUPABASE_STATE_ROW_ID).maybeSingle();
@@ -1164,7 +1177,7 @@
       if (!supabaseClient || typeof supabaseClient.channel !== 'function') return;
       try {
         supabaseClient.channel('hr-system-state-live').on('postgres_changes', { event: '*', schema: 'public', table: 'hr_system_state', filter: `id=eq.${SUPABASE_STATE_ROW_ID}` }, (payload) => {
-          if (isResettingCloud) return;
+          if (isResettingCloud || isDeletingAttendance) return;
           const next = payload?.new?.payload; if (!next || typeof next !== 'object') return;
           applyCloudPayload(next, state.leaves.slice());
           setCloudSyncBadge('synced', 'Cloud Synced');
@@ -1179,7 +1192,7 @@
     async function safeAutoSync(reason = 'auto') {
       const now = Date.now();
       if (now - lastAutoSyncAt < 5000) return;
-      if (typeof syncFromCloud !== 'function' || !supabaseClient || isResettingCloud || pendingLocalClockSave) return;
+      if (typeof syncFromCloud !== 'function' || !supabaseClient || isResettingCloud || isDeletingAttendance || pendingLocalClockSave) return;
       lastAutoSyncAt = now;
       try {
         await syncFromCloud(false);
@@ -1191,7 +1204,7 @@
     function startAutoSync() {
       stopAutoSync();
       autoSyncTimer = setInterval(() => {
-        if (document.visibilityState === 'visible' && navigator.onLine && !isResettingCloud && !pendingLocalClockSave) {
+        if (document.visibilityState === 'visible' && navigator.onLine && !isResettingCloud && !isDeletingAttendance && !pendingLocalClockSave) {
           safeAutoSync('interval');
         }
       }, 8000);
@@ -1554,12 +1567,20 @@
       const who = getClockActorProfile(rec.empId).name;
       if (!confirm(`Padam rekod kehadiran ${who} (${rec.date || '-'} | In: ${normalizeTime24(rec.clockIn)} | Out: ${rec.clockOut ? normalizeTime24(rec.clockOut) : '-'})?`)) return;
 
+      isDeletingAttendance = true;
       if (cloudPushTimer) { clearTimeout(cloudPushTimer); cloudPushTimer = null; }
-      state.attendance = state.attendance.filter(a => a.id !== attId);
-      writeLocalCache();
-      renderAll();
-      await pushStateToCloud(false);
-      lastAutoSyncAt = Date.now();
+      try {
+        const nextDeleted = getDeletedAttendanceSet([attId]);
+        state.deletedAttendanceIds = Array.from(nextDeleted).slice(-500);
+        state.attendance = state.attendance.filter(a => a.id !== attId);
+        writeLocalCache();
+        renderAll();
+        const ok = await upsertCloudPayloadWithRetry(1);
+        lastAutoSyncAt = Date.now();
+        if (!ok) alert('Padam disimpan di peranti ini, tetapi gagal sync ke Supabase. Cuba Sync Cloud Now.');
+      } finally {
+        isDeletingAttendance = false;
+      }
     }
     function completeClockOutByHR(attId) {
       if (!isHRUser()) return alert('Hanya HR sahaja dibenarkan melengkapkan Clock Out.');
