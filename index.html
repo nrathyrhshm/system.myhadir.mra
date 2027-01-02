@@ -698,6 +698,9 @@
     const SUBADMIN_IDS = new Set(['admin-2', 'admin-3', 'admin-4']);
     const HR_ADMIN_NAME = 'rosmaina muhamad @ abd razak';
     const LOGO_CANDIDATES = ['logo.jpeg', 'logo.jpg', 'logo.png', 'MRA logo.jpeg', 'MRA logo.jpg', 'MRA logo.png'];
+    const SELFIE_WIDTH = 320;
+    const SELFIE_HEIGHT = 180;
+    const SELFIE_QUALITY = 0.55;
 
     const supabaseClient = (window.supabase && SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
@@ -1106,7 +1109,6 @@
       isApplyingCloudState = true;
       const hydrated = hydrateState(payload);
 
-      // Lindungi rekod clockOut & selfie tempatan supaya tidak tertimpa semasa sync
       const localPendingOut = state.attendance.filter(a => a.clockOut && a.selfieOut);
       if (pendingLocalClockSave && localPendingOut.length) {
         hydrated.attendance = mergeAttendanceRecords(localPendingOut, hydrated.attendance);
@@ -1399,21 +1401,48 @@
       document.getElementById('selfie-preview').classList.add('hidden'); document.getElementById('camera-placeholder').classList.add('hidden');
     }
 
+    function normalizeSelfieDataUrl(dataUrl, width = SELFIE_WIDTH, height = SELFIE_HEIGHT, quality = SELFIE_QUALITY) {
+      return new Promise((resolve) => {
+        if (!dataUrl || !String(dataUrl).startsWith('data:image/')) return resolve(null);
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          const targetRatio = width / height;
+          const srcRatio = (img.width || width) / (img.height || height);
+          let sx = 0, sy = 0, sw = img.width || width, sh = img.height || height;
+          if (srcRatio > targetRatio) {
+            sw = Math.round(sh * targetRatio);
+            sx = Math.round(((img.width || width) - sw) / 2);
+          } else if (srcRatio < targetRatio) {
+            sh = Math.round(sw / targetRatio);
+            sy = Math.round(((img.height || height) - sh) / 2);
+          }
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
     function capturePhoto() {
       const v = document.getElementById('camera-video'), c = document.getElementById('camera-canvas');
       if (!v || !c || !v.videoWidth || !v.videoHeight) {
         return alert('Kamera belum sedia. Tekan Open Camera dahulu dan tunggu gambar muncul.');
       }
-      const vw = v.videoWidth, vh = v.videoHeight, targetRatio = 16 / 9, srcRatio = vw / vh;
+      const vw = v.videoWidth, vh = v.videoHeight, targetRatio = SELFIE_WIDTH / SELFIE_HEIGHT, srcRatio = vw / vh;
       let sx = 0, sy = 0, sw = vw, sh = vh;
       if (srcRatio > targetRatio) { sw = Math.round(vh * targetRatio); sx = Math.round((vw - sw) / 2); }
       else if (srcRatio < targetRatio) { sh = Math.round(vw / targetRatio); sy = Math.round((vh - sh) / 2); }
-      c.width = 640; c.height = 360;
+      c.width = SELFIE_WIDTH; c.height = SELFIE_HEIGHT;
       const ctx = c.getContext('2d');
       ctx.save(); ctx.translate(c.width, 0); ctx.scale(-1, 1);
       ctx.drawImage(v, sx, sy, sw, sh, 0, 0, c.width, c.height);
       ctx.restore();
-      const shot = c.toDataURL('image/jpeg', 0.72);
+      const shot = c.toDataURL('image/jpeg', SELFIE_QUALITY);
       if (!shot || !shot.startsWith('data:image/')) return alert('Gagal tangkap gambar selfie. Cuba semula.');
       capturedSelfieDataUrl = shot;
       const p = document.getElementById('selfie-preview'); p.src = capturedSelfieDataUrl; p.classList.remove('hidden');
@@ -1444,19 +1473,30 @@
       const empId = getActiveClockActorId();
       const selfie = getValidSelfieDataUrl();
       if (!selfie) return alert('Snap selfie first.');
+      const sizedSelfie = await normalizeSelfieDataUrl(selfie, SELFIE_WIDTH, SELFIE_HEIGHT, SELFIE_QUALITY) || selfie;
       const now = new Date(), pol = evaluateClockInPolicy(now);
-      state.attendance.unshift({ id: 'ATT' + Date.now(), empId, date: getTodayLabel(), year: now.getFullYear(), month: now.getMonth() + 1, clockIn: getCurrentTimeLabel(now), clockOut: null, lateDeductHours: pol.deductHours, status: pol.status, selfieIn: selfie, selfieOut: null });
+      const timeLabel = getCurrentTimeLabel(now);
+      const actorName = getClockActorProfile(empId).name;
+      const actorKey = getCurrentActorKey();
+      state.attendance.unshift({ id: 'ATT' + Date.now(), empId, date: getTodayLabel(), year: now.getFullYear(), month: now.getMonth() + 1, clockIn: timeLabel, clockOut: null, lateDeductHours: pol.deductHours, status: pol.status, selfieIn: sizedSelfie, selfieOut: null });
       if (cloudPushTimer) { clearTimeout(cloudPushTimer); cloudPushTimer = null; }
       pendingLocalClockSave = true;
       resetSelfiePreviewUI(); writeLocalCache(); renderAll();
       const ok = await upsertCloudPayloadWithRetry(2);
       if (ok) pendingLocalClockSave = false;
       lastAutoSyncAt = Date.now();
+      notifyUser(
+        'Clock In Berjaya',
+        ok ? `${actorName} — ${timeLabel}` : `${actorName} — ${timeLabel} (disimpan di peranti, akan disync)`,
+        ok ? 'emerald' : 'amber',
+        actorKey
+      );
     }
     async function submitClockOut() {
       const empId = getActiveClockActorId();
       const selfie = getValidSelfieDataUrl();
       if (!selfie) return alert('Snap selfie first.');
+      const sizedSelfie = await normalizeSelfieDataUrl(selfie, SELFIE_WIDTH, SELFIE_HEIGHT, SELFIE_QUALITY) || selfie;
 
       let cloudAtt = [];
       if (supabaseClient && navigator.onLine && !isCloudSyncInFlight) {
@@ -1484,8 +1524,11 @@
       if (!sh) return alert('Tiada rekod Clock In aktif untuk akaun ini.');
 
       const now = new Date(), outPol = evaluateClockOutPolicy(now);
-      sh.clockOut = getCurrentTimeLabel(now);
-      sh.selfieOut = selfie;
+      const timeLabel = getCurrentTimeLabel(now);
+      const actorName = getClockActorProfile(empId).name;
+      const actorKey = getCurrentActorKey();
+      sh.clockOut = timeLabel;
+      sh.selfieOut = sizedSelfie;
       sh.clockOutStatus = outPol.status;
       sh.otEligible = outPol.otEligible;
       if (!sh.status || sh.status.startsWith('On Time')) sh.status = outPol.status;
@@ -1500,8 +1543,9 @@
       if (ok) {
         pendingLocalClockSave = false;
         lastAutoSyncAt = Date.now();
+        notifyUser('Clock Out Berjaya', `${actorName} — ${timeLabel}`, 'emerald', actorKey);
       } else {
-        alert('Gambar Clock Out disimpan di peranti dahulu; cuba tekan "Sync Cloud Now" bila line stabil.');
+        notifyUser('Clock Out Disimpan', `${actorName} — ${timeLabel} (tekan Sync Cloud Now bila line stabil)`, 'amber', actorKey);
       }
     }
     async function deleteAttendanceLog(attId) {
@@ -1836,12 +1880,13 @@
       openReceiptModal(src, `${who} — ${isOut ? 'Clock Out' : 'Clock In'} (${rec.date || ''} ${timeLabel})`);
     }
     function selfiePairThumb(r) {
+      const boxCls = 'relative w-9 h-9 rounded overflow-hidden border border-slate-700 flex-shrink-0';
       const inEl = r.selfieIn
-        ? `<button type="button" onclick="openSelfieLightbox('${r.id}','in')" title="Klik untuk besarkan Selfie Clock In" class="group relative rounded overflow-hidden border border-slate-700 hover:border-emerald-400 cursor-pointer flex-shrink-0"><img src="${r.selfieIn}" alt="Selfie In" class="w-8 h-8 object-cover" /><span class="absolute inset-x-0 bottom-0 bg-slate-950/80 text-[8px] font-bold text-emerald-300 text-center leading-tight">IN</span></button>`
-        : `<span class="text-[10px] text-slate-500">IN</span>`;
+        ? `<button type="button" onclick="openSelfieLightbox('${r.id}','in')" title="Klik untuk besarkan Selfie Clock In" class="${boxCls} hover:border-emerald-400 cursor-pointer"><img src="${r.selfieIn}" alt="Selfie In" class="w-full h-full object-cover" /><span class="absolute inset-x-0 bottom-0 bg-slate-950/80 text-[8px] font-bold text-emerald-300 text-center leading-tight">IN</span></button>`
+        : `<span class="${boxCls} bg-slate-900/80 flex items-center justify-center text-[9px] text-slate-500">IN</span>`;
       const outEl = r.selfieOut
-        ? `<button type="button" onclick="openSelfieLightbox('${r.id}','out')" title="Klik untuk besarkan Selfie Clock Out" class="group relative rounded overflow-hidden border border-slate-700 hover:border-sky-400 cursor-pointer flex-shrink-0"><img src="${r.selfieOut}" alt="Selfie Out" class="w-8 h-8 object-cover" /><span class="absolute inset-x-0 bottom-0 bg-slate-950/80 text-[8px] font-bold text-sky-300 text-center leading-tight">OUT</span></button>`
-        : '';
+        ? `<button type="button" onclick="openSelfieLightbox('${r.id}','out')" title="Klik untuk besarkan Selfie Clock Out" class="${boxCls} hover:border-sky-400 cursor-pointer"><img src="${r.selfieOut}" alt="Selfie Out" class="w-full h-full object-cover" /><span class="absolute inset-x-0 bottom-0 bg-slate-950/80 text-[8px] font-bold text-sky-300 text-center leading-tight">OUT</span></button>`
+        : `<span class="${boxCls} bg-slate-900/80 flex items-center justify-center text-[9px] text-slate-500">OUT</span>`;
       return `<div class="flex items-center gap-1">${inEl}${outEl}</div>`;
     }
 
