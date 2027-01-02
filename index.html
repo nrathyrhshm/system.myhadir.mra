@@ -1022,17 +1022,65 @@
       return shared;
     }
 
+    function mergeAttendanceRecords(localList = [], cloudList = []) {
+      const map = new Map();
+      (Array.isArray(cloudList) ? cloudList : []).forEach((rec) => {
+        if (rec?.id) map.set(rec.id, { ...rec });
+      });
+
+      (Array.isArray(localList) ? localList : []).forEach((loc) => {
+        if (!loc?.id) return;
+        const cur = map.get(loc.id);
+        if (!cur) {
+          map.set(loc.id, { ...loc });
+          return;
+        }
+        const merged = { ...cur };
+        if (loc.clockOut && (!cur.clockOut || loc.selfieOut)) {
+          merged.clockOut = loc.clockOut;
+          merged.clockOutStatus = loc.clockOutStatus || cur.clockOutStatus;
+          merged.otEligible = loc.otEligible ?? cur.otEligible;
+          merged.status = loc.status || cur.status;
+        }
+        if (loc.selfieOut && !cur.selfieOut) merged.selfieOut = loc.selfieOut;
+        if (loc.selfieIn && !cur.selfieIn) merged.selfieIn = loc.selfieIn;
+        map.set(loc.id, merged);
+      });
+
+      return Array.from(map.values());
+    }
+
+    async function upsertCloudPayloadWithRetry(retries = 2) {
+      if (!supabaseClient) { setCloudSyncBadge('offline', 'Local Only'); return false; }
+      setCloudSyncBadge('syncing', 'Syncing...');
+      const payload = buildSharedCloudPayload();
+
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        try {
+          const { error } = await supabaseClient
+            .from('hr_system_state')
+            .upsert(
+              { id: SUPABASE_STATE_ROW_ID, payload, updated_at: new Date().toISOString() },
+              { onConflict: 'id' }
+            );
+          if (error) throw error;
+          setCloudSyncBadge('synced', 'Cloud Synced');
+          return true;
+        } catch (err) {
+          if (attempt === retries) {
+            setCloudSyncBadge('offline', 'Sync Retry');
+            return false;
+          }
+          await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
+        }
+      }
+      return false;
+    }
+
     async function pushStateToCloud(showAlert = false) {
       if (!supabaseClient) { setCloudSyncBadge('offline', 'Local Only'); return; }
-      setCloudSyncBadge('syncing', 'Syncing...');
-      try {
-        const { error } = await supabaseClient.from('hr_system_state').upsert({ id: SUPABASE_STATE_ROW_ID, payload: buildSharedCloudPayload(), updated_at: new Date().toISOString() }, { onConflict: 'id' });
-        if (error) throw error;
-        setCloudSyncBadge('synced', 'Cloud Synced');
-      } catch (e) {
-        setCloudSyncBadge('offline', 'Sync Retry');
-        if (showAlert) alert('Gagal hantar ke Supabase.');
-      }
+      const ok = await upsertCloudPayloadWithRetry(1);
+      if (!ok && showAlert) alert('Gagal hantar ke Supabase.');
     }
     function scheduleCloudPush() { if (isApplyingCloudState) return; if (cloudPushTimer) clearTimeout(cloudPushTimer); cloudPushTimer = setTimeout(() => pushStateToCloud(false), 250); }
 
@@ -1058,17 +1106,12 @@
       isApplyingCloudState = true;
       const hydrated = hydrateState(payload);
 
-      // Lindungi rekod clockOut tempatan supaya tidak tertimpa semasa sync
+      // Lindungi rekod clockOut & selfie tempatan supaya tidak tertimpa semasa sync
       const localPendingOut = state.attendance.filter(a => a.clockOut && a.selfieOut);
       if (pendingLocalClockSave && localPendingOut.length) {
-        const cloudMap = new Map((hydrated.attendance || []).map(a => [a.id, a]));
-        localPendingOut.forEach(localRec => {
-          const cloudRec = cloudMap.get(localRec.id);
-          if (!cloudRec || !cloudRec.clockOut) {
-            cloudMap.set(localRec.id, localRec);
-          }
-        });
-        hydrated.attendance = Array.from(cloudMap.values());
+        hydrated.attendance = mergeAttendanceRecords(localPendingOut, hydrated.attendance);
+      } else {
+        hydrated.attendance = mergeAttendanceRecords(state.attendance, hydrated.attendance);
       }
 
       if (pinnedSession?.isAdminUnlocked && hydrated.admins.some(a => a.id === pinnedSession.activeAdminId)) {
@@ -1404,8 +1447,10 @@
       const now = new Date(), pol = evaluateClockInPolicy(now);
       state.attendance.unshift({ id: 'ATT' + Date.now(), empId, date: getTodayLabel(), year: now.getFullYear(), month: now.getMonth() + 1, clockIn: getCurrentTimeLabel(now), clockOut: null, lateDeductHours: pol.deductHours, status: pol.status, selfieIn: selfie, selfieOut: null });
       if (cloudPushTimer) { clearTimeout(cloudPushTimer); cloudPushTimer = null; }
+      pendingLocalClockSave = true;
       resetSelfiePreviewUI(); writeLocalCache(); renderAll();
-      await pushStateToCloud(false);
+      const ok = await upsertCloudPayloadWithRetry(2);
+      if (ok) pendingLocalClockSave = false;
       lastAutoSyncAt = Date.now();
     }
     async function submitClockOut() {
@@ -1413,6 +1458,7 @@
       const selfie = getValidSelfieDataUrl();
       if (!selfie) return alert('Snap selfie first.');
 
+      let cloudAtt = [];
       if (supabaseClient && navigator.onLine && !isCloudSyncInFlight) {
         try {
           isCloudSyncInFlight = true;
@@ -1421,21 +1467,20 @@
             .select('payload')
             .eq('id', SUPABASE_STATE_ROW_ID)
             .maybeSingle();
-          if (data?.payload && typeof data.payload === 'object') {
-            const cloudAtt = Array.isArray(data.payload.attendance) ? data.payload.attendance : [];
-            const localIds = new Set(state.attendance.map(x => x.id));
-            const merged = [...state.attendance];
-            cloudAtt.forEach(ca => {
-              if (!localIds.has(ca.id)) merged.push(ca);
-            });
-            state.attendance = merged;
+          if (data?.payload && Array.isArray(data.payload.attendance)) {
+            cloudAtt = data.payload.attendance;
           }
         } catch (e) {} finally {
           isCloudSyncInFlight = false;
         }
       }
 
-      const sh = state.attendance.find(a => a.empId === empId && !a.clockOut);
+      state.attendance = mergeAttendanceRecords(state.attendance, cloudAtt);
+
+      const openShifts = state.attendance
+        .filter(a => a.empId === empId && !a.clockOut)
+        .sort((a, b) => String(b.id || '').localeCompare(String(a.id || '')));
+      const sh = openShifts[0];
       if (!sh) return alert('Tiada rekod Clock In aktif untuk akaun ini.');
 
       const now = new Date(), outPol = evaluateClockOutPolicy(now);
@@ -1451,9 +1496,13 @@
       writeLocalCache();
       renderAll();
 
-      await pushStateToCloud(false);
-      pendingLocalClockSave = false;
-      lastAutoSyncAt = Date.now();
+      const ok = await upsertCloudPayloadWithRetry(2);
+      if (ok) {
+        pendingLocalClockSave = false;
+        lastAutoSyncAt = Date.now();
+      } else {
+        alert('Gambar Clock Out disimpan di peranti dahulu; cuba tekan "Sync Cloud Now" bila line stabil.');
+      }
     }
     async function deleteAttendanceLog(attId) {
       if (!isAdminUnlocked) return;
@@ -1984,4 +2033,3 @@
   </script>
 </body>
 </html>
-
